@@ -22,11 +22,11 @@ export const en = {
     switchToEnglish: "Switch to English",
   },
   hero: {
-    badge: "360° Virtual Reality Real Estate — Addis Ababa",
-    titleStart: "Walk Through Your Next Home ",
-    titleHighlight: "Before You Step Inside",
+    badge: "360° Virtual Reality Real Estate Addis Ababa",
+    titleStart: "See Your Next Home ",
+    titleHighlight: "Before You Step Inside.",
     subtitle:
-      "BetView brings immersive 360° VR property tours to Ethiopia. Explore verified apartments, villas, and commercial spaces from anywhere — save time, skip traffic, and decide with confidence.",
+      "BetView brings immersive 360° VR property tours to Ethiopia. Explore verified apartments, villas, and commercial spaces from anywhere. Save time, skip traffic, and decide with confidence.",
     ctaBrowse: "Explore VR Properties",
     ctaDemo: "Book Agency Demo",
     statTours: "360° Tours",
@@ -35,14 +35,14 @@ export const en = {
   },
   problem: {
     badge: "The Challenge",
-    title: "Why House Hunting in Addis Takes Weeks",
+    title: "Why House Hunting Takes Weeks",
     subtitle:
       "Traditional property searches waste time for both buyers and agencies.",
     cards: [
       {
         title: "Misleading Photos",
         description:
-          "Flat, outdated photos hide room proportions, lighting, and layout — leading to disappointing in-person visits.",
+          "Flat, outdated photos hide room proportions, lighting, and layout, leading to disappointing in-person visits.",
       },
       {
         title: "Wasted Commutes",
@@ -78,7 +78,7 @@ export const en = {
         step: "03",
         title: "Qualified Visits & Leads",
         description:
-          "Interested buyers book physical visits or message your agents directly — already pre-sold on the space.",
+          "Interested buyers book physical visits or message your agents directly, already pre-sold on the space.",
       },
     ],
   },
