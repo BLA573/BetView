@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Building2, Users, MessageSquare, Flag, Clock, CheckCircle } from "lucide-react";
+import { AlertCircle, Building2, Users, MessageSquare, Flag, Clock, CheckCircle, Loader2, RefreshCw } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import AdminLayout from "@/components/admin/AdminLayout";
 
@@ -30,28 +30,42 @@ const AdminOverview = () => {
     totalUsers: 0, totalListings: 0, activeInquiries: 0,
     pendingApprovals: 0, flaggedReports: 0, handledInquiries: 0,
   });
+  const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+
+  const fetchStats = useCallback(async () => {
+    setLoading(true);
+    setFetchError(null);
+    const [users, listings, inquiries, pending, reports, handled] = await Promise.all([
+      supabase.from("profiles").select("id", { count: "exact", head: true }),
+      supabase.from("properties").select("id", { count: "exact", head: true }),
+      supabase.from("inquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
+      supabase.from("properties").select("id", { count: "exact", head: true }).eq("status", "pending"),
+      supabase.from("reports").select("id", { count: "exact", head: true }).eq("status", "pending"),
+      supabase.from("inquiries").select("id", { count: "exact", head: true }).eq("status", "handled"),
+    ]);
+
+    const firstError = users.error || listings.error || inquiries.error || pending.error || reports.error || handled.error;
+    if (firstError) {
+      setFetchError(firstError.message || "Failed to load dashboard statistics.");
+      setLoading(false);
+      return;
+    }
+
+    setStats({
+      totalUsers: users.count ?? 0,
+      totalListings: listings.count ?? 0,
+      activeInquiries: inquiries.count ?? 0,
+      pendingApprovals: pending.count ?? 0,
+      flaggedReports: reports.count ?? 0,
+      handledInquiries: handled.count ?? 0,
+    });
+    setLoading(false);
+  }, []);
 
   useEffect(() => {
-    const fetchStats = async () => {
-      const [users, listings, inquiries, pending, reports, handled] = await Promise.all([
-        supabase.from("profiles").select("id", { count: "exact", head: true }),
-        supabase.from("properties").select("id", { count: "exact", head: true }),
-        supabase.from("inquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
-        supabase.from("properties").select("id", { count: "exact", head: true }).eq("status", "pending"),
-        supabase.from("reports").select("id", { count: "exact", head: true }).eq("status", "pending"),
-        supabase.from("inquiries").select("id", { count: "exact", head: true }).eq("status", "handled"),
-      ]);
-      setStats({
-        totalUsers: users.count || 0,
-        totalListings: listings.count || 0,
-        activeInquiries: inquiries.count || 0,
-        pendingApprovals: pending.count || 0,
-        flaggedReports: reports.count || 0,
-        handledInquiries: handled.count || 0,
-      });
-    };
     fetchStats();
-  }, []);
+  }, [fetchStats]);
 
   return (
     <AdminLayout>
@@ -61,14 +75,37 @@ const AdminOverview = () => {
           <p className="text-muted-foreground text-sm mt-1">Platform statistics at a glance</p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <StatCard label="Total Users" value={stats.totalUsers} icon={Users} color="gradient-blue" />
-          <StatCard label="Total Listings" value={stats.totalListings} icon={Building2} color="bg-accent" />
-          <StatCard label="Active Inquiries" value={stats.activeInquiries} icon={MessageSquare} color="bg-primary" />
-          <StatCard label="Pending Approvals" value={stats.pendingApprovals} icon={Clock} color="bg-amber-500" />
-          <StatCard label="Flagged Reports" value={stats.flaggedReports} icon={Flag} color="bg-destructive" />
-          <StatCard label="Handled Inquiries" value={stats.handledInquiries} icon={CheckCircle} color="bg-emerald-500" />
-        </div>
+        {loading ? (
+          <div className="flex justify-center py-16" role="status" aria-label="Loading dashboard statistics">
+            <Loader2 className="w-6 h-6 animate-spin text-primary" />
+          </div>
+        ) : fetchError ? (
+          <div className="rounded-xl border border-destructive/40 bg-destructive/5 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4" role="alert">
+            <div className="flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-destructive mt-0.5 flex-shrink-0" />
+              <div>
+                <p className="font-medium text-foreground">Unable to load dashboard overview</p>
+                <p className="text-sm text-muted-foreground mt-0.5">{fetchError}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={fetchStats}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity self-start sm:self-auto"
+            >
+              <RefreshCw className="w-4 h-4" /> Try again
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <StatCard label="Total Users" value={stats.totalUsers} icon={Users} color="gradient-blue" />
+            <StatCard label="Total Listings" value={stats.totalListings} icon={Building2} color="bg-accent" />
+            <StatCard label="Active Inquiries" value={stats.activeInquiries} icon={MessageSquare} color="bg-primary" />
+            <StatCard label="Pending Approvals" value={stats.pendingApprovals} icon={Clock} color="bg-amber-500" />
+            <StatCard label="Flagged Reports" value={stats.flaggedReports} icon={Flag} color="bg-destructive" />
+            <StatCard label="Handled Inquiries" value={stats.handledInquiries} icon={CheckCircle} color="bg-emerald-500" />
+          </div>
+        )}
       </div>
     </AdminLayout>
   );

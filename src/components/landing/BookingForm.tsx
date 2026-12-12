@@ -76,6 +76,7 @@ const BookingForm = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     const result = schema.safeParse(form);
     if (!result.success) {
       const fieldErrors: Errors = {};

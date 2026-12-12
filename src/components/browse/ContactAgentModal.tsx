@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { z } from "zod";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -6,6 +8,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+
+const inquirySchema = z.object({
+  name: z.string().trim().min(1, "Name is required").max(100, "Name must be 100 characters or less"),
+  email: z.string().trim().email("Please enter a valid email address").max(255),
+  phone: z
+    .string()
+    .trim()
+    .max(20, "Phone number must be 20 characters or less")
+    .refine((v) => v === "" || /^[+]?[-\d\s()]{7,20}$/.test(v), "Phone number format is invalid"),
+  message: z.string().trim().min(1, "Message is required").max(2000, "Message must be 2000 characters or less"),
+});
 
 interface Props {
   propertyId: string;
@@ -17,35 +30,63 @@ interface Props {
 const ContactAgentModal = ({ propertyId, propertyTitle, open, onClose }: Props) => {
   const { user, isPremium } = useAuth();
   const { toast } = useToast();
+  const location = useLocation();
   const [name, setName] = useState("");
   const [email, setEmail] = useState(user?.email || "");
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState(`Hi, I'm interested in "${propertyTitle}". Please contact me with more details.`);
   const [submitting, setSubmitting] = useState(false);
 
+  useEffect(() => {
+    if (user?.email && !email) {
+      setEmail(user.email);
+    }
+  }, [user?.email, email]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     if (!user) {
       toast({ title: "Please sign in first", description: "You need an account to contact agents.", variant: "destructive" });
       return;
     }
-    setSubmitting(true);
-    const { error } = await supabase.from("inquiries").insert({
-      user_id: user.id,
-      property_id: propertyId,
-      name: name.trim(),
-      email: email.trim(),
-      phone: phone.trim() || null,
-      message: message.trim(),
-      is_priority: isPremium, // Sets true if they are a premium buyer
-    });
-    if (error) {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
-    } else {
-      toast({ title: "Inquiry sent!", description: "An agent will reach out to you shortly." });
-      onClose();
+
+    const parsed = inquirySchema.safeParse({ name, email, phone, message });
+    if (!parsed.success) {
+      toast({
+        title: "Please check your details",
+        description: parsed.error.errors[0]?.message || "Invalid inquiry details.",
+        variant: "destructive",
+      });
+      return;
     }
-    setSubmitting(false);
+
+    setSubmitting(true);
+    try {
+      const { error } = await supabase.from("inquiries").insert({
+        user_id: user.id,
+        property_id: propertyId,
+        name: parsed.data.name,
+        email: parsed.data.email,
+        phone: parsed.data.phone || null,
+        message: parsed.data.message,
+        is_priority: isPremium, // Sets true if they are a premium buyer
+      });
+      if (error) {
+        toast({ title: "Error", description: error.message, variant: "destructive" });
+      } else {
+        toast({ title: "Inquiry sent!", description: "An agent will reach out to you shortly." });
+        onClose();
+      }
+    } catch (err) {
+      toast({
+        title: "Error",
+        description: err instanceof Error ? err.message : "Unable to send inquiry right now.",
+        variant: "destructive",
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -56,7 +97,11 @@ const ContactAgentModal = ({ propertyId, propertyTitle, open, onClose }: Props) 
         </DialogHeader>
         {!user ? (
           <p className="text-muted-foreground text-sm py-4">
-            Please <a href="/auth" className="text-primary font-medium hover:underline">sign in</a> to contact an agent.
+            Please{" "}
+            <Link to="/auth" state={{ from: location.pathname + location.search }} className="text-primary font-medium hover:underline">
+              sign in
+            </Link>{" "}
+            to contact an agent.
           </p>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -66,20 +111,20 @@ const ContactAgentModal = ({ propertyId, propertyTitle, open, onClose }: Props) 
               </div>
             )}
             <div className="space-y-2">
-              <Label>Name</Label>
-              <Input value={name} onChange={(e) => setName(e.target.value)} required />
+              <Label htmlFor="contact-name">Name</Label>
+              <Input id="contact-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} required />
             </div>
             <div className="space-y-2">
-              <Label>Email</Label>
-              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+              <Label htmlFor="contact-email">Email</Label>
+              <Input id="contact-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} required />
             </div>
             <div className="space-y-2">
-              <Label>Phone (optional)</Label>
-              <Input value={phone} onChange={(e) => setPhone(e.target.value)} />
+              <Label htmlFor="contact-phone">Phone (optional)</Label>
+              <Input id="contact-phone" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20} />
             </div>
             <div className="space-y-2">
-              <Label>Message</Label>
-              <Textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={3} required />
+              <Label htmlFor="contact-message">Message</Label>
+              <Textarea id="contact-message" value={message} onChange={(e) => setMessage(e.target.value)} rows={3} maxLength={2000} required />
             </div>
             <button
               type="submit"

@@ -229,3 +229,16 @@
 .pulse-blue {
   animation: pulse-blue 2.5s ease-in-out infinite;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .page-transition,
+  .animate-fade-up,
+  .animate-fade-in,
+  .pulse-blue {
+    animation: none !important;
+  }
+}

@@ -108,7 +108,7 @@ const BrowseSection = () => {
 
   const results = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
-    let list = allProperties.filter((p) => {
+    const list = allProperties.filter((p) => {
       if (cityFilter !== "All" && p.city !== cityFilter) return false;
       if (typeFilter !== "All" && p.type !== typeFilter) return false;
       if (modeFilter !== "All" && p.mode !== modeFilter) return false;
