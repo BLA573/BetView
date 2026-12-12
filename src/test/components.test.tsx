@@ -1,0 +1,221 @@
+// @vitest-environment jsdom
+import "@testing-library/jest-dom/vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import QueryErrorAlert from "@/components/shared/QueryErrorAlert";
+import ContactAgentModal from "@/components/browse/ContactAgentModal";
+import BookVisitModal from "@/components/browse/BookVisitModal";
+import AdminOverview from "@/pages/admin/AdminOverview";
+
+const mockToast = vi.fn();
+const mockUseAuth = vi.fn();
+const mockFrom = vi.fn();
+
+vi.mock("@/hooks/use-toast", () => ({
+  useToast: () => ({ toast: mockToast }),
+}));
+
+vi.mock("@/contexts/AuthContext", () => ({
+  useAuth: () => mockUseAuth(),
+}));
+
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: {
+    from: (...args: unknown[]) => mockFrom(...args),
+  },
+}));
+
+vi.mock("@/lib/sendVisitNotification", () => ({
+  sendVisitNotification: vi.fn().mockResolvedValue(undefined),
+}));
+
+vi.mock("@/components/admin/AdminLayout", () => ({
+  default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}));
+
+afterEach(() => {
+  cleanup();
+});
+
+describe("QueryErrorAlert", () => {
+  it("renders alert content and triggers onRetry on click", () => {
+    const onRetry = vi.fn();
+    render(
+      <QueryErrorAlert
+        title="Unable to load listings"
+        message="Network timeout"
+        onRetry={onRetry}
+      />,
+    );
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Unable to load listings");
+    expect(screen.getByRole("alert")).toHaveTextContent("Network timeout");
+
+    fireEvent.click(screen.getByRole("button", { name: /try again/i }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("ContactAgentModal", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("renders a sign-in link when unauthenticated", () => {
+    mockUseAuth.mockReturnValue({ user: null, isPremium: false });
+
+    render(
+      <MemoryRouter initialEntries={["/property/prop-1"]}>
+        <ContactAgentModal
+          propertyId="prop-1"
+          propertyTitle="Bole Villa"
+          open={true}
+          onClose={vi.fn()}
+        />
+      </MemoryRouter>,
+    );
+
+    const signInLink = screen.getByRole("link", { name: /sign in/i });
+    expect(signInLink).toHaveAttribute("href", "/auth");
+  });
+
+  it("rejects whitespace-only name and submits trimmed inquiry when valid", async () => {
+    const insertMock = vi.fn().mockResolvedValue({ error: null });
+    mockFrom.mockReturnValue({ insert: insertMock });
+    mockUseAuth.mockReturnValue({
+      user: { id: "user-1", email: "buyer@example.com" },
+      isPremium: true,
+    });
+    const onClose = vi.fn();
+
+    render(
+      <MemoryRouter>
+        <ContactAgentModal
+          propertyId="prop-1"
+          propertyTitle="Bole Villa"
+          open={true}
+          onClose={onClose}
+        />
+      </MemoryRouter>,
+    );
+
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "   " } });
+    fireEvent.click(screen.getByRole("button", { name: /send inquiry/i }));
+
+    expect(insertMock).not.toHaveBeenCalled();
+    expect(mockToast).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Please check your details", variant: "destructive" }),
+    );
+
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "  Abebe Bikila  " } });
+    fireEvent.click(screen.getByRole("button", { name: /send inquiry/i }));
+
+    await waitFor(() => {
+      expect(insertMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          user_id: "user-1",
+          property_id: "prop-1",
+          name: "Abebe Bikila",
+          email: "buyer@example.com",
+          is_priority: true,
+        }),
+      );
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("BookVisitModal", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("rejects past dates and submits a pending visit request when valid", async () => {
+    const selectMock = vi.fn().mockResolvedValue({ error: null, data: [{ id: "visit-1" }] });
+    const insertMock = vi.fn().mockReturnValue({ select: selectMock });
+    mockFrom.mockReturnValue({ insert: insertMock });
+    mockUseAuth.mockReturnValue({
+      user: { id: "user-1", email: "visitor@example.com" },
+    });
+    const onClose = vi.fn();
+
+    render(
+      <MemoryRouter>
+        <BookVisitModal
+          propertyId="prop-1"
+          propertyTitle="Bole Villa"
+          open={true}
+          onClose={onClose}
+        />
+      </MemoryRouter>,
+    );
+
+    fireEvent.change(screen.getByLabelText(/full name/i), { target: { value: "Sara Tadesse" } });
+    fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: "+251911223344" } });
+    fireEvent.change(screen.getByLabelText(/preferred date/i), { target: { value: "2020-01-01" } });
+    fireEvent.click(screen.getByRole("checkbox"));
+    const submitBtn = screen.getByRole("button", { name: /submit visit request/i });
+    fireEvent.submit(submitBtn.closest("form")!);
+
+    expect(insertMock).not.toHaveBeenCalled();
+    expect(mockToast).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Please check your details", variant: "destructive" }),
+    );
+
+    fireEvent.change(screen.getByLabelText(/preferred date/i), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: /submit visit request/i }));
+
+    await waitFor(() => {
+      expect(insertMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          user_id: "user-1",
+          property_id: "prop-1",
+          name: "Sara Tadesse",
+          phone: "+251911223344",
+          status: "pending",
+        }),
+      );
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("AdminOverview", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("shows error-retry UI on query failure instead of zero stats, then recovers on retry", async () => {
+    let shouldFail = true;
+    mockFrom.mockImplementation(() => ({
+      select: () => {
+        if (shouldFail) {
+          return {
+            eq: () => Promise.resolve({ count: null, error: { message: "RLS denied" } }),
+            then: (resolve: (v: unknown) => void) => resolve({ count: null, error: { message: "RLS denied" } }),
+          };
+        }
+        return {
+          eq: () => Promise.resolve({ count: 5, error: null }),
+          then: (resolve: (v: unknown) => void) => resolve({ count: 12, error: null }),
+        };
+      },
+    }));
+
+    render(<AdminOverview />);
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent("Unable to load dashboard overview");
+    });
+    expect(screen.queryByText("Total Users")).not.toBeInTheDocument();
+
+    shouldFail = false;
+    fireEvent.click(screen.getByRole("button", { name: /try again/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText("Total Users")).toBeInTheDocument();
+    });
+    expect(screen.getAllByText("12").length).toBeGreaterThan(0);
+  });
+});
