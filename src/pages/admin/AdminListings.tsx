@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Plus, Trash2, Edit, CheckCircle, XCircle, Clock, Eye } from "lucide-react";
+import { Loader2, Plus, Archive, Edit, CheckCircle, XCircle, Clock, Eye } from "lucide-react";
 import AdminLayout from "@/components/admin/AdminLayout";
 import PropertyFormModal from "@/components/admin/PropertyFormModal";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +23,7 @@ const statusConfig: Record<string, { label: string; variant: "default" | "second
   approved: { label: "Approved", variant: "default" },
   pending: { label: "Pending", variant: "secondary" },
   rejected: { label: "Rejected", variant: "destructive" },
+  archived: { label: "Archived", variant: "outline" },
 };
 
 const AdminListings = () => {
@@ -79,18 +80,18 @@ const AdminListings = () => {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("Delete this property?")) return;
-    const { error } = await supabase.from("properties").delete().eq("id", id);
+  const handleArchive = async (id: string) => {
+    if (!confirm("Archive this listing? It will be hidden from public view while keeping all inquiry and visit history.")) return;
+    const { error } = await supabase.from("properties").update({ status: "archived" }).eq("id", id);
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
     } else {
-      toast({ title: "Property deleted" });
+      toast({ title: "Property archived", description: "Listing hidden from public view; inquiries preserved." });
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
         await supabase.from("activity_logs").insert({
           admin_id: user.id,
-          action: "Property deleted",
+          action: "Property archived",
           target_table: "properties",
           target_id: id,
         });
@@ -117,7 +118,7 @@ const AdminListings = () => {
 
         {/* Filter tabs */}
         <div className="flex gap-2">
-          {["all", "approved", "pending", "rejected", "orphan"].map((f) => (
+          {["all", "approved", "pending", "rejected", "archived", "orphan"].map((f) => (
             <button
               key={f}
               onClick={() => setFilter(f)}
@@ -191,9 +192,11 @@ const AdminListings = () => {
                           <button onClick={() => { setEditId(p.id); setShowForm(true); }} className="p-1.5 rounded-lg hover:bg-secondary transition-colors" title="Edit">
                             <Edit className="w-4 h-4 text-muted-foreground" />
                           </button>
-                          <button onClick={() => handleDelete(p.id)} className="p-1.5 rounded-lg hover:bg-destructive/10 transition-colors" title="Delete">
-                            <Trash2 className="w-4 h-4 text-destructive" />
-                          </button>
+                          {p.status !== "archived" && (
+                            <button onClick={() => handleArchive(p.id)} className="p-1.5 rounded-lg hover:bg-destructive/10 transition-colors" title="Archive listing (preserves inquiries)" aria-label="Archive listing">
+                              <Archive className="w-4 h-4 text-destructive" />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>

@@ -3,14 +3,14 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Search, ArrowUpDown, GitCompareArrows, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { cities, types, modes, sortOptions, parsePrice, parseSqm, mapDbProperty, type Property } from "@/components/browse/propertyData";
+import { cities, types, modes, sortOptions, mapDbProperty, sortProperties, type Property } from "@/components/browse/propertyData";
 import PropertyCard from "@/components/browse/PropertyCard";
 import PropertyMap from "@/components/browse/PropertyMap";
 import CompareDrawer from "@/components/browse/CompareDrawer";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 const MAX_COMPARE = 3;
 
@@ -18,8 +18,10 @@ const BrowseSection = () => {
   const { user, isPremium } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [allProperties, setAllProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const [cityFilter, setCityFilter] = useState("All");
   const [typeFilter, setTypeFilter] = useState("All");
   const [modeFilter, setModeFilter] = useState("All");
@@ -45,22 +47,34 @@ const BrowseSection = () => {
     fetchFavs();
   }, [user, isPremium]);
 
-  useEffect(() => {
-    const fetchProperties = async () => {
-      setLoading(true);
-      const { data, error } = await supabase
-        .from("properties")
-        .select(
-          "id, title, description, location, lat, lng, price, base_rent, price_per_sqm, rooms, living_space, property_size, available, type, mode, images, tour_url, surroundings, transport, is_verified, is_featured, created_at",
-        )
-        .order("created_at", { ascending: false });
-      if (!error && data) {
-        setAllProperties(data.map(mapDbProperty));
-      }
-      setLoading(false);
-    };
-    fetchProperties();
+  const fetchProperties = useCallback(async () => {
+    setLoading(true);
+    setFetchError(null);
+    const { data, error } = await supabase
+      .from("properties")
+      .select(
+        "id, title, description, location, lat, lng, price, base_rent, price_per_sqm, rooms, living_space, property_size, available, type, mode, images, tour_url, surroundings, transport, is_verified, is_featured, created_at",
+      )
+      .eq("status", "approved")
+      .order("created_at", { ascending: false });
+    if (error) {
+      setFetchError(error.message || "Failed to load listings.");
+    } else if (data) {
+      setAllProperties(data.map(mapDbProperty));
+    }
+    setLoading(false);
   }, []);
+
+  useEffect(() => {
+    fetchProperties();
+  }, [fetchProperties]);
+
+  useEffect(() => {
+    const propertyId = searchParams.get("property")?.trim();
+    if (propertyId && /^[0-9a-f-]{36}$/i.test(propertyId)) {
+      navigate(`/property/${propertyId}`, { replace: true });
+    }
+  }, [searchParams, navigate]);
 
   const toggleFavorite = useCallback(async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -107,19 +121,7 @@ const BrowseSection = () => {
       )) return false;
       return true;
     });
-    switch (sortBy) {
-      case "price-asc": list = [...list].sort((a, b) => parsePrice(a.price) - parsePrice(b.price)); break;
-      case "price-desc": list = [...list].sort((a, b) => parsePrice(b.price) - parsePrice(a.price)); break;
-      case "size-desc": list = [...list].sort((a, b) => parseSqm(b.livingSpace) - parseSqm(a.livingSpace)); break;
-      case "rooms-desc": list = [...list].sort((a, b) => b.rooms - a.rooms); break;
-      case "newest": list = [...list].reverse(); break;
-    }
-    // Apply persistent priority for featured listings (stable sort keeps previous orders)
-    return list.sort((a, b) => {
-      if (a.is_featured && !b.is_featured) return -1;
-      if (!a.is_featured && b.is_featured) return 1;
-      return 0;
-    });
+    return sortProperties(list, sortBy);
   }, [searchQuery, cityFilter, typeFilter, modeFilter, verifiedFilter, sortBy, allProperties]);
 
   const compareItems = allProperties.filter((p) => compareIds.has(p.id));
@@ -226,6 +228,16 @@ const BrowseSection = () => {
         {loading ? (
           <div className="flex justify-center py-16">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          </div>
+        ) : fetchError ? (
+          <div className="text-center py-16 space-y-3">
+            <p className="text-destructive font-medium">Unable to load listings: {fetchError}</p>
+            <button
+              onClick={fetchProperties}
+              className="px-4 py-2 rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
+            >
+              Try again
+            </button>
           </div>
         ) : results.length === 0 ? (
           <p className="text-center text-muted-foreground py-16">No properties match your filters.</p>

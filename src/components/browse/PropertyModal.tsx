@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Badge } from "@/components/ui/badge";
 import { MapPin, ChevronLeft, ChevronRight, Bus, TreePine, Eye, Heart, Phone, CalendarCheck, Share2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { copyToClipboard } from "@/lib/utils";
 import ContactAgentModal from "./ContactAgentModal";
 import BookVisitModal from "./BookVisitModal";
 import type { Property } from "./propertyData";
@@ -31,10 +32,18 @@ const PropertyModal = ({ property, onClose, isFavorite, onToggleFavorite }: Prop
     } catch { return null; }
   })();
 
-  const handleShare = () => {
-    const url = `${window.location.origin}/browse?property=${p.id}`;
-    navigator.clipboard.writeText(url);
-    toast({ title: "Link copied!", description: "Property link has been copied to clipboard." });
+  const handleShare = async () => {
+    const url = `${window.location.origin}/property/${p.id}`;
+    const ok = await copyToClipboard(url);
+    if (ok) {
+      toast({ title: "Link copied!", description: "Property link has been copied to clipboard." });
+    } else {
+      toast({
+        title: "Copy failed",
+        description: `Copy this link manually: ${url}`,
+        variant: "destructive",
+      });
+    }
   };
 
   return (

@@ -24,6 +24,7 @@ export type Property = {
   tourUrl?: string;
   is_verified?: boolean;
   is_featured?: boolean;
+  createdAt?: string;
 };
 
 type PropertyRow = Tables<"properties">;
@@ -76,7 +77,43 @@ export const mapDbProperty = (row: PropertyRow): Property => ({
   tourUrl: row.tour_url || undefined,
   is_verified: row.is_verified || false,
   is_featured: row.is_featured || false,
+  createdAt: row.created_at,
 });
+
+/** Sort properties according to the selected sort option, keeping featured listings first. */
+export const sortProperties = (items: Property[], sortBy: string): Property[] => {
+  const list = [...items];
+  switch (sortBy) {
+    case "price-asc":
+      list.sort((a, b) => parsePrice(a.price) - parsePrice(b.price));
+      break;
+    case "price-desc":
+      list.sort((a, b) => parsePrice(b.price) - parsePrice(a.price));
+      break;
+    case "size-desc":
+      list.sort((a, b) => parseSqm(b.livingSpace) - parseSqm(a.livingSpace));
+      break;
+    case "rooms-desc":
+      list.sort((a, b) => b.rooms - a.rooms);
+      break;
+    case "newest":
+      list.sort((a, b) => {
+        const timeA = a.createdAt ? Date.parse(a.createdAt) : 0;
+        const timeB = b.createdAt ? Date.parse(b.createdAt) : 0;
+        const safeA = Number.isNaN(timeA) ? 0 : timeA;
+        const safeB = Number.isNaN(timeB) ? 0 : timeB;
+        if (safeB !== safeA) return safeB - safeA;
+        return a.id.localeCompare(b.id);
+      });
+      break;
+  }
+  // Apply persistent priority for featured listings (stable sort preserves previous order)
+  return list.sort((a, b) => {
+    if (a.is_featured && !b.is_featured) return -1;
+    if (!a.is_featured && b.is_featured) return 1;
+    return 0;
+  });
+};
 
 function extractCity(location: string): string {
   if (location.toLowerCase().includes("addis")) return "Addis Ababa";

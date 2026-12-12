@@ -43,6 +43,7 @@ const DemoSection = () => {
           .from("properties")
           .select("tour_url")
           .eq("id", settings.featured_property_id)
+          .eq("status", "approved")
           .maybeSingle();
 
         const propertyUrl = normalizeTourUrl(featuredProperty?.tour_url);
@@ -56,6 +57,7 @@ const DemoSection = () => {
       const { data: autoProperty } = await supabase
         .from("properties")
         .select("tour_url")
+        .eq("status", "approved")
         .not("tour_url", "is", null)
         .order("updated_at", { ascending: false })
         .limit(1)

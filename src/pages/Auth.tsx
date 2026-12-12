@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { getSafeReturnPath } from "@/lib/utils";
 import { Building2, User } from "lucide-react";
 
 type AccountType = "buyer" | "agency";
@@ -22,14 +23,23 @@ const Auth = () => {
   const [agencySyncing, setAgencySyncing] = useState(false);
   const { toast } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, isAdmin, isAgency, loading, refreshRoles } = useAuth();
 
   useEffect(() => {
     if (!user || loading) return;
-    if (isAdmin) navigate("/admin", { replace: true });
-    else if (isAgency) navigate("/agency", { replace: true });
-    else navigate("/browse", { replace: true });
-  }, [user, isAdmin, isAgency, loading, navigate]);
+    const defaultPath = isAdmin ? "/admin" : isAgency ? "/agency" : "/browse";
+    const targetPath = getSafeReturnPath(location.state, defaultPath);
+    if (targetPath.startsWith("/admin") && !isAdmin) {
+      navigate(defaultPath, { replace: true });
+      return;
+    }
+    if (targetPath.startsWith("/agency") && !isAgency) {
+      navigate(defaultPath, { replace: true });
+      return;
+    }
+    navigate(targetPath, { replace: true });
+  }, [user, isAdmin, isAgency, loading, navigate, location.state]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

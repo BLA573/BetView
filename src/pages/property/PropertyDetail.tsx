@@ -35,6 +35,7 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { sendVisitNotification } from "@/lib/sendVisitNotification";
+import { copyToClipboard } from "@/lib/utils";
 import ThemeToggle from "@/components/shared/ThemeToggle";
 
 const HERO_IMAGE_COUNT = 13;
@@ -75,7 +76,12 @@ const PropertyDetail = () => {
   useEffect(() => {
     if (!id) return;
     const fetch = async () => {
-      const { data, error } = await supabase.from("properties").select("*").eq("id", id).single();
+      const { data, error } = await supabase
+        .from("properties")
+        .select("*")
+        .eq("id", id)
+        .eq("status", "approved")
+        .single();
       if (error || !data) {
         setLoading(false);
         return;
@@ -126,6 +132,7 @@ const PropertyDetail = () => {
         .select(
           "id, title, description, location, lat, lng, price, base_rent, price_per_sqm, rooms, living_space, property_size, available, type, mode, images, tour_url, surroundings, transport, is_verified, is_featured, created_at",
         )
+        .eq("status", "approved")
         .neq("id", property.id)
         .order("created_at", { ascending: false })
         .limit(8);
@@ -172,9 +179,17 @@ const PropertyDetail = () => {
     }
   };
 
-  const handleShare = () => {
-    navigator.clipboard.writeText(window.location.href);
-    toast({ title: "Link copied!" });
+  const handleShare = async () => {
+    const ok = await copyToClipboard(window.location.href);
+    if (ok) {
+      toast({ title: "Link copied!" });
+    } else {
+      toast({
+        title: "Copy failed",
+        description: "Please copy the page URL from your browser address bar.",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleCardClick = useCallback(
