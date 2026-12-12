@@ -218,7 +218,7 @@ export type Database = {
           message: string
           name: string
           phone: string | null
-          property_id: string
+          property_id: string | null
           status: string
           user_id: string
         }
@@ -230,7 +230,7 @@ export type Database = {
           message?: string
           name: string
           phone?: string | null
-          property_id: string
+          property_id?: string | null
           status?: string
           user_id: string
         }
@@ -242,7 +242,7 @@ export type Database = {
           message?: string
           name?: string
           phone?: string | null
-          property_id?: string
+          property_id?: string | null
           status?: string
           user_id?: string
         }

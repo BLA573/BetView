@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import AgencyLayout from "@/components/agency/AgencyLayout";
+import QueryErrorAlert from "@/components/shared/QueryErrorAlert";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Mail, Phone, MessageSquare, Crown, Loader2 } from "lucide-react";
@@ -19,22 +20,33 @@ const AgencyLeads = () => {
   const { agencyId, loading: authLoading } = useAuth();
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const fetchLeads = useCallback(async () => {
     if (authLoading || !agencyId) {
       if (!authLoading) setLoading(false);
       return;
     }
-    supabase
+    setLoading(true);
+    setFetchError(null);
+    const { data, error } = await supabase
       .from("inquiries")
       .select("id, name, email, phone, message, is_priority, created_at, properties!inner(title, agency_id)")
       .eq("properties.agency_id", agencyId)
-      .order("created_at", { ascending: false })
-      .then(({ data }) => {
-        setLeads((data as unknown as Lead[]) || []);
-        setLoading(false);
-      });
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      setFetchError(error.message || "Failed to load leads.");
+      setLoading(false);
+      return;
+    }
+    setLeads((data as unknown as Lead[]) || []);
+    setLoading(false);
   }, [agencyId, authLoading]);
+
+  useEffect(() => {
+    fetchLeads();
+  }, [fetchLeads]);
 
   return (
     <AgencyLayout>
@@ -45,9 +57,11 @@ const AgencyLeads = () => {
           </div>
 
           {loading ? (
-            <div className="flex justify-center py-16">
+            <div className="flex justify-center py-16" role="status" aria-label="Loading leads">
               <Loader2 className="w-6 h-6 animate-spin text-primary" />
             </div>
+          ) : fetchError ? (
+            <QueryErrorAlert title="Unable to load leads" message={fetchError} onRetry={fetchLeads} />
           ) : leads.length === 0 ? (
             <p className="text-center text-muted-foreground py-16">No inquiries yet.</p>
           ) : (

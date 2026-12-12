@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import AgencyLayout from "@/components/agency/AgencyLayout";
+import QueryErrorAlert from "@/components/shared/QueryErrorAlert";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Building2, MessageSquare, Star, CreditCard, Loader2 } from "lucide-react";
@@ -17,42 +18,44 @@ const AgencyOverview = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const fetchOverview = useCallback(async () => {
     if (!agencyId) {
       setLoading(false);
       setError("No agency profile is linked to this account.");
       return;
     }
 
-    const fetch = async () => {
-      setError(null);
-      const [listingsRes, inquiriesRes, agencyRes] = await Promise.all([
-        supabase.from("properties").select("id", { count: "exact", head: true }).eq("agency_id", agencyId),
-        supabase
-          .from("inquiries")
-          .select("id, properties!inner(agency_id)", { count: "exact", head: true })
-          .eq("properties.agency_id", agencyId),
-        supabase.from("agencies").select("plan_tier").eq("id", agencyId).single(),
-      ]);
+    setLoading(true);
+    setError(null);
+    const [listingsRes, inquiriesRes, agencyRes] = await Promise.all([
+      supabase.from("properties").select("id", { count: "exact", head: true }).eq("agency_id", agencyId),
+      supabase
+        .from("inquiries")
+        .select("id, properties!inner(agency_id)", { count: "exact", head: true })
+        .eq("properties.agency_id", agencyId),
+      supabase.from("agencies").select("plan_tier").eq("id", agencyId).single(),
+    ]);
 
-      if (listingsRes.error || inquiriesRes.error || agencyRes.error) {
-        setError(
-          listingsRes.error?.message || inquiriesRes.error?.message || agencyRes.error?.message || "Failed to load agency dashboard.",
-        );
-        setLoading(false);
-        return;
-      }
-
-      setStats({
-        listings: listingsRes.count || 0,
-        inquiries: inquiriesRes.count || 0,
-        featured: 0,
-        tier: agencyRes.data?.plan_tier || "basic",
-      });
+    if (listingsRes.error || inquiriesRes.error || agencyRes.error) {
+      setError(
+        listingsRes.error?.message || inquiriesRes.error?.message || agencyRes.error?.message || "Failed to load agency dashboard.",
+      );
       setLoading(false);
-    };
-    fetch();
+      return;
+    }
+
+    setStats({
+      listings: listingsRes.count || 0,
+      inquiries: inquiriesRes.count || 0,
+      featured: 0,
+      tier: agencyRes.data?.plan_tier || "basic",
+    });
+    setLoading(false);
   }, [agencyId]);
+
+  useEffect(() => {
+    fetchOverview();
+  }, [fetchOverview]);
 
   const cards = stats
     ? [
@@ -76,9 +79,7 @@ const AgencyOverview = () => {
             <Loader2 className="w-6 h-6 animate-spin text-primary" />
           </div>
         ) : error ? (
-          <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
-            {error}
-          </div>
+          <QueryErrorAlert title="Unable to load agency dashboard" message={error} onRetry={fetchOverview} />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {cards.map((card) => (
