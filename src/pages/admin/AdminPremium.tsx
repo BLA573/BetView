@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import AdminLayout from "@/components/admin/AdminLayout";
+import QueryErrorAlert from "@/components/shared/QueryErrorAlert";
 import { supabase } from "@/integrations/supabase/client";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -18,9 +19,12 @@ interface PremiumRequest {
 const AdminPremium = () => {
   const [requests, setRequests] = useState<PremiumRequest[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const { toast } = useToast();
 
-  const fetchRequests = async () => {
+  const fetchRequests = useCallback(async () => {
+    setLoading(true);
+    setFetchError(null);
     const [{ data: requestsData, error: requestsError }, { data: profilesData, error: profilesError }] = await Promise.all([
       supabase
         .from("premium_requests")
@@ -32,6 +36,7 @@ const AdminPremium = () => {
     ]);
 
     if (requestsError) {
+      setFetchError(requestsError.message || "Failed to load premium requests.");
       toast({ title: "Failed to load premium requests", description: requestsError.message, variant: "destructive" });
       setRequests([]);
       setLoading(false);
@@ -56,11 +61,11 @@ const AdminPremium = () => {
       ),
     );
     setLoading(false);
-  };
+  }, [toast]);
 
   useEffect(() => {
     fetchRequests();
-  }, []);
+  }, [fetchRequests]);
 
   const handleUpdateStatus = async (id: string, userId: string, status: "approved" | "rejected") => {
     try {
@@ -93,6 +98,9 @@ const AdminPremium = () => {
           <p className="text-muted-foreground text-sm mt-1">Review requests from buyers upgrading to Premium</p>
         </div>
 
+        {fetchError ? (
+          <QueryErrorAlert title="Unable to load premium requests" message={fetchError} onRetry={fetchRequests} />
+        ) : (
         <div className="rounded-xl border border-border bg-card overflow-hidden">
           <Table>
             <TableHeader>
@@ -153,6 +161,7 @@ const AdminPremium = () => {
             </TableBody>
           </Table>
         </div>
+        )}
       </div>
     </AdminLayout>
   );

@@ -173,7 +173,66 @@ const AdminUsers = () => {
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-border bg-card">
+          <>
+          {/* Mobile card view */}
+          <div className="sm:hidden space-y-3">
+            {users.map((u) => (
+              <div key={u.id} className="p-4 rounded-xl border border-border bg-card space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-8 h-8 rounded-full gradient-blue flex items-center justify-center flex-shrink-0">
+                      <span className="text-primary-foreground text-xs font-semibold">
+                        {(u.display_name || "U")[0].toUpperCase()}
+                      </span>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-medium text-foreground truncate">{u.display_name || "Unknown"}</p>
+                      <p className="text-xs text-muted-foreground truncate">{u.user_id.slice(0, 8)}…</p>
+                    </div>
+                  </div>
+                  <Badge variant={u.is_blocked ? "destructive" : "outline"}>
+                    {u.is_blocked ? "Blocked" : "Active"}
+                  </Badge>
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {u.roles.map((r) => (
+                    <Badge key={r} variant={r === "admin" ? "default" : "secondary"} className="text-xs">
+                      {r}
+                    </Badge>
+                  ))}
+                </div>
+                <div className="flex items-center justify-between pt-2 border-t border-border">
+                  <button
+                    type="button"
+                    disabled={busyUserId === u.user_id}
+                    onClick={() => toggleBlock(u)}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg bg-secondary hover:bg-secondary/80 disabled:opacity-50"
+                  >
+                    {u.is_blocked ? <Shield className="w-3.5 h-3.5 text-emerald-600" /> : <ShieldOff className="w-3.5 h-3.5 text-destructive" />}
+                    {u.is_blocked ? "Unblock" : "Block"}
+                  </button>
+                  <div className="flex flex-wrap gap-1">
+                    {(["user", "premium_buyer", "admin"] as AppRole[]).map((role) => {
+                      const hasRole = u.roles.includes(role);
+                      return (
+                        <button
+                          type="button"
+                          key={role}
+                          disabled={busyUserId === u.user_id}
+                          onClick={() => hasRole ? removeRole(u.user_id, role) : assignRole(u.user_id, role)}
+                          className={`px-2 py-1 rounded text-xs capitalize transition-colors disabled:opacity-50 ${hasRole ? "bg-primary/10 text-primary font-medium" : "bg-secondary text-foreground"}`}
+                        >
+                          {hasRole ? `✓ ${role}` : role}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden sm:block overflow-x-auto rounded-xl border border-border bg-card">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-secondary/30">
@@ -268,6 +327,7 @@ const AdminUsers = () => {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
     </AdminLayout>

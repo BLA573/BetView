@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import AdminLayout from "@/components/admin/AdminLayout";
+import QueryErrorAlert from "@/components/shared/QueryErrorAlert";
 import { supabase } from "@/integrations/supabase/client";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -24,20 +25,23 @@ interface PlanRequest {
 const AdminPlanRequests = () => {
   const [requests, setRequests] = useState<PlanRequest[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const [rejectDialog, setRejectDialog] = useState<{ id: string; agencyId: string; planName: string } | null>(null);
   const [rejectReason, setRejectReason] = useState("");
   const [rejectOther, setRejectOther] = useState("");
   const [proofUrl, setProofUrl] = useState<string | null>(null);
   const { toast } = useToast();
 
-  const fetchRequests = async () => {
+  const fetchRequests = useCallback(async () => {
     setLoading(true);
+    setFetchError(null);
     const { data, error } = await supabase
       .from("plan_purchase_requests")
       .select("*, agencies(name)")
       .order("created_at", { ascending: false });
 
     if (error) {
+      setFetchError(error.message || "Failed to load plan purchase requests.");
       toast({ title: "Failed to load requests", description: error.message, variant: "destructive" });
     } else {
       setRequests(
@@ -48,9 +52,9 @@ const AdminPlanRequests = () => {
       );
     }
     setLoading(false);
-  };
+  }, [toast]);
 
-  useEffect(() => { fetchRequests(); }, []);
+  useEffect(() => { fetchRequests(); }, [fetchRequests]);
 
   const viewProof = async (path: string) => {
     const { data } = await supabase.storage.from("payment-proofs").createSignedUrl(path, 600);
@@ -101,6 +105,9 @@ const AdminPlanRequests = () => {
           <p className="text-muted-foreground text-sm mt-1">Review and approve agency subscription payments</p>
         </div>
 
+        {fetchError ? (
+          <QueryErrorAlert title="Unable to load plan requests" message={fetchError} onRetry={fetchRequests} />
+        ) : (
         <div className="rounded-xl border border-border bg-card overflow-hidden">
           {loading ? (
             <div className="flex items-center justify-center py-20">
@@ -155,6 +162,7 @@ const AdminPlanRequests = () => {
             </Table>
           )}
         </div>
+        )}
       </div>
 
       {/* Proof Preview Dialog */}

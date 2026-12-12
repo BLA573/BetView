@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Plus, Archive, Edit, CheckCircle, XCircle, Clock, Eye } from "lucide-react";
 import AdminLayout from "@/components/admin/AdminLayout";
 import PropertyFormModal from "@/components/admin/PropertyFormModal";
+import QueryErrorAlert from "@/components/shared/QueryErrorAlert";
 import { Badge } from "@/components/ui/badge";
 
 interface DbProperty {
@@ -30,12 +31,14 @@ const AdminListings = () => {
   const { toast } = useToast();
   const [properties, setProperties] = useState<DbProperty[]>([]);
   const [fetching, setFetching] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [filter, setFilter] = useState<string>("all");
 
-  const fetchProperties = async () => {
+  const fetchProperties = useCallback(async () => {
     setFetching(true);
+    setFetchError(null);
     let query = supabase
       .from("properties")
       .select("id, title, location, price, mode, type, rooms, images, status, created_at, agency_id")
@@ -49,16 +52,17 @@ const AdminListings = () => {
 
     const { data, error } = await query;
     if (error) {
+      setFetchError(error.message || "Failed to load listings.");
       toast({ title: "Error loading", description: error.message, variant: "destructive" });
     } else {
       setProperties((data as DbProperty[]) || []);
     }
     setFetching(false);
-  };
+  }, [filter, toast]);
 
   useEffect(() => {
     fetchProperties();
-  }, [filter]);
+  }, [fetchProperties]);
 
   const updateStatus = async (id: string, status: string) => {
     const { error } = await supabase.from("properties").update({ status }).eq("id", id);
@@ -117,7 +121,7 @@ const AdminListings = () => {
         </div>
 
         {/* Filter tabs */}
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {["all", "approved", "pending", "rejected", "archived", "orphan"].map((f) => (
             <button
               key={f}
@@ -132,13 +136,67 @@ const AdminListings = () => {
         </div>
 
         {fetching ? (
-          <div className="flex justify-center py-16">
+          <div className="flex justify-center py-16" role="status" aria-label="Loading listings">
             <Loader2 className="w-6 h-6 animate-spin text-primary" />
           </div>
+        ) : fetchError ? (
+          <QueryErrorAlert title="Unable to load listings" message={fetchError} onRetry={fetchProperties} />
         ) : properties.length === 0 ? (
           <p className="text-center text-muted-foreground py-16">No properties found.</p>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-border bg-card">
+          <>
+          {/* Mobile card view */}
+          <div className="sm:hidden space-y-3">
+            {properties.map((p) => {
+              const sc = statusConfig[p.status] || statusConfig.approved;
+              return (
+                <div key={p.id} className="p-4 rounded-xl border border-border bg-card space-y-3">
+                  <div className="flex items-start gap-3">
+                    <img
+                      src={p.images?.[0] || "/placeholder.svg"}
+                      alt={p.title}
+                      className="w-14 h-12 rounded-lg object-cover flex-shrink-0"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="font-medium text-foreground truncate">{p.title}</p>
+                        <Badge variant={sc.variant}>{sc.label}</Badge>
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-0.5">{p.type} · {p.mode}</p>
+                      <p className="text-sm font-semibold text-foreground mt-1">{p.price}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-end gap-1 pt-2 border-t border-border">
+                    {p.status !== "approved" && (
+                      <button type="button" onClick={() => updateStatus(p.id, "approved")} className="p-2 rounded-lg hover:bg-emerald-50 transition-colors" title="Approve" aria-label={`Approve ${p.title}`}>
+                        <CheckCircle className="w-4 h-4 text-emerald-600" />
+                      </button>
+                    )}
+                    {p.status !== "rejected" && (
+                      <button type="button" onClick={() => updateStatus(p.id, "rejected")} className="p-2 rounded-lg hover:bg-destructive/10 transition-colors" title="Reject" aria-label={`Reject ${p.title}`}>
+                        <XCircle className="w-4 h-4 text-destructive" />
+                      </button>
+                    )}
+                    {p.status !== "pending" && (
+                      <button type="button" onClick={() => updateStatus(p.id, "pending")} className="p-2 rounded-lg hover:bg-amber-50 transition-colors" title="Set Pending" aria-label={`Set ${p.title} pending`}>
+                        <Clock className="w-4 h-4 text-amber-600" />
+                      </button>
+                    )}
+                    <button type="button" onClick={() => { setEditId(p.id); setShowForm(true); }} className="p-2 rounded-lg hover:bg-secondary transition-colors" title="Edit" aria-label={`Edit ${p.title}`}>
+                      <Edit className="w-4 h-4 text-muted-foreground" />
+                    </button>
+                    {p.status !== "archived" && (
+                      <button type="button" onClick={() => handleArchive(p.id)} className="p-2 rounded-lg hover:bg-destructive/10 transition-colors" title="Archive listing (preserves inquiries)" aria-label={`Archive ${p.title}`}>
+                        <Archive className="w-4 h-4 text-destructive" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="hidden sm:block overflow-x-auto rounded-xl border border-border bg-card">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-secondary/30">
@@ -205,6 +263,7 @@ const AdminListings = () => {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
 

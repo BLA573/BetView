@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import AgencyLayout from "@/components/agency/AgencyLayout";
+import QueryErrorAlert from "@/components/shared/QueryErrorAlert";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
@@ -29,19 +30,33 @@ const AgencyListings = () => {
   const { agencyId } = useAuth();
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!agencyId) return;
-    supabase
+  const fetchListings = useCallback(async () => {
+    if (!agencyId) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setFetchError(null);
+    const { data, error } = await supabase
       .from("properties")
       .select("id, title, location, price, type, rooms, living_space, status, is_verified, images, tour_url")
       .eq("agency_id", agencyId)
-      .order("created_at", { ascending: false })
-      .then(({ data }) => {
-        setProperties((data as Property[]) || []);
-        setLoading(false);
-      });
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      setFetchError(error.message || "Failed to load listings.");
+      setLoading(false);
+      return;
+    }
+    setProperties((data as Property[]) || []);
+    setLoading(false);
   }, [agencyId]);
+
+  useEffect(() => {
+    fetchListings();
+  }, [fetchListings]);
 
   return (
     <AgencyLayout>
@@ -52,9 +67,11 @@ const AgencyListings = () => {
           </div>
 
           {loading ? (
-            <div className="flex justify-center py-16">
+            <div className="flex justify-center py-16" role="status" aria-label="Loading listings">
               <Loader2 className="w-6 h-6 animate-spin text-primary" />
             </div>
+          ) : fetchError ? (
+            <QueryErrorAlert title="Unable to load listings" message={fetchError} onRetry={fetchListings} />
           ) : properties.length === 0 ? (
             <div className="text-center py-16">
               <p className="text-muted-foreground mb-2">No listings assigned yet</p>

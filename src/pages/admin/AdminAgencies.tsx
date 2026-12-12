@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import AdminLayout from "@/components/admin/AdminLayout";
+import QueryErrorAlert from "@/components/shared/QueryErrorAlert";
 import { supabase } from "@/integrations/supabase/client";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -27,26 +28,29 @@ const statusColors = {
 const AdminAgencies = () => {
   const [agencies, setAgencies] = useState<Agency[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const { toast } = useToast();
 
-  const fetchAgencies = async () => {
+  const fetchAgencies = useCallback(async () => {
     setLoading(true);
+    setFetchError(null);
     const { data, error } = await supabase
       .from("agencies")
       .select("id, name, email, phone, status, plan_tier, created_at")
       .order("created_at", { ascending: false });
     if (error) {
+      setFetchError(error.message || "Failed to load agencies.");
       toast({ title: "Failed to load agencies", description: error.message, variant: "destructive" });
       setAgencies([]);
     } else {
       setAgencies((data as Agency[]) || []);
     }
     setLoading(false);
-  };
+  }, [toast]);
 
   useEffect(() => {
     fetchAgencies();
-  }, []);
+  }, [fetchAgencies]);
 
   const handleUpdateStatus = async (id: string, status: Agency["status"]) => {
     const { error } = await supabase.from("agencies").update({ status }).eq("id", id);
@@ -66,7 +70,10 @@ const AdminAgencies = () => {
             <p className="text-muted-foreground text-sm mt-1">Manage platform agencies and subscriptions</p>
           </div>
 
-          <div className="rounded-xl border border-border bg-card overflow-hidden">
+          {fetchError ? (
+            <QueryErrorAlert title="Unable to load agencies" message={fetchError} onRetry={fetchAgencies} />
+          ) : (
+            <div className="rounded-xl border border-border bg-card overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -132,6 +139,7 @@ const AdminAgencies = () => {
               </TableBody>
             </Table>
           </div>
+          )}
       </div>
     </AdminLayout>
   );
