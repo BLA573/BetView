@@ -3,12 +3,15 @@ import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import SignOutConfirmDialog from "@/components/shared/SignOutConfirmDialog";
+import LanguageToggle from "@/components/shared/LanguageToggle";
 import ThemeToggle from "@/components/shared/ThemeToggle";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { Menu, X, LayoutDashboard, Shield, User, LogOut, LogIn } from "lucide-react";
 
 const HeroSection = () => {
   const navigate = useNavigate();
   const { user, isAdmin, isAgency } = useAuth();
+  const { t } = useLanguage();
   const [signOutOpen, setSignOutOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -48,35 +51,37 @@ const HeroSection = () => {
         </div>
 
         {/* Desktop nav — UNCHANGED from original */}
-        <div className="hidden md:flex items-center gap-8">
-          <a href="#vr-demo" className="text-sm text-white/70 hover:text-white transition-colors">VR Demo</a>
-          <Link to="/browse" className="text-sm text-white/70 hover:text-white transition-colors">Browse</Link>
-          <Link to="/pricing" className="text-sm text-white/70 hover:text-white transition-colors">Pricing</Link>
-          <a href="#solution" className="text-sm text-white/70 hover:text-white transition-colors">How It Works</a>
-          <a href="#agencies" className="text-sm text-white/70 hover:text-white transition-colors">For Agencies</a>
+        <div className="hidden md:flex items-center gap-6">
+          <a href="#vr-demo" className="text-sm text-white/70 hover:text-white transition-colors">{t.common.vrDemo}</a>
+          <Link to="/browse" className="text-sm text-white/70 hover:text-white transition-colors">{t.common.browse}</Link>
+          <Link to="/pricing" className="text-sm text-white/70 hover:text-white transition-colors">{t.common.pricing}</Link>
+          <a href="#solution" className="text-sm text-white/70 hover:text-white transition-colors">{t.common.howItWorks}</a>
+          <a href="#agencies" className="text-sm text-white/70 hover:text-white transition-colors">{t.common.forAgencies}</a>
           {isAdmin && (
-            <Link to="/admin" className="text-sm text-white/70 hover:text-white transition-colors">Admin</Link>
+            <Link to="/admin" className="text-sm text-white/70 hover:text-white transition-colors">{t.common.admin}</Link>
           )}
           {isAgency && (
-            <Link to="/agency" className="text-sm text-white/70 hover:text-white transition-colors">Dashboard</Link>
+            <Link to="/agency" className="text-sm text-white/70 hover:text-white transition-colors">{t.common.dashboard}</Link>
           )}
           {user && !isAgency && !isAdmin && (
-            <Link to="/profile" className="text-sm text-white/70 hover:text-white transition-colors">Profile</Link>
+            <Link to="/profile" className="text-sm text-white/70 hover:text-white transition-colors">{t.common.profile}</Link>
           )}
           {user ? (
             <button onClick={() => setSignOutOpen(true)} className="px-5 py-2 rounded-lg gradient-blue text-sm font-medium text-white shadow-blue hover:opacity-90 transition-opacity">
-              Sign Out
+              {t.common.signOut}
             </button>
           ) : (
             <Link to="/auth" className="px-5 py-2 rounded-lg gradient-blue text-sm font-medium text-white shadow-blue hover:opacity-90 transition-opacity">
-              Sign In
+              {t.common.signIn}
             </Link>
           )}
+          <LanguageToggle compact />
           <ThemeToggle compact />
         </div>
 
-        {/* Mobile-only: theme toggle + hamburger button */}
+        {/* Mobile-only: language + theme toggle + hamburger button */}
         <div className="flex md:hidden items-center gap-2">
+          <LanguageToggle compact />
           <ThemeToggle compact />
           <button
             onClick={() => setMobileMenuOpen(true)}
@@ -121,24 +126,24 @@ const HeroSection = () => {
 
             {/* Nav links */}
             <div className="flex-1 overflow-y-auto p-4 space-y-1">
-              <a href="#vr-demo" onClick={() => setMobileMenuOpen(false)} className="flex items-center w-full px-4 py-3 rounded-xl text-sm font-medium text-white/70 hover:text-white hover:bg-white/5 transition-all min-h-[48px]">VR Demo</a>
-              <Link to="/browse" onClick={() => setMobileMenuOpen(false)} className="flex items-center w-full px-4 py-3 rounded-xl text-sm font-medium text-white/70 hover:text-white hover:bg-white/5 transition-all min-h-[48px]">Browse Properties</Link>
-              <Link to="/pricing" onClick={() => setMobileMenuOpen(false)} className="flex items-center w-full px-4 py-3 rounded-xl text-sm font-medium text-white/70 hover:text-white hover:bg-white/5 transition-all min-h-[48px]">Pricing</Link>
-              <a href="#solution" onClick={() => setMobileMenuOpen(false)} className="flex items-center w-full px-4 py-3 rounded-xl text-sm font-medium text-white/70 hover:text-white hover:bg-white/5 transition-all min-h-[48px]">How It Works</a>
-              <a href="#agencies" onClick={() => setMobileMenuOpen(false)} className="flex items-center w-full px-4 py-3 rounded-xl text-sm font-medium text-white/70 hover:text-white hover:bg-white/5 transition-all min-h-[48px]">For Agencies</a>
+              <a href="#vr-demo" onClick={() => setMobileMenuOpen(false)} className="flex items-center w-full px-4 py-3 rounded-xl text-sm font-medium text-white/70 hover:text-white hover:bg-white/5 transition-all min-h-[48px]">{t.common.vrDemo}</a>
+              <Link to="/browse" onClick={() => setMobileMenuOpen(false)} className="flex items-center w-full px-4 py-3 rounded-xl text-sm font-medium text-white/70 hover:text-white hover:bg-white/5 transition-all min-h-[48px]">{t.common.browse}</Link>
+              <Link to="/pricing" onClick={() => setMobileMenuOpen(false)} className="flex items-center w-full px-4 py-3 rounded-xl text-sm font-medium text-white/70 hover:text-white hover:bg-white/5 transition-all min-h-[48px]">{t.common.pricing}</Link>
+              <a href="#solution" onClick={() => setMobileMenuOpen(false)} className="flex items-center w-full px-4 py-3 rounded-xl text-sm font-medium text-white/70 hover:text-white hover:bg-white/5 transition-all min-h-[48px]">{t.common.howItWorks}</a>
+              <a href="#agencies" onClick={() => setMobileMenuOpen(false)} className="flex items-center w-full px-4 py-3 rounded-xl text-sm font-medium text-white/70 hover:text-white hover:bg-white/5 transition-all min-h-[48px]">{t.common.forAgencies}</a>
               {isAdmin && (
                 <Link to="/admin" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 w-full px-4 py-3 rounded-xl text-sm font-medium text-white/70 hover:text-white hover:bg-white/5 transition-all min-h-[48px]">
-                  <Shield className="w-4 h-4 opacity-50" /> Admin Dashboard
+                  <Shield className="w-4 h-4 opacity-50" /> {t.common.admin}
                 </Link>
               )}
               {isAgency && (
                 <Link to="/agency" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 w-full px-4 py-3 rounded-xl text-sm font-medium text-white/70 hover:text-white hover:bg-white/5 transition-all min-h-[48px]">
-                  <LayoutDashboard className="w-4 h-4 opacity-50" /> Agency Dashboard
+                  <LayoutDashboard className="w-4 h-4 opacity-50" /> {t.common.dashboard}
                 </Link>
               )}
               {user && !isAgency && !isAdmin && (
                 <Link to="/profile" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 w-full px-4 py-3 rounded-xl text-sm font-medium text-white/70 hover:text-white hover:bg-white/5 transition-all min-h-[48px]">
-                  <User className="w-4 h-4 opacity-50" /> My Profile
+                  <User className="w-4 h-4 opacity-50" /> {t.common.profile}
                 </Link>
               )}
             </div>
@@ -150,7 +155,7 @@ const HeroSection = () => {
                   onClick={() => { setMobileMenuOpen(false); setSignOutOpen(true); }}
                   className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-white/20 text-white/80 hover:text-white hover:bg-white/5 transition-all text-sm font-medium"
                 >
-                  <LogOut className="w-4 h-4" /> Sign Out
+                  <LogOut className="w-4 h-4" /> {t.common.signOut}
                 </button>
               ) : (
                 <Link
@@ -158,7 +163,7 @@ const HeroSection = () => {
                   onClick={() => setMobileMenuOpen(false)}
                   className="w-full flex items-center justify-center gap-2 py-3 rounded-xl gradient-blue text-white shadow-blue hover:opacity-90 transition-opacity text-sm font-medium"
                 >
-                  <LogIn className="w-4 h-4" /> Sign In
+                  <LogIn className="w-4 h-4" /> {t.common.signIn}
                 </Link>
               )}
             </div>
@@ -172,18 +177,18 @@ const HeroSection = () => {
       <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-6 py-20">
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass mb-8 animate-fade-up">
           <div className="w-2 h-2 rounded-full bg-blue-glow animate-pulse" />
-          <span className="text-xs text-white/80 font-medium tracking-wide">Ethiopia's trusted property platform..</span>
+          <span className="text-xs text-white/80 font-medium tracking-wide">{t.hero.badge}</span>
         </div>
 
         <h1 className="font-display font-bold text-4xl md:text-6xl lg:text-7xl text-white max-w-4xl leading-tight animate-fade-up animation-delay-200">
-          See Your Next Home{" "}
+          {t.hero.titleStart}
           <span className="text-transparent bg-clip-text" style={{ backgroundImage: 'var(--gradient-blue)' }}>
-            Before You Step Inside.
+            {t.hero.titleHighlight}
           </span>
         </h1>
 
         <p className="mt-6 text-base md:text-xl text-white/65 max-w-2xl leading-relaxed animate-fade-up animation-delay-400">
-          Ethiopia's first virtual reality real estate platform. Explore properties in immersive 3D before visiting in person.
+          {t.hero.subtitle}
         </p>
 
         <div className="mt-10 flex flex-col sm:flex-row gap-4 animate-fade-up animation-delay-600">
@@ -191,7 +196,7 @@ const HeroSection = () => {
             onClick={() => navigate('/browse')}
             className="px-8 py-4 rounded-xl gradient-blue text-white font-semibold shadow-blue pulse-blue hover:opacity-90 transition-all hover:scale-[1.02] active:scale-[0.98]"
           >
-            Explore Properties
+            {t.hero.ctaBrowse}
           </button>
           <button
             onClick={scrollToDemo}
@@ -202,16 +207,16 @@ const HeroSection = () => {
                 <path d="M0 0l8 5-8 5V0z" />
               </svg>
             </span>
-            View VR Demo
+            {t.common.vrDemo}
           </button>
         </div>
 
         {/* Stats */}
         <div className="mt-20 flex flex-col sm:flex-row gap-8 animate-fade-up animation-delay-800">
           {[
-            { value: "360°", label: "Immersive Tours" },
-            { value: "3D", label: "Property Scans" },
-            { value: "24/7", label: "Remote Access" },
+            { value: "360°", label: t.hero.statTours },
+            { value: "3D", label: t.hero.statVerified },
+            { value: "24/7", label: t.hero.statCities },
           ].map((stat) => (
             <div key={stat.label} className="flex flex-col items-center">
               <span className="font-display font-bold text-3xl text-white">{stat.value}</span>

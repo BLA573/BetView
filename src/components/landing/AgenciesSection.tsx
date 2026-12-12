@@ -1,15 +1,8 @@
 import { CheckCircle2 } from "lucide-react";
-
-const benefits = [
-  "Reduce unnecessary physical tours by up to 70%",
-  "Increase conversion rates with pre-qualified leads",
-  "Attract diaspora investors from anywhere in the world",
-  "Modernize your brand with cutting-edge VR technology",
-  "Listings go live faster with our rapid scan process",
-  "Dedicated agency dashboard and analytics",
-];
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const AgenciesSection = () => {
+  const { t } = useLanguage();
   const scrollToForm = () => {
     document.getElementById("booking-form")?.scrollIntoView({ behavior: "smooth" });
   };
@@ -22,17 +15,17 @@ const AgenciesSection = () => {
           <div>
             <span className="inline-block px-4 py-1.5 rounded-full text-xs font-medium tracking-widest uppercase mb-6"
               style={{ background: 'hsl(214,80%,40%,0.08)', color: 'hsl(var(--primary))' }}>
-              For Real Estate Agencies
+              {t.agencies.badge}
             </span>
             <h2 className="font-display font-bold text-2xl sm:text-3xl md:text-4xl text-navy mb-4 sm:mb-6 leading-tight">
-              Why Real Estate Agencies Partner With BetView
+              {t.agencies.title}
             </h2>
             <p className="text-muted-foreground text-lg mb-10 leading-relaxed">
-              Forward-thinking agencies in Addis Ababa are already transforming how they do business. Join the movement.
+              {t.agencies.subtitle}
             </p>
 
             <ul className="space-y-4 mb-10">
-              {benefits.map((b) => (
+              {t.agencies.benefits.map((b) => (
                 <li key={b} className="flex items-start gap-3">
                   <CheckCircle2 className="w-5 h-5 mt-0.5 flex-shrink-0" style={{ color: 'hsl(var(--primary))' }} />
                   <span className="text-foreground">{b}</span>
@@ -44,7 +37,7 @@ const AgenciesSection = () => {
               onClick={scrollToForm}
               className="px-8 py-4 rounded-xl gradient-blue text-white font-semibold shadow-blue hover:opacity-90 transition-all hover:scale-[1.02] active:scale-[0.98] inline-block"
             >
-              Schedule My Free Demo
+              {t.agencies.cta}
             </button>
           </div>
 

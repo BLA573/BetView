@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Home, BedDouble, Maximize2, Heart, GitCompareArrows } from "lucide-react";
+import { useLanguage, formatMessage } from "@/contexts/LanguageContext";
 import type { Property } from "./propertyData";
 
 interface PropertyCardProps {
@@ -24,7 +25,12 @@ const PropertyCard = ({
   onToggleCompare,
   compareDisabled,
   cardRef,
-}: PropertyCardProps) => (
+}: PropertyCardProps) => {
+  const { t } = useLanguage();
+  const modeLabel = t.browse.modes[p.mode as keyof typeof t.browse.modes] || p.mode;
+  const typeLabel = t.browse.types[p.type as keyof typeof t.browse.types] || p.type;
+
+  return (
   <div
     ref={cardRef}
     onClick={() => onOpen(p)}
@@ -47,9 +53,9 @@ const PropertyCard = ({
         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
       />
       <div className="absolute top-3 left-3 flex flex-col gap-1.5">
-        <Badge className="bg-primary text-primary-foreground text-xs w-max">{p.mode}</Badge>
-        {p.is_featured && <Badge className="bg-yellow-500 text-yellow-950 text-xs w-max border-none">Early Access</Badge>}
-        {p.is_verified && <Badge className="bg-emerald-500 text-white text-xs w-max border-none">Verified</Badge>}
+        <Badge className="bg-primary text-primary-foreground text-xs w-max">{modeLabel}</Badge>
+        {p.is_featured && <Badge className="bg-yellow-500 text-yellow-950 text-xs w-max border-none">{t.browse.featured}</Badge>}
+        {p.is_verified && <Badge className="bg-emerald-500 text-white text-xs w-max border-none">{t.browse.verified}</Badge>}
       </div>
       <button
         onClick={(e) => onToggleFavorite(p.id, e)}
@@ -70,7 +76,7 @@ const PropertyCard = ({
         aria-label="Toggle compare"
       >
         <GitCompareArrows className="w-3.5 h-3.5" />
-        {isCompare ? "Added" : "Compare"}
+        {isCompare ? "✓" : t.browse.compare}
       </button>
     </div>
     <div className="p-5">
@@ -81,13 +87,14 @@ const PropertyCard = ({
         <span>{p.location}</span>
       </div>
       <div className="flex items-center gap-4 mt-3 text-sm text-muted-foreground">
-        <span className="flex items-center gap-1"><Home className="w-3.5 h-3.5" />{p.type}</span>
-        <span className="flex items-center gap-1"><BedDouble className="w-3.5 h-3.5" />{p.rooms} rooms</span>
+        <span className="flex items-center gap-1"><Home className="w-3.5 h-3.5" />{typeLabel}</span>
+        <span className="flex items-center gap-1"><BedDouble className="w-3.5 h-3.5" />{formatMessage(t.browse.rooms, { count: p.rooms })}</span>
         <span className="flex items-center gap-1"><Maximize2 className="w-3.5 h-3.5" />{p.livingSpace}</span>
       </div>
       {p.highlight && <p className="mt-3 text-xs text-accent font-medium">{p.highlight}</p>}
     </div>
   </div>
-);
+  );
+};
 
 export default PropertyCard;

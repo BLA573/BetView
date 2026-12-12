@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const schema = z.object({
   agencyName: z.string().trim().min(1, "Agency name is required").max(100),
@@ -22,6 +23,7 @@ const EMAIL_RECIPIENT = "info@betview.et";
 
 const BookingForm = () => {
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [form, setForm] = useState<FormData>({
     agencyName: "",
     contactPerson: "",
@@ -121,13 +123,13 @@ const BookingForm = () => {
         <div className="text-center mb-12">
           <span className="inline-block px-4 py-1.5 rounded-full text-xs font-medium tracking-widest uppercase mb-4"
             style={{ background: 'hsl(214,80%,40%,0.15)', color: 'hsl(var(--blue-glow))' }}>
-            Free Demo
+            {t.booking.badge}
           </span>
           <h2 className="font-display font-bold text-2xl sm:text-3xl md:text-4xl text-white mb-4">
-            Book Your Free Agency Demo
+            {t.booking.title}
           </h2>
           <p style={{ color: 'hsl(215,30%,60%)' }}>
-            Our team will contact you within 24 hours to arrange a personalized VR platform walkthrough.
+            {t.booking.subtitle}
           </p>
         </div>
 
@@ -139,33 +141,33 @@ const BookingForm = () => {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
                 </svg>
               </div>
-              <h3 className="font-display font-bold text-2xl text-white mb-3">Request Received!</h3>
+              <h3 className="font-display font-bold text-2xl text-white mb-3">{t.booking.receivedTitle}</h3>
               <p style={{ color: 'hsl(215,30%,65%)' }}>
-                Thank you. Our team will contact you within 24 hours.
+                {t.booking.receivedDesc}
               </p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
-                  <label className="block text-sm font-medium text-white/70 mb-2">Agency Name *</label>
+                  <label className="block text-sm font-medium text-white/70 mb-2">{t.booking.agencyName}</label>
                   <input
                     name="agencyName"
                     value={form.agencyName}
                     onChange={handleChange}
-                    placeholder="e.g. Addis Homes Agency"
+                    placeholder={t.booking.agencyPlaceholder}
                     className={inputClass("agencyName")}
                     style={inputStyle}
                   />
                   {errors.agencyName && <p className="text-red-400 text-xs mt-1">{errors.agencyName}</p>}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-white/70 mb-2">Contact Person *</label>
+                  <label className="block text-sm font-medium text-white/70 mb-2">{t.booking.contactPerson}</label>
                   <input
                     name="contactPerson"
                     value={form.contactPerson}
                     onChange={handleChange}
-                    placeholder="Full name"
+                    placeholder={t.booking.contactPlaceholder}
                     className={inputClass("contactPerson")}
                     style={inputStyle}
                   />
@@ -175,25 +177,25 @@ const BookingForm = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
-                  <label className="block text-sm font-medium text-white/70 mb-2">Phone Number *</label>
+                  <label className="block text-sm font-medium text-white/70 mb-2">{t.booking.phone}</label>
                   <input
                     name="phone"
                     value={form.phone}
                     onChange={handleChange}
-                    placeholder="+251 9xx xxx xxxx"
+                    placeholder={t.booking.phonePlaceholder}
                     className={inputClass("phone")}
                     style={inputStyle}
                   />
                   {errors.phone && <p className="text-red-400 text-xs mt-1">{errors.phone}</p>}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-white/70 mb-2">Email Address *</label>
+                  <label className="block text-sm font-medium text-white/70 mb-2">{t.booking.email}</label>
                   <input
                     name="email"
                     type="email"
                     value={form.email}
                     onChange={handleChange}
-                    placeholder="you@agency.com"
+                    placeholder={t.booking.emailPlaceholder}
                     className={inputClass("email")}
                     style={inputStyle}
                   />
@@ -202,7 +204,7 @@ const BookingForm = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-white/70 mb-2">Number of Active Listings *</label>
+                <label className="block text-sm font-medium text-white/70 mb-2">{t.booking.listings}</label>
                 <select
                   name="listings"
                   value={form.listings}
@@ -210,11 +212,11 @@ const BookingForm = () => {
                   className={inputClass("listings")}
                   style={{ ...inputStyle, appearance: 'none' }}
                 >
-                  <option value="" disabled>Select range</option>
-                  <option value="1-10">1 – 10 listings</option>
-                  <option value="11-30">11 – 30 listings</option>
-                  <option value="31-100">31 – 100 listings</option>
-                  <option value="100+">100+ listings</option>
+                  <option value="" disabled>{t.booking.listingsPlaceholder}</option>
+                  <option value="1-10">{t.booking.listings1to10}</option>
+                  <option value="11-30">{t.booking.listings11to30}</option>
+                  <option value="31-100">{t.booking.listings31to100}</option>
+                  <option value="100+">{t.booking.listings100plus}</option>
                 </select>
                 {errors.listings && <p className="text-red-400 text-xs mt-1">{errors.listings}</p>}
               </div>
@@ -230,15 +232,15 @@ const BookingForm = () => {
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.37 0 0 5.37 0 12h4z" />
                     </svg>
-                    Submitting...
+                    {t.booking.submitting}
                   </span>
                 ) : (
-                  "Request Free Demo →"
+                  t.booking.submit
                 )}
               </button>
 
               <p className="text-center text-xs" style={{ color: 'hsl(215,30%,50%)' }}>
-                No commitment required. We'll reach out within 24 hours.
+                {t.booking.noCommitment}
               </p>
             </form>
           )}

@@ -6,6 +6,7 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Bell, Search, LogOut, ArrowLeft } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import SignOutConfirmDialog from "@/components/shared/SignOutConfirmDialog";
+import LanguageToggle from "@/components/shared/LanguageToggle";
 import ThemeToggle from "@/components/shared/ThemeToggle";
 
 const AdminTopBar = () => {
@@ -38,6 +39,7 @@ const AdminTopBar = () => {
           </div>
         </div>
         <div className="flex items-center gap-2 ml-auto">
+          <LanguageToggle compact />
           <ThemeToggle />
           <Link to="/" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors px-2 py-1.5 rounded-lg hover:bg-secondary">
             <ArrowLeft className="w-4 h-4" /> Site

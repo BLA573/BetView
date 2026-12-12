@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import FooterSection from "@/components/landing/FooterSection";
+import LanguageToggle from "@/components/shared/LanguageToggle";
 import ThemeToggle from "@/components/shared/ThemeToggle";
 
 const PrivacyPolicy = () => {
@@ -17,6 +18,7 @@ const PrivacyPolicy = () => {
           </span>
         </Link>
         <div className="flex items-center gap-4">
+          <LanguageToggle compact />
           <ThemeToggle />
           <Link to="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
             <ArrowLeft className="w-4 h-4" /> Back

@@ -36,7 +36,9 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { sendVisitNotification } from "@/lib/sendVisitNotification";
 import { copyToClipboard } from "@/lib/utils";
+import LanguageToggle from "@/components/shared/LanguageToggle";
 import ThemeToggle from "@/components/shared/ThemeToggle";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const HERO_IMAGE_COUNT = 13;
 
@@ -47,6 +49,7 @@ const PropertyDetail = () => {
   const navigate = useNavigate();
   const { user, isPremium } = useAuth();
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   const [property, setProperty] = useState<Property | null>(null);
   const [loading, setLoading] = useState(true);
@@ -316,12 +319,13 @@ const PropertyDetail = () => {
           </span>
         </Link>
         <div className="flex items-center gap-3">
+          <LanguageToggle compact />
           <ThemeToggle />
           <button
             onClick={() => navigate(-1)}
             className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" /> Back
+            <ArrowLeft className="w-4 h-4" /> {t.common.back}
           </button>
         </div>
       </nav>

@@ -9,6 +9,7 @@ import PropertyMap from "@/components/browse/PropertyMap";
 import CompareDrawer from "@/components/browse/CompareDrawer";
 
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage, formatMessage } from "@/contexts/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
@@ -16,6 +17,7 @@ const MAX_COMPARE = 3;
 
 const BrowseSection = () => {
   const { user, isPremium } = useAuth();
+  const { t } = useLanguage();
   const { toast } = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -142,23 +144,20 @@ const BrowseSection = () => {
       <div className="max-w-screen-2xl mx-auto px-4 md:px-10">
         <div className="text-center mb-12">
           <Badge variant="secondary" className="mb-4 text-xs font-medium tracking-wide uppercase">
-            Browse Properties
+            {t.browse.title}
           </Badge>
           <h2 className="font-display font-bold text-3xl md:text-5xl text-foreground">
-            Explore Available{" "}
-            <span className="text-transparent bg-clip-text" style={{ backgroundImage: "var(--gradient-blue)" }}>
-              Listings
-            </span>
+            {t.browse.title}
           </h2>
           <p className="mt-4 text-muted-foreground max-w-xl mx-auto">
-            Browse curated properties across Addis Ababa. Click any listing to see full details and take a 360° virtual tour.
+            {t.browse.subtitle}
           </p>
         </div>
 
         <div className="relative mb-4">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
           <Input
-            placeholder="Search by city, area, street, or property name…"
+            placeholder={t.browse.searchPlaceholder}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-12 h-12 text-base rounded-xl border-border bg-card shadow-card"
@@ -166,16 +165,34 @@ const BrowseSection = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 mb-4 p-4 rounded-xl bg-card border border-border shadow-card">
-          <FilterGroup label="City" options={cities} value={cityFilter} onChange={setCityFilter} />
+          <FilterGroup
+            label={t.browse.city}
+            options={cities}
+            value={cityFilter}
+            onChange={setCityFilter}
+            getOptionLabel={(opt) => t.browse.cities[opt as keyof typeof t.browse.cities] || opt}
+          />
           <div className="w-px h-8 bg-border hidden sm:block" />
-          <FilterGroup label="Type" options={types} value={typeFilter} onChange={setTypeFilter} />
+          <FilterGroup
+            label={t.browse.type}
+            options={types}
+            value={typeFilter}
+            onChange={setTypeFilter}
+            getOptionLabel={(opt) => t.browse.types[opt as keyof typeof t.browse.types] || opt}
+          />
           <div className="w-px h-8 bg-border hidden sm:block" />
-          <FilterGroup label="Rent / Buy" options={modes} value={modeFilter} onChange={setModeFilter} />
+          <FilterGroup
+            label={t.browse.mode}
+            options={modes}
+            value={modeFilter}
+            onChange={setModeFilter}
+            getOptionLabel={(opt) => t.browse.modes[opt as keyof typeof t.browse.modes] || opt}
+          />
           
           {isPremium && (
             <div className="flex items-center gap-2 ml-auto shrink-0 bg-yellow-500/10 px-3 py-1.5 rounded-lg border border-yellow-500/20">
               <label htmlFor="verified-toggle" className="text-sm font-semibold text-yellow-700 cursor-pointer flex items-center gap-1.5">
-                Verified Only
+                {t.browse.verifiedOnly}
               </label>
               <input 
                 id="verified-toggle"
@@ -190,7 +207,7 @@ const BrowseSection = () => {
 
         <div className="flex items-center justify-between mb-6">
           <p className="text-sm text-muted-foreground">
-            {results.length} {results.length === 1 ? "property" : "properties"} found
+            {formatMessage(t.browse.resultsCount, { count: results.length })}
           </p>
           <div className="flex items-center gap-3">
             {compareIds.size >= 2 && (
@@ -199,7 +216,7 @@ const BrowseSection = () => {
                 className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium gradient-blue text-primary-foreground shadow-blue hover:opacity-90 transition-all"
               >
                 <GitCompareArrows className="w-4 h-4" />
-                Compare ({compareIds.size})
+                {formatMessage(t.browse.compared, { count: compareIds.size })}
               </button>
             )}
             <div className="flex items-center gap-2">
@@ -207,10 +224,13 @@ const BrowseSection = () => {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
+                aria-label={t.browse.sort}
                 className="text-sm bg-card border border-border rounded-lg px-3 py-1.5 text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               >
                 {sortOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                  <option key={opt.value} value={opt.value}>
+                    {t.browse.sortOptions[opt.value as keyof typeof t.browse.sortOptions] || opt.label}
+                  </option>
                 ))}
               </select>
             </div>
@@ -231,16 +251,16 @@ const BrowseSection = () => {
           </div>
         ) : fetchError ? (
           <div className="text-center py-16 space-y-3">
-            <p className="text-destructive font-medium">Unable to load listings: {fetchError}</p>
+            <p className="text-destructive font-medium">{t.browse.loadErrorTitle}: {fetchError}</p>
             <button
               onClick={fetchProperties}
               className="px-4 py-2 rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
             >
-              Try again
+              {t.common.tryAgain}
             </button>
           </div>
         ) : results.length === 0 ? (
-          <p className="text-center text-muted-foreground py-16">No properties match your filters.</p>
+          <p className="text-center text-muted-foreground py-16">{t.browse.noResults}</p>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {results.map((p) => (
@@ -283,11 +303,13 @@ const FilterGroup = ({
   options,
   value,
   onChange,
+  getOptionLabel,
 }: {
   label: string;
   options: string[];
   value: string;
   onChange: (v: string) => void;
+  getOptionLabel?: (opt: string) => string;
 }) => (
   <div className="flex items-center gap-2 flex-wrap">
     <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{label}</span>
@@ -300,7 +322,7 @@ const FilterGroup = ({
             : "bg-secondary text-secondary-foreground hover:bg-accent/20"
           }`}
       >
-        {opt}
+        {getOptionLabel ? getOptionLabel(opt) : opt}
       </button>
     ))}
   </div>

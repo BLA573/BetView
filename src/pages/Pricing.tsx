@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Check, Building2, Crown, Rocket, Star, ArrowLeft, Smartphone, CreditCard } from "lucide-react";
 import FooterSection from "@/components/landing/FooterSection";
 import { useAuth } from "@/contexts/AuthContext";
+import LanguageToggle from "@/components/shared/LanguageToggle";
 import ThemeToggle from "@/components/shared/ThemeToggle";
 
 
@@ -103,6 +104,7 @@ const Pricing = () => {
           </span>
         </Link>
         <div className="flex items-center gap-4">
+          <LanguageToggle compact />
           <ThemeToggle />
           <Link to="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
             <ArrowLeft className="w-4 h-4" /> Back

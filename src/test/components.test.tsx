@@ -4,9 +4,11 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import QueryErrorAlert from "@/components/shared/QueryErrorAlert";
+import LanguageToggle from "@/components/shared/LanguageToggle";
 import ContactAgentModal from "@/components/browse/ContactAgentModal";
 import BookVisitModal from "@/components/browse/BookVisitModal";
 import AdminOverview from "@/pages/admin/AdminOverview";
+import { LanguageProvider, useLanguage, formatMessage } from "@/contexts/LanguageContext";
 
 const mockToast = vi.fn();
 const mockUseAuth = vi.fn();
@@ -217,5 +219,44 @@ describe("AdminOverview", () => {
       expect(screen.getByText("Total Users")).toBeInTheDocument();
     });
     expect(screen.getAllByText("12").length).toBeGreaterThan(0);
+  });
+});
+
+const LanguageProbe = () => {
+  const { lang, t } = useLanguage();
+  return (
+    <div>
+      <span data-testid="lang">{lang}</span>
+      <span data-testid="browse-label">{t.common.browse}</span>
+      <span data-testid="formatted">{formatMessage(t.browse.resultsCount, { count: 4 })}</span>
+      <LanguageToggle />
+    </div>
+  );
+};
+
+describe("LanguageProvider & LanguageToggle", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    document.documentElement.lang = "en";
+  });
+
+  it("switches between English and Amharic, updates html lang, and persists to localStorage", () => {
+    render(
+      <LanguageProvider>
+        <LanguageProbe />
+      </LanguageProvider>,
+    );
+
+    expect(screen.getByTestId("lang")).toHaveTextContent("en");
+    expect(screen.getByTestId("browse-label")).toHaveTextContent("Browse");
+    expect(screen.getByTestId("formatted")).toHaveTextContent("4 properties found");
+
+    fireEvent.click(screen.getByRole("button", { name: /switch to amharic/i }));
+
+    expect(screen.getByTestId("lang")).toHaveTextContent("am");
+    expect(screen.getByTestId("browse-label")).toHaveTextContent("ንብረቶችን ይመልከቱ");
+    expect(screen.getByTestId("formatted")).toHaveTextContent("4 ንብረቶች ተገኝተዋል");
+    expect(document.documentElement.lang).toBe("am");
+    expect(localStorage.getItem("betview_lang")).toBe("am");
   });
 });

@@ -5,11 +5,14 @@ import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import SignOutConfirmDialog from "@/components/shared/SignOutConfirmDialog";
+import LanguageToggle from "@/components/shared/LanguageToggle";
 import ThemeToggle from "@/components/shared/ThemeToggle";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 
 const Browse = () => {
   const { user, isAdmin, isAgency } = useAuth();
+  const { t } = useLanguage();
   const [signOutOpen, setSignOutOpen] = useState(false);
 
   return (
@@ -26,18 +29,19 @@ const Browse = () => {
           </span>
         </Link>
         <div className="flex items-center gap-3">
+          <LanguageToggle compact />
           <ThemeToggle />
           {user && !isAgency && !isAdmin && (
-            <Link to="/profile" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Profile</Link>
+            <Link to="/profile" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t.common.profile}</Link>
           )}
           {user && (
             <button onClick={() => setSignOutOpen(true)} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-              Sign Out
+              {t.common.signOut}
             </button>
           )}
           <Link to="/" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <ArrowLeft className="w-4 h-4" />
-            Back to Home
+            {t.common.back}
           </Link>
         </div>
       </nav>
