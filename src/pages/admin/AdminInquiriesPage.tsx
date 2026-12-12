@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Mail, Phone, MessageSquare } from "lucide-react";
 import AdminLayout from "@/components/admin/AdminLayout";
+import QueryErrorAlert from "@/components/shared/QueryErrorAlert";
 import { Badge } from "@/components/ui/badge";
 
 interface Inquiry {
@@ -26,10 +27,12 @@ const AdminInquiriesPage = () => {
   const { toast } = useToast();
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const [filter, setFilter] = useState("all");
 
-  const fetchInquiries = async () => {
+  const fetchInquiries = useCallback(async () => {
     setLoading(true);
+    setFetchError(null);
     let query = supabase
       .from("inquiries")
       .select("id, name, email, phone, message, status, created_at, properties(title)")
@@ -37,12 +40,17 @@ const AdminInquiriesPage = () => {
 
     if (filter !== "all") query = query.eq("status", filter);
 
-    const { data } = await query;
+    const { data, error } = await query;
+    if (error) {
+      setFetchError(error.message || "Failed to load inquiries.");
+      setLoading(false);
+      return;
+    }
     setInquiries((data as Inquiry[]) || []);
     setLoading(false);
-  };
+  }, [filter]);
 
-  useEffect(() => { fetchInquiries(); }, [filter]);
+  useEffect(() => { fetchInquiries(); }, [fetchInquiries]);
 
   const updateStatus = async (id: string, status: string) => {
     const { error } = await supabase.from("inquiries").update({ status }).eq("id", id);
@@ -76,9 +84,11 @@ const AdminInquiriesPage = () => {
         </div>
 
         {loading ? (
-          <div className="flex justify-center py-16">
+          <div className="flex justify-center py-16" role="status" aria-label="Loading inquiries">
             <Loader2 className="w-6 h-6 animate-spin text-primary" />
           </div>
+        ) : fetchError ? (
+          <QueryErrorAlert title="Unable to load inquiries" message={fetchError} onRetry={fetchInquiries} />
         ) : inquiries.length === 0 ? (
           <p className="text-center text-muted-foreground py-16">No inquiries found.</p>
         ) : (

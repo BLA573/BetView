@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { Loader2, Activity, ChevronLeft, ChevronRight } from "lucide-react";
 import AdminLayout from "@/components/admin/AdminLayout";
+import QueryErrorAlert from "@/components/shared/QueryErrorAlert";
 
 interface LogEntry {
   id: string;
@@ -19,27 +20,36 @@ const PAGE_SIZE = 50;
 const AdminActivityLogs = () => {
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const [page, setPage] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
 
-  useEffect(() => {
-    const fetchLogs = async () => {
-      setLoading(true);
-      const from = page * PAGE_SIZE;
-      const to   = from + PAGE_SIZE - 1;
+  const fetchLogs = useCallback(async () => {
+    setLoading(true);
+    setFetchError(null);
+    const from = page * PAGE_SIZE;
+    const to   = from + PAGE_SIZE - 1;
 
-      const { data, count } = await supabase
-        .from("activity_logs")
-        .select("id, admin_id, action, target_table, target_id, details, created_at", { count: "exact" })
-        .order("created_at", { ascending: false })
-        .range(from, to);
+    const { data, count, error } = await supabase
+      .from("activity_logs")
+      .select("id, admin_id, action, target_table, target_id, details, created_at", { count: "exact" })
+      .order("created_at", { ascending: false })
+      .range(from, to);
 
-      setLogs((data as LogEntry[]) || []);
-      setTotalCount(count || 0);
+    if (error) {
+      setFetchError(error.message || "Failed to load activity logs.");
       setLoading(false);
-    };
-    fetchLogs();
+      return;
+    }
+
+    setLogs((data as LogEntry[]) || []);
+    setTotalCount(count || 0);
+    setLoading(false);
   }, [page]);
+
+  useEffect(() => {
+    fetchLogs();
+  }, [fetchLogs]);
 
   const totalPages = Math.ceil(totalCount / PAGE_SIZE);
 
@@ -57,9 +67,11 @@ const AdminActivityLogs = () => {
         </div>
 
         {loading ? (
-          <div className="flex justify-center py-16">
+          <div className="flex justify-center py-16" role="status" aria-label="Loading activity logs">
             <Loader2 className="w-6 h-6 animate-spin text-primary" />
           </div>
+        ) : fetchError ? (
+          <QueryErrorAlert title="Unable to load activity logs" message={fetchError} onRetry={fetchLogs} />
         ) : logs.length === 0 ? (
           <div className="text-center py-16">
             <Activity className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />

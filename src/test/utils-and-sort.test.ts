@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { sortProperties, type Property } from "@/components/browse/propertyData";
+import { cities, extractCity, sortProperties, type Property } from "@/components/browse/propertyData";
 import { getSafeReturnPath, copyToClipboard } from "@/lib/utils";
 
 const makeProperty = (overrides: Partial<Property>): Property => ({
@@ -100,5 +100,16 @@ describe("copyToClipboard", () => {
 
     const result = await copyToClipboard("https://betview.et/property/123");
     expect(result).toBe(false);
+  });
+});
+
+describe("extractCity", () => {
+  it("normalizes known Ethiopian cities and spelling/neighborhood variants", () => {
+    expect(extractCity("Bole, Addis Ababa")).toBe("Addis Ababa");
+    expect(extractCity("Kazanchis")).toBe("Addis Ababa");
+    expect(extractCity("Dire Dawa Center")).toBe("Dire Dawa");
+    expect(extractCity("Awassa Lakefront")).toBe("Hawassa");
+    expect(extractCity("Bahir Dar")).toBe("Other");
+    expect(cities).toContain("Other");
   });
 });

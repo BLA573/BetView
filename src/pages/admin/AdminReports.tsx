@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Flag, CheckCircle, XCircle, AlertTriangle, ExternalLink } from "lucide-react";
 import AdminLayout from "@/components/admin/AdminLayout";
+import QueryErrorAlert from "@/components/shared/QueryErrorAlert";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "react-router-dom";
 
@@ -24,14 +25,22 @@ const AdminReports = () => {
   const { toast } = useToast();
   const [reports, setReports] = useState<Report[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
-  const fetchReports = async () => {
+  const fetchReports = useCallback(async () => {
     setLoading(true);
+    setFetchError(null);
 
-    const { data: rawReports } = await supabase
+    const { data: rawReports, error } = await supabase
       .from("reports")
       .select("id, reporter_id, target_type, target_id, reason, status, admin_notes, created_at")
       .order("created_at", { ascending: false });
+
+    if (error) {
+      setFetchError(error.message || "Failed to load reports.");
+      setLoading(false);
+      return;
+    }
 
     if (!rawReports || rawReports.length === 0) {
       setReports([]);
@@ -68,9 +77,9 @@ const AdminReports = () => {
 
     setReports(enriched);
     setLoading(false);
-  };
+  }, []);
 
-  useEffect(() => { fetchReports(); }, []);
+  useEffect(() => { fetchReports(); }, [fetchReports]);
 
   const updateReport = async (id: string, status: string, adminNotes?: string) => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -128,9 +137,11 @@ const AdminReports = () => {
         </div>
 
         {loading ? (
-          <div className="flex justify-center py-16">
+          <div className="flex justify-center py-16" role="status" aria-label="Loading reports">
             <Loader2 className="w-6 h-6 animate-spin text-primary" />
           </div>
+        ) : fetchError ? (
+          <QueryErrorAlert title="Unable to load reports" message={fetchError} onRetry={fetchReports} />
         ) : reports.length === 0 ? (
           <div className="text-center py-16">
             <Flag className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />

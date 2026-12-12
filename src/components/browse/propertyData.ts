@@ -29,7 +29,7 @@ export type Property = {
 
 type PropertyRow = Tables<"properties">;
 
-export const cities = ["All", "Addis Ababa", "Dire Dawa", "Hawassa"];
+export const cities = ["All", "Addis Ababa", "Dire Dawa", "Hawassa", "Other"];
 export const types = ["All", "Villa", "Apartment", "Penthouse", "Studio", "House", "Duplex"];
 export const modes = ["All", "Rent", "Buy"];
 
@@ -115,9 +115,20 @@ export const sortProperties = (items: Property[], sortBy: string): Property[] =>
   });
 };
 
-function extractCity(location: string): string {
-  if (location.toLowerCase().includes("addis")) return "Addis Ababa";
-  if (location.toLowerCase().includes("dire")) return "Dire Dawa";
-  if (location.toLowerCase().includes("hawassa")) return "Hawassa";
+export function extractCity(location: string): string {
+  const normalized = location.toLowerCase().trim();
+  if (
+    normalized.includes("addis") ||
+    normalized.includes("bole") ||
+    normalized.includes("kazanchis") ||
+    normalized.includes("cmc") ||
+    normalized.includes("sarbet") ||
+    normalized.includes("gerji") ||
+    normalized.includes("piassa")
+  ) {
+    return "Addis Ababa";
+  }
+  if (normalized.includes("dire")) return "Dire Dawa";
+  if (normalized.includes("hawassa") || normalized.includes("awassa")) return "Hawassa";
   return "Other";
 }
