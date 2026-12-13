@@ -5,6 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
+import LanguageToggle from "@/components/shared/LanguageToggle";
 import { getSafeReturnPath } from "@/lib/utils";
 import { Building2, User } from "lucide-react";
 
@@ -22,6 +24,7 @@ const Auth = () => {
   const [submitting, setSubmitting] = useState(false);
   const [agencySyncing, setAgencySyncing] = useState(false);
   const { toast } = useToast();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const { user, isAdmin, isAgency, loading, refreshRoles } = useAuth();
@@ -159,7 +162,10 @@ const Auth = () => {
   }, [user, loading, isAgency, agencySyncing, createAgencyProfile, toast]);
 
   return (
-    <main className="min-h-screen bg-background flex items-center justify-center px-4">
+    <main className="min-h-screen bg-background flex items-center justify-center px-4 relative">
+      <div className="absolute top-4 right-4">
+        <LanguageToggle compact />
+      </div>
       <div className="w-full max-w-md space-y-8">
         <div className="text-center">
           <Link to="/" className="inline-flex items-center gap-2 mb-6">
@@ -173,20 +179,17 @@ const Auth = () => {
             </span>
           </Link>
           <h1 className="font-display font-bold text-2xl text-foreground">
-            {isLogin ? "Sign in to your account" : "Create an account"}
+            {isLogin ? t.auth.welcomeBack : t.auth.createAccountTitle}
           </h1>
-          {!isLogin && (
-            <p className="text-sm text-muted-foreground mt-1">
-              Choose how you want to use BetView
-            </p>
-          )}
+          <p className="text-sm text-muted-foreground mt-1">
+            {isLogin ? t.auth.signInSubtitle : t.auth.signUpSubtitle}
+          </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 p-6 rounded-xl border border-border bg-card shadow-card">
           {/* Role Selector (sign-up only) */}
           {!isLogin && (
             <div className="space-y-3">
-              <Label>I am a…</Label>
               <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
@@ -199,10 +202,7 @@ const Auth = () => {
                 >
                   <User className={`w-6 h-6 ${accountType === "buyer" ? "text-primary" : "text-muted-foreground"}`} />
                   <span className={`text-sm font-semibold ${accountType === "buyer" ? "text-primary" : "text-foreground"}`}>
-                    Property Seeker
-                  </span>
-                  <span className="text-xs text-muted-foreground text-center">
-                    Browse listings & VR tours
+                    {t.auth.buyerAccount}
                   </span>
                 </button>
                 <button
@@ -216,10 +216,7 @@ const Auth = () => {
                 >
                   <Building2 className={`w-6 h-6 ${accountType === "agency" ? "text-primary" : "text-muted-foreground"}`} />
                   <span className={`text-sm font-semibold ${accountType === "agency" ? "text-primary" : "text-foreground"}`}>
-                    Real Estate Agency
-                  </span>
-                  <span className="text-xs text-muted-foreground text-center">
-                    List properties & manage leads
+                    {t.auth.agencyAccount}
                   </span>
                 </button>
               </div>
@@ -228,12 +225,12 @@ const Auth = () => {
 
           {!isLogin && (
             <div className="space-y-2">
-              <Label htmlFor="displayName">Full Name</Label>
+              <Label htmlFor="displayName">{t.auth.displayName}</Label>
               <Input
                 id="displayName"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                placeholder="Your name"
+                placeholder={t.auth.displayNamePlaceholder}
                 required={!isLogin}
               />
             </div>
@@ -242,29 +239,28 @@ const Auth = () => {
           {/* Agency-specific fields */}
           {!isLogin && accountType === "agency" && (
             <div className="space-y-3 p-4 rounded-lg bg-secondary/50 border border-border">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Agency Details</p>
               <div className="space-y-2">
-                <Label htmlFor="agencyName">Agency Name *</Label>
+                <Label htmlFor="agencyName">{t.auth.agencyName}</Label>
                 <Input
                   id="agencyName"
                   value={agencyName}
                   onChange={(e) => setAgencyName(e.target.value)}
-                  placeholder="e.g. Addis Homes Agency"
+                  placeholder={t.auth.agencyNamePlaceholder}
                   required
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="agencyPhone">Agency Phone *</Label>
+                <Label htmlFor="agencyPhone">{t.auth.agencyPhone}</Label>
                 <Input
                   id="agencyPhone"
                   value={agencyPhone}
                   onChange={(e) => setAgencyPhone(e.target.value)}
-                  placeholder="+251 9xx xxx xxxx"
+                  placeholder={t.auth.agencyPhonePlaceholder}
                   required
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="agencyLicense">License Number</Label>
+                <Label htmlFor="agencyLicense">{t.auth.agencyLicense}</Label>
                 <Input
                   id="agencyLicense"
                   value={agencyLicense}
@@ -276,7 +272,7 @@ const Auth = () => {
           )}
 
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t.auth.emailLabel}</Label>
             <Input
               id="email"
               type="email"
@@ -287,7 +283,7 @@ const Auth = () => {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">{t.auth.passwordLabel}</Label>
             <Input
               id="password"
               type="password"
@@ -304,25 +300,23 @@ const Auth = () => {
             className="w-full py-3 rounded-xl gradient-blue text-primary-foreground font-semibold shadow-blue hover:opacity-90 transition-all disabled:opacity-50"
           >
             {submitting
-              ? "Please wait…"
+              ? t.auth.pleaseWait
               : isLogin
-                ? "Sign In"
-                : accountType === "agency"
-                  ? "Register Agency"
-                  : "Sign Up"
+                ? t.auth.signInBtn
+                : t.auth.signUpBtn
             }
           </button>
           {isLogin && (
             <div className="text-right -mt-2">
               <Link to="/forgot-password" className="text-xs text-primary font-medium hover:underline">
-                Forgot password?
+                {t.auth.forgotPassword}
               </Link>
             </div>
           )}
           <p className="text-center text-sm text-muted-foreground">
-            {isLogin ? "Don't have an account?" : "Already have an account?"}{" "}
+            {isLogin ? t.auth.noAccount : t.auth.hasAccount}{" "}
             <button type="button" onClick={() => setIsLogin(!isLogin)} className="text-primary font-medium hover:underline">
-              {isLogin ? "Sign up" : "Sign in"}
+              {isLogin ? t.auth.createOne : t.auth.signInLink}
             </button>
           </p>
         </form>

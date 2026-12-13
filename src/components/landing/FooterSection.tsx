@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom"; 
 import { Facebook, Twitter, Linkedin, Instagram, Globe, Mail, MapPin, ArrowRight } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const FooterSection = () => {
   const currentYear = new Date().getFullYear();
+  const { t } = useLanguage();
 
   return (
     <footer style={{ background: 'hsl(215,70%,7%)', borderTop: '1px solid hsl(215,40%,15%)' }}>
@@ -25,7 +27,7 @@ const FooterSection = () => {
             </Link>
             
             <p style={{ color: 'hsl(215,30%,55%)' }} className="leading-relaxed max-w-sm text-sm">
-              Ethiopia's trusted real estate marketplace connecting verified agencies with property seekers.
+              {t.footer.tagline}
             </p>
 
             {/* Social Icons */}
@@ -47,41 +49,41 @@ const FooterSection = () => {
 
           {/* Platform */}
           <div className="flex flex-col gap-5">
-            <h3 className="text-white font-display font-semibold tracking-wide text-sm">Platform</h3>
+            <h3 className="text-white font-display font-semibold tracking-wide text-sm">{t.footer.platform}</h3>
             <ul className="flex flex-col gap-3">
-              <li><Link to="/browse" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">Browse Properties</Link></li>
-              <li><Link to="/agency" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">Agency Dashboard</Link></li>
-              <li><Link to="/pricing" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">Pricing & Plans</Link></li>
-              <li><Link to="/featured" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">Featured Listings</Link></li>
-              <li><Link to="/scan-request" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">Request 360° Scan</Link></li>
+              <li><Link to="/browse" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">{t.footer.browseProperties}</Link></li>
+              <li><Link to="/agency" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">{t.footer.agencyDashboard}</Link></li>
+              <li><Link to="/pricing" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">{t.footer.pricingPlans}</Link></li>
+              <li><Link to="/featured" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">{t.footer.featuredListings}</Link></li>
+              <li><Link to="/scan-request" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">{t.footer.requestScan}</Link></li>
             </ul>
           </div>
 
           {/* Company */}
           <div className="flex flex-col gap-5">
-            <h3 className="text-white font-display font-semibold tracking-wide text-sm">Company</h3>
+            <h3 className="text-white font-display font-semibold tracking-wide text-sm">{t.footer.company}</h3>
             <ul className="flex flex-col gap-3">
-              <li><Link to="/about" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">About Us</Link></li>
-              <li><Link to="/how-it-works" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">How It Works</Link></li>
+              <li><Link to="/about" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">{t.footer.aboutUs}</Link></li>
+              <li><Link to="/how-it-works" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">{t.footer.howItWorks}</Link></li>
             </ul>
           </div>
 
           {/* Support */}
           <div className="flex flex-col gap-5">
-            <h3 className="text-white font-display font-semibold tracking-wide text-sm">Support</h3>
+            <h3 className="text-white font-display font-semibold tracking-wide text-sm">{t.footer.support}</h3>
             <ul className="flex flex-col gap-3">
-              <li><Link to="/help" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">Help Center</Link></li>
-              <li><Link to="/contact" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">Contact Us</Link></li>
-              <li><Link to="/report" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">Report a Listing</Link></li>
-              <li><Link to="/trust" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">Trust & Safety</Link></li>
+              <li><Link to="/help" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">{t.footer.helpCenter}</Link></li>
+              <li><Link to="/contact" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">{t.footer.contactUs}</Link></li>
+              <li><Link to="/report" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">{t.footer.reportListing}</Link></li>
+              <li><Link to="/trust" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">{t.footer.trustSafety}</Link></li>
             </ul>
           </div>
 
           {/* Legal & Contact */}
           <div className="flex flex-col gap-5">
-            <h3 className="text-white font-display font-semibold tracking-wide text-sm">Legal & Contact</h3>
+            <h3 className="text-white font-display font-semibold tracking-wide text-sm">{t.footer.legalContact}</h3>
             <ul className="flex flex-col gap-3">
-              <li><Link to="/privacy" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">Privacy Policy</Link></li>
+              <li><Link to="/privacy" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">{t.footer.privacyPolicy}</Link></li>
             </ul>
             <div className="mt-2 flex flex-col gap-3 text-sm" style={{ color: 'hsl(215,30%,55%)' }}>
               <div className="flex items-center gap-3">

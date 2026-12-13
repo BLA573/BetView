@@ -338,19 +338,19 @@ const PropertyDetail = () => {
                 active={mediaTab === "tour"}
                 onClick={() => setMediaTab("tour")}
                 icon={<Rotate3d className="w-4 h-4" />}
-                label="360° Tour"
+                label={t.propertyDetail.tour360}
               />
               <MediaTabButton
                 active={mediaTab === "video"}
                 onClick={() => setMediaTab("video")}
                 icon={<Video className="w-4 h-4" />}
-                label="Video Tour"
+                label={t.propertyDetail.videoTour}
               />
               <MediaTabButton
                 active={mediaTab === "floor"}
                 onClick={() => setMediaTab("floor")}
                 icon={<LayoutGrid className="w-4 h-4" />}
-                label="Floor Plans"
+                label={t.propertyDetail.floorPlans}
               />
             </div>
 
@@ -449,15 +449,15 @@ const PropertyDetail = () => {
                 </div>
               ) : mediaTab === "tour" ? (
                 <div className="p-6 text-sm text-muted-foreground flex items-center gap-2">
-                  <Rotate3d className="w-4 h-4" /> 360° tour coming soon for this listing.
+                  <Rotate3d className="w-4 h-4" /> {t.propertyDetail.tourComingSoon}
                 </div>
               ) : mediaTab === "video" ? (
                 <div className="p-6 text-sm text-muted-foreground flex items-center gap-2">
-                  <Video className="w-4 h-4" /> Video tour will be available shortly.
+                  <Video className="w-4 h-4" /> {t.propertyDetail.videoComingSoon}
                 </div>
               ) : (
                 <div className="p-6 text-sm text-muted-foreground flex items-center gap-2">
-                  <LayoutGrid className="w-4 h-4" /> Floor plans are being prepared.
+                  <LayoutGrid className="w-4 h-4" /> {t.propertyDetail.floorPlansPreparing}
                 </div>
               )}
             </div>
@@ -465,21 +465,21 @@ const PropertyDetail = () => {
 
           <div className="lg:col-span-4 space-y-4">
             <div className="p-5 rounded-2xl border border-border bg-card shadow-card">
-              <p className="text-xs font-semibold text-muted-foreground uppercase">Quick Facts</p>
+              <p className="text-xs font-semibold text-muted-foreground uppercase">{t.propertyDetail.quickFacts}</p>
               <div className="mt-4 grid grid-cols-2 gap-3">
-                <QuickFact icon={<Home className="w-4 h-4" />} label="Type" value={p.type} />
-                <QuickFact icon={<BedDouble className="w-4 h-4" />} label="Rooms" value={`${p.rooms}`} />
-                <QuickFact icon={<Bath className="w-4 h-4" />} label="Baths" value="1" />
-                <QuickFact icon={<Maximize2 className="w-4 h-4" />} label="Living" value={p.livingSpace} />
+                <QuickFact icon={<Home className="w-4 h-4" />} label={t.propertyDetail.type} value={t.browse.types[p.type as keyof typeof t.browse.types] || p.type} />
+                <QuickFact icon={<BedDouble className="w-4 h-4" />} label={t.propertyDetail.rooms} value={`${p.rooms}`} />
+                <QuickFact icon={<Bath className="w-4 h-4" />} label={t.propertyDetail.baths} value="1" />
+                <QuickFact icon={<Maximize2 className="w-4 h-4" />} label={t.propertyDetail.living} value={p.livingSpace} />
               </div>
               <div className="mt-4 flex items-center justify-between rounded-xl bg-secondary px-4 py-3">
-                <span className="text-sm text-muted-foreground">Price</span>
+                <span className="text-sm text-muted-foreground">{t.propertyDetail.price}</span>
                 <span className="font-display font-bold text-lg text-foreground">{p.price}</span>
               </div>
             </div>
 
             <div className="p-5 rounded-2xl border border-border bg-card shadow-card">
-              <h3 className="font-display font-semibold text-foreground mb-3">Nearby Amenities</h3>
+              <h3 className="font-display font-semibold text-foreground mb-3">{t.propertyDetail.nearbyAmenities}</h3>
               <div className="space-y-3">
                 {amenities.map((item) => (
                   <div key={item.label} className="flex items-center justify-between gap-3 text-sm">

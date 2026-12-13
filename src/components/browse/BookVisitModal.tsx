@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { CalendarCheck } from "lucide-react";
 import { sendVisitNotification } from "@/lib/sendVisitNotification";
 
@@ -43,6 +44,7 @@ interface Props {
 
 const BookVisitModal = ({ propertyId, propertyTitle, open, onClose }: Props) => {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const { toast } = useToast();
   const location = useLocation();
   const [form, setForm] = useState({
@@ -72,14 +74,14 @@ const BookVisitModal = ({ propertyId, propertyTitle, open, onClose }: Props) => 
       return;
     }
     if (!form.consent) {
-      toast({ title: "Please consent to contact", variant: "destructive" });
+      toast({ title: t.modals.consentRequired, variant: "destructive" });
       return;
     }
 
     const parsed = visitSchema.safeParse(form);
     if (!parsed.success) {
       toast({
-        title: "Please check your details",
+        title: t.modals.checkDetails,
         description: parsed.error.errors[0]?.message || "Invalid visit request details.",
         variant: "destructive",
       });
@@ -102,7 +104,7 @@ const BookVisitModal = ({ propertyId, propertyTitle, open, onClose }: Props) => 
       if (error) {
         toast({ title: "Error submitting request", description: error.message, variant: "destructive" });
       } else {
-        toast({ title: "Visit request submitted!", description: "The agency will contact you to confirm." });
+        toast({ title: t.modals.visitSent, description: t.modals.visitSentDesc });
         // Fire-and-forget — email failure must not affect the user experience
         void sendVisitNotification({
           propertyId,
@@ -133,58 +135,58 @@ const BookVisitModal = ({ propertyId, propertyTitle, open, onClose }: Props) => 
       <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-display flex items-center gap-2">
-            <CalendarCheck className="w-5 h-5 text-primary" /> Book a Visit
+            <CalendarCheck className="w-5 h-5 text-primary" /> {t.modals.visitTitle}
           </DialogTitle>
           <p className="text-sm text-muted-foreground mt-1">"{propertyTitle}"</p>
         </DialogHeader>
         {!user ? (
           <p className="text-muted-foreground text-sm py-4">
-            Please{" "}
+            {t.modals.pleasePrefix}{" "}
             <Link to="/auth" state={{ from: location.pathname + location.search }} className="text-primary font-medium hover:underline">
-              sign in
+              {t.auth.signInLink}
             </Link>{" "}
-            to book a visit.
+            {t.modals.signInToBook}
           </p>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="visit-name">Full Name *</Label>
+              <Label htmlFor="visit-name">{t.modals.fullNameRequired}</Label>
               <Input id="visit-name" value={form.name} onChange={(e) => set("name", e.target.value)} maxLength={100} required />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
-                <Label htmlFor="visit-phone">Phone *</Label>
+                <Label htmlFor="visit-phone">{t.modals.phoneRequired}</Label>
                 <Input id="visit-phone" value={form.phone} onChange={(e) => set("phone", e.target.value)} maxLength={20} required />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="visit-email">Email *</Label>
+                <Label htmlFor="visit-email">{t.modals.emailRequired}</Label>
                 <Input id="visit-email" type="email" value={form.email} onChange={(e) => set("email", e.target.value)} maxLength={255} required />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
-                <Label htmlFor="visit-date">Preferred Date</Label>
+                <Label htmlFor="visit-date">{t.modals.preferredDate}</Label>
                 <Input id="visit-date" type="date" value={form.preferredDate} onChange={(e) => set("preferredDate", e.target.value)} min={getLocalTodayIso()} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="visit-time">Preferred Time</Label>
+                <Label htmlFor="visit-time">{t.modals.preferredTime}</Label>
                 <Input id="visit-time" type="time" value={form.preferredTime} onChange={(e) => set("preferredTime", e.target.value)} />
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="visit-message">Notes / Message</Label>
-              <Textarea id="visit-message" value={form.message} onChange={(e) => set("message", e.target.value)} rows={3} maxLength={2000} placeholder="Any specific questions or requirements?" />
+              <Label htmlFor="visit-message">{t.modals.notesLabel}</Label>
+              <Textarea id="visit-message" value={form.message} onChange={(e) => set("message", e.target.value)} rows={3} maxLength={2000} placeholder={t.modals.notesPlaceholder} />
             </div>
             <label className="flex items-start gap-2 cursor-pointer">
               <input type="checkbox" checked={form.consent} onChange={(e) => set("consent", e.target.checked)} className="mt-1" />
-              <span className="text-sm text-muted-foreground">I consent to being contacted by the agency regarding this visit request. *</span>
+              <span className="text-sm text-muted-foreground">{t.modals.consentText}</span>
             </label>
             <button
               type="submit"
               disabled={submitting}
               className="w-full py-3 rounded-xl gradient-blue text-primary-foreground font-semibold shadow-blue hover:opacity-90 transition-all disabled:opacity-50"
             >
-              {submitting ? "Submitting…" : "Submit Visit Request"}
+              {submitting ? t.modals.submitting : t.modals.submitVisit}
             </button>
           </form>
         )}

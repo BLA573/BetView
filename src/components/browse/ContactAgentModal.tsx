@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const inquirySchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(100, "Name must be 100 characters or less"),
@@ -29,6 +30,7 @@ interface Props {
 
 const ContactAgentModal = ({ propertyId, propertyTitle, open, onClose }: Props) => {
   const { user, isPremium } = useAuth();
+  const { t } = useLanguage();
   const { toast } = useToast();
   const location = useLocation();
   const [name, setName] = useState("");
@@ -54,7 +56,7 @@ const ContactAgentModal = ({ propertyId, propertyTitle, open, onClose }: Props) 
     const parsed = inquirySchema.safeParse({ name, email, phone, message });
     if (!parsed.success) {
       toast({
-        title: "Please check your details",
+        title: t.modals.checkDetails,
         description: parsed.error.errors[0]?.message || "Invalid inquiry details.",
         variant: "destructive",
       });
@@ -75,7 +77,7 @@ const ContactAgentModal = ({ propertyId, propertyTitle, open, onClose }: Props) 
       if (error) {
         toast({ title: "Error", description: error.message, variant: "destructive" });
       } else {
-        toast({ title: "Inquiry sent!", description: "An agent will reach out to you shortly." });
+        toast({ title: t.modals.inquirySent, description: t.modals.inquirySentDesc });
         onClose();
       }
     } catch (err) {
@@ -93,37 +95,37 @@ const ContactAgentModal = ({ propertyId, propertyTitle, open, onClose }: Props) 
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-display">Contact Agent</DialogTitle>
+          <DialogTitle className="font-display">{t.modals.contactTitle}</DialogTitle>
         </DialogHeader>
         {!user ? (
           <p className="text-muted-foreground text-sm py-4">
-            Please{" "}
+            {t.modals.pleasePrefix}{" "}
             <Link to="/auth" state={{ from: location.pathname + location.search }} className="text-primary font-medium hover:underline">
-              sign in
+              {t.auth.signInLink}
             </Link>{" "}
-            to contact an agent.
+            {t.modals.signInToContact}
           </p>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             {isPremium && (
               <div className="bg-yellow-500/10 border border-yellow-500/30 text-yellow-700 px-3 py-2 rounded-lg text-sm flex items-center gap-2 mb-2">
-                <span className="font-bold flex items-center gap-1">⭐ Premium:</span> Your inquiry will be marked as priority and routed to the top of the agent's inbox.
+                <span className="font-bold flex items-center gap-1">⭐ Premium:</span> {t.modals.premiumBanner}
               </div>
             )}
             <div className="space-y-2">
-              <Label htmlFor="contact-name">Name</Label>
+              <Label htmlFor="contact-name">{t.modals.nameLabel}</Label>
               <Input id="contact-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} required />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="contact-email">Email</Label>
+              <Label htmlFor="contact-email">{t.modals.emailLabel}</Label>
               <Input id="contact-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} required />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="contact-phone">Phone (optional)</Label>
+              <Label htmlFor="contact-phone">{t.modals.phoneOptionalLabel}</Label>
               <Input id="contact-phone" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="contact-message">Message</Label>
+              <Label htmlFor="contact-message">{t.modals.messageLabel}</Label>
               <Textarea id="contact-message" value={message} onChange={(e) => setMessage(e.target.value)} rows={3} maxLength={2000} required />
             </div>
             <button
@@ -131,7 +133,7 @@ const ContactAgentModal = ({ propertyId, propertyTitle, open, onClose }: Props) 
               disabled={submitting}
               className="w-full py-3 rounded-xl gradient-blue text-primary-foreground font-semibold shadow-blue hover:opacity-90 transition-all disabled:opacity-50"
             >
-              {submitting ? "Sending…" : "Send Inquiry"}
+              {submitting ? t.modals.sending : t.modals.sendInquiry}
             </button>
           </form>
         )}
