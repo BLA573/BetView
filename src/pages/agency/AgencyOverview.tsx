@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import AgencyLayout from "@/components/agency/AgencyLayout";
 import QueryErrorAlert from "@/components/shared/QueryErrorAlert";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Building2, MessageSquare, Star, CreditCard, Loader2 } from "lucide-react";
 
@@ -14,6 +15,7 @@ interface Stats {
 
 const AgencyOverview = () => {
   const { agencyId } = useAuth();
+  const { t } = useLanguage();
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -59,10 +61,10 @@ const AgencyOverview = () => {
 
   const cards = stats
     ? [
-      { label: "My Listings", value: String(stats.listings), icon: Building2, color: "text-primary" },
-      { label: "Active Inquiries", value: String(stats.inquiries), icon: MessageSquare, color: "text-blue-500" },
-      { label: "Featured Active", value: String(stats.featured), icon: Star, color: "text-yellow-500" },
-      { label: "Current Plan", value: stats.tier.charAt(0).toUpperCase() + stats.tier.slice(1), icon: CreditCard, color: "text-emerald-500" },
+      { label: t.agency.myListingsCount, value: String(stats.listings), icon: Building2, color: "text-primary" },
+      { label: t.agency.activeInquiriesCount, value: String(stats.inquiries), icon: MessageSquare, color: "text-blue-500" },
+      { label: t.agency.featuredActiveCount, value: String(stats.featured), icon: Star, color: "text-yellow-500" },
+      { label: t.agency.currentPlan, value: stats.tier.charAt(0).toUpperCase() + stats.tier.slice(1), icon: CreditCard, color: "text-emerald-500" },
     ]
     : [];
 
@@ -70,8 +72,8 @@ const AgencyOverview = () => {
     <AgencyLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="font-display font-bold text-2xl text-foreground">Dashboard</h1>
-          <p className="text-muted-foreground text-sm mt-1">Welcome to your agency portal</p>
+          <h1 className="font-display font-bold text-2xl text-foreground">{t.agency.overviewTitle}</h1>
+          <p className="text-muted-foreground text-sm mt-1">{t.agency.overviewSubtitle}</p>
         </div>
 
         {loading ? (

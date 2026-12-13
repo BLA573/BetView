@@ -12,6 +12,7 @@ import {
   CreditCard,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
+import { useLanguage } from "@/contexts/LanguageContext";
 import {
   Sidebar,
   SidebarContent,
@@ -42,7 +43,23 @@ const navItems = [
 
 const AdminSidebar = () => {
   const { state } = useSidebar();
+  const { t } = useLanguage();
   const collapsed = state === "collapsed";
+
+  const localizedNavItems = [
+    { ...navItems[0], title: t.admin.nav.overview },
+    { ...navItems[1], title: t.admin.nav.listings },
+    { ...navItems[2], title: t.admin.nav.agencies },
+    { ...navItems[3], title: t.admin.nav.users },
+    { ...navItems[4], title: t.admin.nav.inquiries },
+    { ...navItems[5], title: t.admin.nav.premium },
+    { ...navItems[6], title: t.admin.nav.planRequests },
+    { ...navItems[7], title: t.admin.nav.featured },
+    { ...navItems[8], title: t.admin.nav.scanRequests },
+    { ...navItems[9], title: t.admin.nav.reports },
+    { ...navItems[10], title: t.admin.nav.activity },
+    { ...navItems[11], title: t.admin.nav.settings },
+  ];
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
@@ -55,7 +72,7 @@ const AdminSidebar = () => {
           />
           {!collapsed && (
             <span className="font-display font-semibold text-lg text-sidebar-foreground tracking-tight">
-              BetView Admin
+              {t.admin.brand}
             </span>
           )}
         </div>
@@ -63,12 +80,12 @@ const AdminSidebar = () => {
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel className="text-sidebar-foreground/50 text-xs uppercase tracking-wider">
-            Management
+            {t.admin.management}
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {navItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
+              {localizedNavItems.map((item) => (
+                <SidebarMenuItem key={item.url}>
                   <SidebarMenuButton asChild>
                     <NavLink
                       to={item.url}

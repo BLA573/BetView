@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import AgencyLayout from "@/components/agency/AgencyLayout";
 import QueryErrorAlert from "@/components/shared/QueryErrorAlert";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, BedDouble, Maximize2, Eye, Loader2, CheckCircle2, Clock, XCircle } from "lucide-react";
@@ -28,6 +29,7 @@ const statusConfig: Record<string, { label: string; icon: typeof CheckCircle2; c
 
 const AgencyListings = () => {
   const { agencyId } = useAuth();
+  const { t } = useLanguage();
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
@@ -62,8 +64,8 @@ const AgencyListings = () => {
     <AgencyLayout>
       <div className="space-y-6">
           <div>
-            <h1 className="font-display font-bold text-2xl text-foreground">My Listings</h1>
-            <p className="text-muted-foreground text-sm mt-1">Properties assigned to your agency by BetView</p>
+            <h1 className="font-display font-bold text-2xl text-foreground">{t.agency.listingsTitle}</h1>
+            <p className="text-muted-foreground text-sm mt-1">{t.agency.listingsSubtitle}</p>
           </div>
 
           {loading ? (
@@ -74,8 +76,8 @@ const AgencyListings = () => {
             <QueryErrorAlert title="Unable to load listings" message={fetchError} onRetry={fetchListings} />
           ) : properties.length === 0 ? (
             <div className="text-center py-16">
-              <p className="text-muted-foreground mb-2">No listings assigned yet</p>
-              <p className="text-sm text-muted-foreground">Request a property scan and our team will add the listing for you.</p>
+              <p className="text-muted-foreground mb-2">{t.agency.noListings}</p>
+              <p className="text-sm text-muted-foreground">{t.agency.noListingsHint}</p>
             </div>
           ) : (
             <div className="space-y-3">

@@ -4,6 +4,7 @@ import type { Database, Tables } from "@/integrations/supabase/types";
 import { useToast } from "@/hooks/use-toast";
 import { AlertCircle, Loader2, RefreshCw, Shield, ShieldOff, UserCog } from "lucide-react";
 import AdminLayout from "@/components/admin/AdminLayout";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { Badge } from "@/components/ui/badge";
 
 type ProfileRow = Tables<"profiles">;
@@ -22,6 +23,7 @@ interface UserProfile {
 
 const AdminUsers = () => {
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
@@ -147,8 +149,8 @@ const AdminUsers = () => {
     <AdminLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-display font-bold text-foreground">Users</h1>
-          <p className="text-sm text-muted-foreground mt-1">Manage platform users and roles</p>
+          <h1 className="text-2xl font-display font-bold text-foreground">{t.admin.usersTitle}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{t.admin.usersSubtitle}</p>
         </div>
 
         {loading ? (

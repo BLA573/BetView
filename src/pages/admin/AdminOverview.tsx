@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AlertCircle, Building2, Users, MessageSquare, Flag, Clock, CheckCircle, Loader2, RefreshCw } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import AdminLayout from "@/components/admin/AdminLayout";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface Stats {
   totalUsers: number;
@@ -26,6 +27,7 @@ const StatCard = ({ label, value, icon: Icon, color }: { label: string; value: n
 );
 
 const AdminOverview = () => {
+  const { t } = useLanguage();
   const [stats, setStats] = useState<Stats>({
     totalUsers: 0, totalListings: 0, activeInquiries: 0,
     pendingApprovals: 0, flaggedReports: 0, handledInquiries: 0,
@@ -71,8 +73,8 @@ const AdminOverview = () => {
     <AdminLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-display font-bold text-foreground">Dashboard Overview</h1>
-          <p className="text-muted-foreground text-sm mt-1">Platform statistics at a glance</p>
+          <h1 className="text-2xl font-display font-bold text-foreground">{t.admin.overviewTitle}</h1>
+          <p className="text-muted-foreground text-sm mt-1">{t.admin.overviewSubtitle}</p>
         </div>
 
         {loading ? (
@@ -98,12 +100,12 @@ const AdminOverview = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <StatCard label="Total Users" value={stats.totalUsers} icon={Users} color="gradient-blue" />
-            <StatCard label="Total Listings" value={stats.totalListings} icon={Building2} color="bg-accent" />
-            <StatCard label="Active Inquiries" value={stats.activeInquiries} icon={MessageSquare} color="bg-primary" />
-            <StatCard label="Pending Approvals" value={stats.pendingApprovals} icon={Clock} color="bg-amber-500" />
-            <StatCard label="Flagged Reports" value={stats.flaggedReports} icon={Flag} color="bg-destructive" />
-            <StatCard label="Handled Inquiries" value={stats.handledInquiries} icon={CheckCircle} color="bg-emerald-500" />
+            <StatCard label={t.admin.totalUsers} value={stats.totalUsers} icon={Users} color="gradient-blue" />
+            <StatCard label={t.admin.totalListings} value={stats.totalListings} icon={Building2} color="bg-accent" />
+            <StatCard label={t.admin.activeInquiries} value={stats.activeInquiries} icon={MessageSquare} color="bg-primary" />
+            <StatCard label={t.admin.pendingApprovals} value={stats.pendingApprovals} icon={Clock} color="bg-amber-500" />
+            <StatCard label={t.admin.flaggedReports} value={stats.flaggedReports} icon={Flag} color="bg-destructive" />
+            <StatCard label={t.admin.handledInquiries} value={stats.handledInquiries} icon={CheckCircle} color="bg-emerald-500" />
           </div>
         )}
       </div>

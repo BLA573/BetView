@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import AgencyLayout from "@/components/agency/AgencyLayout";
 import QueryErrorAlert from "@/components/shared/QueryErrorAlert";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Mail, Phone, MessageSquare, Crown, Loader2 } from "lucide-react";
 
@@ -18,6 +19,7 @@ interface Lead {
 
 const AgencyLeads = () => {
   const { agencyId, loading: authLoading } = useAuth();
+  const { t } = useLanguage();
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
@@ -52,8 +54,8 @@ const AgencyLeads = () => {
     <AgencyLayout>
       <div className="space-y-6">
           <div>
-            <h1 className="font-display font-bold text-2xl text-foreground">My Leads</h1>
-            <p className="text-muted-foreground text-sm mt-1">Inquiries from buyers interested in your properties</p>
+            <h1 className="font-display font-bold text-2xl text-foreground">{t.agency.leadsTitle}</h1>
+            <p className="text-muted-foreground text-sm mt-1">{t.agency.leadsSubtitle}</p>
           </div>
 
           {loading ? (
@@ -63,7 +65,7 @@ const AgencyLeads = () => {
           ) : fetchError ? (
             <QueryErrorAlert title="Unable to load leads" message={fetchError} onRetry={fetchLeads} />
           ) : leads.length === 0 ? (
-            <p className="text-center text-muted-foreground py-16">No inquiries yet.</p>
+            <p className="text-center text-muted-foreground py-16">{t.agency.noLeads}</p>
           ) : (
             <div className="space-y-3">
               {leads.map((lead) => (

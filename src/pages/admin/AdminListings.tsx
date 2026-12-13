@@ -5,6 +5,7 @@ import { Loader2, Plus, Archive, Edit, CheckCircle, XCircle, Clock, Eye } from "
 import AdminLayout from "@/components/admin/AdminLayout";
 import PropertyFormModal from "@/components/admin/PropertyFormModal";
 import QueryErrorAlert from "@/components/shared/QueryErrorAlert";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { Badge } from "@/components/ui/badge";
 
 interface DbProperty {
@@ -29,6 +30,7 @@ const statusConfig: Record<string, { label: string; variant: "default" | "second
 
 const AdminListings = () => {
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [properties, setProperties] = useState<DbProperty[]>([]);
   const [fetching, setFetching] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
@@ -109,14 +111,14 @@ const AdminListings = () => {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-display font-bold text-foreground">Listings</h1>
-            <p className="text-sm text-muted-foreground mt-1">Manage all property listings</p>
+            <h1 className="text-2xl font-display font-bold text-foreground">{t.admin.listingsTitle}</h1>
+            <p className="text-sm text-muted-foreground mt-1">{t.admin.listingsSubtitle}</p>
           </div>
           <button
             onClick={() => { setEditId(null); setShowForm(true); }}
             className="flex items-center gap-2 px-4 py-2 rounded-xl gradient-blue text-primary-foreground font-medium shadow-blue hover:opacity-90 transition-all text-sm"
           >
-            <Plus className="w-4 h-4" /> Add Property
+            <Plus className="w-4 h-4" /> {t.admin.addProperty}
           </button>
         </div>
 
@@ -142,7 +144,7 @@ const AdminListings = () => {
         ) : fetchError ? (
           <QueryErrorAlert title="Unable to load listings" message={fetchError} onRetry={fetchProperties} />
         ) : properties.length === 0 ? (
-          <p className="text-center text-muted-foreground py-16">No properties found.</p>
+          <p className="text-center text-muted-foreground py-16">{t.admin.noProperties}</p>
         ) : (
           <>
           {/* Mobile card view */}

@@ -10,6 +10,7 @@ import {
   CalendarCheck,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import { NavLink } from "@/components/NavLink";
 import {
@@ -39,8 +40,20 @@ const navItems = [
 const AgencySidebar = () => {
   const { state } = useSidebar();
   const { agencyId } = useAuth();
+  const { t } = useLanguage();
   const collapsed = state === "collapsed";
   const [agencyName, setAgencyName] = useState<string | null>(null);
+
+  const localizedNavItems = [
+    { ...navItems[0], title: t.agency.nav.dashboard },
+    { ...navItems[1], title: t.agency.nav.listings },
+    { ...navItems[2], title: t.agency.nav.leads },
+    { ...navItems[3], title: t.agency.nav.visits },
+    { ...navItems[4], title: t.agency.nav.scanRequest },
+    { ...navItems[5], title: t.agency.nav.featured },
+    { ...navItems[6], title: t.agency.nav.plan },
+    { ...navItems[7], title: t.agency.nav.profile },
+  ];
 
   useEffect(() => {
     if (!agencyId) return;
@@ -66,9 +79,9 @@ const AgencySidebar = () => {
           {!collapsed && (
             <span
               className="font-display font-semibold text-lg text-sidebar-foreground tracking-tight truncate max-w-[140px]"
-              title={agencyName || "Agency Portal"}
+              title={agencyName || t.agency.portalBrand}
             >
-              {agencyName || "Agency Portal"}
+              {agencyName || t.agency.portalBrand}
             </span>
           )}
         </div>
@@ -76,12 +89,12 @@ const AgencySidebar = () => {
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel className="text-sidebar-foreground/50 text-xs uppercase tracking-wider">
-            Dashboard
+            {t.agency.dashboardGroup}
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {navItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
+              {localizedNavItems.map((item) => (
+                <SidebarMenuItem key={item.url}>
                   <SidebarMenuButton asChild>
                     <NavLink
                       to={item.url}

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Link } from "react-router-dom";
 import { SidebarTrigger } from "@/components/ui/sidebar";
@@ -10,6 +11,7 @@ import ThemeToggle from "@/components/shared/ThemeToggle";
 
 const AgencyTopBar = () => {
   const { user, agencyId } = useAuth();
+  const { t } = useLanguage();
   const [signOutOpen, setSignOutOpen] = useState(false);
   const [agencyName, setAgencyName] = useState<string | null>(null);
 
@@ -36,7 +38,7 @@ const AgencyTopBar = () => {
           <LanguageToggle compact />
           <ThemeToggle />
           <Link to="/" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors px-2 py-1.5 rounded-lg hover:bg-secondary">
-            <ArrowLeft className="w-4 h-4" /> Home
+            <ArrowLeft className="w-4 h-4" /> {t.agency.homeLink}
           </Link>
           <div className="flex items-center gap-2 pl-2 border-l border-border">
             <div className="w-8 h-8 rounded-full gradient-blue flex items-center justify-center">

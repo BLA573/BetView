@@ -4,6 +4,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2, Mail, Phone, MessageSquare } from "lucide-react";
 import AdminLayout from "@/components/admin/AdminLayout";
 import QueryErrorAlert from "@/components/shared/QueryErrorAlert";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { Badge } from "@/components/ui/badge";
 
 interface Inquiry {
@@ -25,6 +26,7 @@ const statusVariant: Record<string, "default" | "secondary" | "outline"> = {
 
 const AdminInquiriesPage = () => {
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
@@ -66,8 +68,8 @@ const AdminInquiriesPage = () => {
     <AdminLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-display font-bold text-foreground">Leads / Inquiries</h1>
-          <p className="text-sm text-muted-foreground mt-1">View and manage user inquiries</p>
+          <h1 className="text-2xl font-display font-bold text-foreground">{t.admin.inquiriesTitle}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{t.admin.inquiriesSubtitle}</p>
         </div>
 
         <div className="flex gap-2">
@@ -90,7 +92,7 @@ const AdminInquiriesPage = () => {
         ) : fetchError ? (
           <QueryErrorAlert title="Unable to load inquiries" message={fetchError} onRetry={fetchInquiries} />
         ) : inquiries.length === 0 ? (
-          <p className="text-center text-muted-foreground py-16">No inquiries found.</p>
+          <p className="text-center text-muted-foreground py-16">{t.admin.noInquiries}</p>
         ) : (
           <div className="space-y-3">
             {inquiries.map((inq) => (
