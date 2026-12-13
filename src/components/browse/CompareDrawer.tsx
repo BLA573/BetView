@@ -22,37 +22,79 @@ const rows: { label: string; icon: React.ReactNode; render: (p: Property) => str
 
 const CompareDrawer = ({ items, open, onClose, onRemove }: CompareDrawerProps) => (
   <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-    <DialogContent className="max-w-4xl max-h-[85vh] overflow-y-auto p-0 gap-0">
-      <div className="p-6 md:p-8 space-y-6">
+    <DialogContent className="w-[95vw] max-w-4xl max-h-[85vh] overflow-y-auto p-0 gap-0">
+      <div className="p-4 sm:p-6 md:p-8 space-y-5">
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl text-foreground">Compare Properties</DialogTitle>
+          <DialogTitle className="font-display text-xl sm:text-2xl text-foreground">Compare Properties</DialogTitle>
         </DialogHeader>
-        <div className="grid gap-4" style={{ gridTemplateColumns: `8rem repeat(${items.length}, 1fr)` }}>
-          <div />
+
+        {/* Mobile-first stacked cards */}
+        <div className="md:hidden space-y-4">
           {items.map((p) => (
-            <div key={p.id} className="relative rounded-xl overflow-hidden border border-border">
-              <img src={p.images[0]} alt={p.title} className="w-full h-36 object-cover" />
-              <button onClick={() => onRemove(p.id)} className="absolute top-2 right-2 w-7 h-7 rounded-full bg-background/80 backdrop-blur flex items-center justify-center hover:bg-background transition">
-                <X className="w-4 h-4 text-foreground" />
-              </button>
-              <div className="p-3">
-                <p className="font-display font-semibold text-foreground text-sm leading-tight">{p.title}</p>
+            <div key={p.id} className="rounded-xl border border-border bg-card overflow-hidden">
+              <div className="relative">
+                <img src={p.images[0]} alt={p.title} className="w-full h-40 object-cover" />
+                <button
+                  type="button"
+                  onClick={() => onRemove(p.id)}
+                  aria-label={`Remove ${p.title} from comparison`}
+                  className="absolute top-2 right-2 w-8 h-8 rounded-full bg-background/85 backdrop-blur flex items-center justify-center hover:bg-background transition"
+                >
+                  <X className="w-4 h-4 text-foreground" />
+                </button>
+              </div>
+              <div className="p-4 space-y-2.5">
+                <p className="font-display font-semibold text-foreground text-base leading-tight">{p.title}</p>
+                <div className="divide-y divide-border rounded-lg border border-border overflow-hidden">
+                  {rows.map((row, idx) => (
+                    <div key={row.label} className={`flex items-center justify-between gap-3 px-3 py-2 text-xs ${idx % 2 === 0 ? "bg-secondary/40" : "bg-card"}`}>
+                      <span className="flex items-center gap-1.5 text-muted-foreground font-medium">
+                        {row.icon}
+                        {row.label}
+                      </span>
+                      <span className="font-display font-semibold text-foreground text-right">{row.render(p)}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           ))}
         </div>
-        <div className="rounded-xl border border-border overflow-hidden">
-          {rows.map((row, idx) => (
-            <div key={row.label} className={`grid items-center gap-4 px-4 py-3 ${idx % 2 === 0 ? "bg-secondary/50" : "bg-card"}`} style={{ gridTemplateColumns: `8rem repeat(${items.length}, 1fr)` }}>
-              <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                {row.icon}
-                <span>{row.label}</span>
+
+        {/* Desktop side-by-side comparison */}
+        <div className="hidden md:block space-y-6">
+          <div className="grid gap-4" style={{ gridTemplateColumns: `8rem repeat(${items.length}, 1fr)` }}>
+            <div />
+            {items.map((p) => (
+              <div key={p.id} className="relative rounded-xl overflow-hidden border border-border">
+                <img src={p.images[0]} alt={p.title} className="w-full h-36 object-cover" />
+                <button
+                  type="button"
+                  onClick={() => onRemove(p.id)}
+                  aria-label={`Remove ${p.title} from comparison`}
+                  className="absolute top-2 right-2 w-7 h-7 rounded-full bg-background/80 backdrop-blur flex items-center justify-center hover:bg-background transition"
+                >
+                  <X className="w-4 h-4 text-foreground" />
+                </button>
+                <div className="p-3">
+                  <p className="font-display font-semibold text-foreground text-sm leading-tight">{p.title}</p>
+                </div>
               </div>
-              {items.map((p) => (
-                <p key={p.id} className="font-display font-semibold text-foreground text-sm">{row.render(p)}</p>
-              ))}
-            </div>
-          ))}
+            ))}
+          </div>
+          <div className="rounded-xl border border-border overflow-hidden">
+            {rows.map((row, idx) => (
+              <div key={row.label} className={`grid items-center gap-4 px-4 py-3 ${idx % 2 === 0 ? "bg-secondary/50" : "bg-card"}`} style={{ gridTemplateColumns: `8rem repeat(${items.length}, 1fr)` }}>
+                <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                  {row.icon}
+                  <span>{row.label}</span>
+                </div>
+                {items.map((p) => (
+                  <p key={p.id} className="font-display font-semibold text-foreground text-sm">{row.render(p)}</p>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </DialogContent>

@@ -205,11 +205,11 @@ const BrowseSection = () => {
           )}
         </div>
 
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <p className="text-sm text-muted-foreground">
             {formatMessage(t.browse.resultsCount, { count: results.length })}
           </p>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto justify-between sm:justify-end">
             {compareIds.size >= 2 && (
               <button
                 onClick={() => setCompareOpen(true)}
@@ -317,7 +317,7 @@ const FilterGroup = ({
       <button
         key={opt}
         onClick={() => onChange(opt)}
-        className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${value === opt
+        className={`px-3 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all min-h-[38px] sm:min-h-0 ${value === opt
             ? "gradient-blue text-primary-foreground shadow-blue"
             : "bg-secondary text-secondary-foreground hover:bg-accent/20"
           }`}

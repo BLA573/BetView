@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Check, Building2, Crown, Rocket, Star, ArrowLeft, Smartphone, CreditCard } from "lucide-react";
 import FooterSection from "@/components/landing/FooterSection";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import LanguageToggle from "@/components/shared/LanguageToggle";
 import ThemeToggle from "@/components/shared/ThemeToggle";
 
@@ -56,6 +57,7 @@ const PaymentBadges = () => (
 
 const Pricing = () => {
   const { user, isAgency } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [isYearly, setIsYearly] = useState(false);
 
@@ -92,56 +94,57 @@ const Pricing = () => {
   return (
     <main className="min-h-screen bg-background page-transition">
       {/* Header */}
-      <nav className="flex items-center justify-between px-6 md:px-16 py-6 border-b border-border">
-        <Link to="/" className="flex items-center gap-2">
+      <nav className="sticky top-0 z-50 flex items-center justify-between gap-2 px-4 sm:px-6 md:px-16 py-3 sm:py-5 bg-card/80 backdrop-blur-lg border-b border-border">
+        <Link to="/" className="flex items-center gap-2 min-w-0">
           <img
             src="/betview_logo_primary.png"
             alt="BetView Logo"
-            className="h-8 w-auto object-contain"
+            className="h-8 w-auto object-contain flex-shrink-0"
           />
-          <span className="font-display font-semibold text-xl text-foreground tracking-tight">
-            BetView <span className="text-accent font-light">ቤት View</span>
+          <span className="font-display font-semibold text-base sm:text-xl text-foreground tracking-tight truncate">
+            BetView <span className="text-accent font-light hidden sm:inline">ቤት View</span>
           </span>
         </Link>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
           <LanguageToggle compact />
-          <ThemeToggle />
-          <Link to="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
-            <ArrowLeft className="w-4 h-4" /> Back
+          <ThemeToggle compact />
+          <Link to="/" className="text-xs sm:text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 px-2 py-1.5">
+            <ArrowLeft className="w-4 h-4" />
+            <span className="hidden sm:inline">{t.common.back}</span>
           </Link>
           {!user && (
-            <Link to="/auth" className="px-5 py-2 rounded-lg gradient-blue text-sm font-medium text-white shadow-blue hover:opacity-90 transition-opacity">
-              Sign In
+            <Link to="/auth" className="px-3 sm:px-5 py-2 rounded-lg gradient-blue text-xs sm:text-sm font-medium text-white shadow-blue hover:opacity-90 transition-opacity">
+              {t.common.signIn}
             </Link>
           )}
         </div>
       </nav>
 
       {/* Hero */}
-      <section className="py-16 md:py-24 text-center px-6">
+      <section className="py-12 sm:py-16 md:py-24 text-center px-4 sm:px-6">
         <span className="inline-block px-4 py-1.5 rounded-full text-xs font-medium tracking-widest uppercase mb-4 bg-primary/10 text-primary">
-          Simple Pricing
+          {t.pricing.badge}
         </span>
         <h1 className="font-display font-bold text-3xl md:text-5xl text-foreground max-w-3xl mx-auto leading-tight">
-          Plans Built for{" "}
+          {t.pricing.titleStart}
           <span className="text-transparent bg-clip-text" style={{ backgroundImage: "var(--gradient-blue)" }}>
-            Every Stage of Growth
+            {t.pricing.titleHighlight}
           </span>
         </h1>
-        <p className="mt-4 text-lg text-muted-foreground max-w-xl mx-auto">
-          Whether you're starting out or scaling up — BetView has a plan that fits your agency.
+        <p className="mt-4 text-base sm:text-lg text-muted-foreground max-w-xl mx-auto">
+          {t.pricing.subtitle}
         </p>
       </section>
 
       {/* Agency Tiers */}
-      <section className="pb-20 px-6">
+      <section className="pb-16 sm:pb-20 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto">
-          <h2 className="font-display font-bold text-2xl text-foreground text-center mb-3">For Real Estate Agencies</h2>
-          <p className="text-muted-foreground text-center mb-6">All plans include VR listing support and lead management</p>
+          <h2 className="font-display font-bold text-2xl text-foreground text-center mb-3">{t.pricing.forAgencies}</h2>
+          <p className="text-muted-foreground text-center mb-6">{t.pricing.forAgenciesSub}</p>
 
           {/* Billing Toggle */}
           <div className="flex items-center justify-center gap-4 mb-10">
-            <span className={`text-sm font-medium transition-colors ${!isYearly ? "text-foreground" : "text-muted-foreground"}`}>Monthly</span>
+            <span className={`text-sm font-medium transition-colors ${!isYearly ? "text-foreground" : "text-muted-foreground"}`}>{t.pricing.monthly}</span>
             <button
               onClick={() => setIsYearly((v) => !v)}
               aria-pressed={isYearly}
@@ -155,9 +158,9 @@ const Pricing = () => {
               />
             </button>
             <span className={`flex items-center gap-2 text-sm font-medium transition-colors ${isYearly ? "text-foreground" : "text-muted-foreground"}`}>
-              Yearly
+              {t.pricing.yearly}
               <span className="px-2 py-0.5 rounded-full text-xs font-semibold gradient-blue text-white shadow-blue">
-                Save 15%
+                {t.pricing.save15}
               </span>
             </span>
           </div>
@@ -166,7 +169,7 @@ const Pricing = () => {
             {agencyTiers.map((tier) => (
               <div
                 key={tier.name}
-                className={`relative rounded-2xl p-8 border transition-all hover:-translate-y-1 duration-300 ${tier.popular
+                className={`relative rounded-2xl p-5 sm:p-8 border transition-all hover:-translate-y-1 duration-300 ${tier.popular
                     ? "border-primary bg-primary/[0.03] shadow-blue"
                     : "border-border bg-card shadow-card hover:shadow-blue"
                   }`}
@@ -222,7 +225,7 @@ const Pricing = () => {
                       : "border border-border text-foreground hover:bg-secondary"
                     }`}
                 >
-                  {isAgency ? `Subscribe — ${tier.name}` : `Get ${tier.name} Plan`}
+                  {isAgency ? `${t.pricing.subscribePrefix} — ${tier.name}` : `${t.pricing.getPlanPrefix} (${tier.name})`}
                 </button>
               </div>
             ))}
@@ -231,22 +234,22 @@ const Pricing = () => {
       </section>
 
       {/* Scanning Pricing */}
-      <section className="py-20 px-6" style={{ background: "hsl(215,66%,10%)" }}>
+      <section className="py-16 sm:py-20 px-4 sm:px-6" style={{ background: "hsl(215,66%,10%)" }}>
         <div className="max-w-4xl mx-auto text-center">
           <span className="inline-block px-4 py-1.5 rounded-full text-xs font-medium tracking-widest uppercase mb-4"
             style={{ background: "hsl(214,80%,40%,0.15)", color: "hsl(var(--blue-glow))" }}>
-            360° Scanning Service
+            {t.pricing.scanBadge}
           </span>
-          <h2 className="font-display font-bold text-3xl text-white mb-4">Professional Property Scanning</h2>
-          <p className="text-lg mb-10" style={{ color: "hsl(215,30%,65%)" }}>
-            Our team visits your property and creates a photorealistic 360° virtual tour using professional equipment.
+          <h2 className="font-display font-bold text-2xl sm:text-3xl text-white mb-4">{t.pricing.scanTitle}</h2>
+          <p className="text-base sm:text-lg mb-10" style={{ color: "hsl(215,30%,65%)" }}>
+            {t.pricing.scanSubtitle}
           </p>
-          <div className="rounded-2xl p-8 md:p-10 text-center" style={{ background: "hsl(215,55%,14%)", border: "1px solid hsl(215,40%,22%)" }}>
+          <div className="rounded-2xl p-6 sm:p-8 md:p-10 text-center" style={{ background: "hsl(215,55%,14%)", border: "1px solid hsl(215,40%,22%)" }}>
             <div className="flex items-baseline justify-center gap-2 mb-2">
-              <span className="font-display font-bold text-4xl text-white">10,000 – 25,000</span>
+              <span className="font-display font-bold text-3xl sm:text-4xl text-white">10,000 – 25,000</span>
               <span style={{ color: "hsl(215,30%,65%)" }}>ETB</span>
             </div>
-            <p style={{ color: "hsl(215,30%,55%)" }} className="mb-6">per property scan (price varies by property size and location)</p>
+            <p style={{ color: "hsl(215,30%,55%)" }} className="mb-6">{t.pricing.scanPerProperty}</p>
             <div className="flex flex-wrap justify-center gap-3">
               {["HD 360° Capture", "Room-by-Room Navigation", "Verified Badge Eligible", "Hosted on BetView", "Complete in 3–5 Days"].map((f) => (
                 <span key={f} className="px-4 py-1.5 rounded-full text-sm font-medium"
@@ -260,15 +263,15 @@ const Pricing = () => {
       </section>
 
       {/* Featured Listings */}
-      <section className="py-20 px-6">
+      <section className="py-16 sm:py-20 px-4 sm:px-6">
         <div className="max-w-4xl mx-auto text-center">
-          <h2 className="font-display font-bold text-2xl text-foreground mb-3">Featured Listing Placement</h2>
-          <p className="text-muted-foreground mb-10">Boost your property to the top of search results with a gold badge</p>
+          <h2 className="font-display font-bold text-2xl text-foreground mb-3">{t.pricing.featuredTitle}</h2>
+          <p className="text-muted-foreground mb-10">{t.pricing.featuredSub}</p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {featuredPlans.map((plan) => (
-              <div key={plan.duration} className={`rounded-2xl p-6 border transition-all hover:-translate-y-1 duration-300 ${plan.popular ? "border-primary bg-primary/[0.03] shadow-blue" : "border-border bg-card shadow-card"}`}>
+              <div key={plan.duration} className={`rounded-2xl p-5 sm:p-6 border transition-all hover:-translate-y-1 duration-300 ${plan.popular ? "border-primary bg-primary/[0.03] shadow-blue" : "border-border bg-card shadow-card"}`}>
                 {plan.popular && (
-                  <span className="inline-block px-3 py-0.5 rounded-full gradient-blue text-xs font-semibold text-white mb-3 shadow-blue">Recommended</span>
+                  <span className="inline-block px-3 py-0.5 rounded-full gradient-blue text-xs font-semibold text-white mb-3 shadow-blue">{t.pricing.recommended}</span>
                 )}
                 <p className="text-sm text-muted-foreground mb-1">{plan.label}</p>
                 <p className="font-display font-bold text-2xl text-foreground mb-1">{plan.price} ETB</p>
@@ -280,15 +283,15 @@ const Pricing = () => {
       </section>
 
       {/* Premium Buyer */}
-      <section className="py-20 px-6 bg-secondary/50">
+      <section className="py-16 sm:py-20 px-4 sm:px-6 bg-secondary/50">
         <div className="max-w-3xl mx-auto">
-          <div className="rounded-2xl p-8 md:p-10 border border-border bg-card shadow-card text-center">
+          <div className="rounded-2xl p-6 sm:p-8 md:p-10 border border-border bg-card shadow-card text-center">
             <div className="w-14 h-14 rounded-xl gradient-blue flex items-center justify-center mx-auto mb-6 shadow-blue">
               <Crown className="w-6 h-6 text-white" />
             </div>
-            <h2 className="font-display font-bold text-2xl text-foreground mb-3">Premium Buyer Access</h2>
+            <h2 className="font-display font-bold text-2xl text-foreground mb-3">{t.pricing.premiumTitle}</h2>
             <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-              Get early access to new listings, advanced filters, price alerts, and priority support from agents.
+              {t.pricing.premiumSub}
             </p>
             <div className="flex items-baseline justify-center gap-1 mb-6">
               <span className="font-display font-bold text-3xl text-foreground">150 – 300</span>
@@ -305,25 +308,25 @@ const Pricing = () => {
               onClick={handleSelectPremium}
               className="inline-block px-8 py-3 rounded-xl gradient-blue text-white font-semibold shadow-blue hover:opacity-90 transition-all"
             >
-              {user ? "Upgrade to Premium" : "Sign Up to Get Started"}
+              {user ? t.pricing.upgradePremium : t.pricing.signUpStarted}
             </button>
           </div>
         </div>
       </section>
 
       {/* Contact CTA */}
-      <section id="contact-pricing" className="py-20 px-6" style={{ background: "hsl(215,66%,10%)" }}>
+      <section id="contact-pricing" className="py-16 sm:py-20 px-4 sm:px-6" style={{ background: "hsl(215,66%,10%)" }}>
         <div className="max-w-2xl mx-auto text-center">
-          <h2 className="font-display font-bold text-3xl text-white mb-4">Ready to Get Started?</h2>
-          <p className="text-lg mb-8" style={{ color: "hsl(215,30%,65%)" }}>
-            Contact us to set up your agency account or discuss a custom plan.
+          <h2 className="font-display font-bold text-2xl sm:text-3xl text-white mb-4">{t.pricing.readyTitle}</h2>
+          <p className="text-base sm:text-lg mb-8" style={{ color: "hsl(215,30%,65%)" }}>
+            {t.pricing.readySub}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <a href="mailto:info@betview.et" className="px-8 py-4 rounded-xl gradient-blue text-white font-semibold shadow-blue hover:opacity-90 transition-all">
-              Contact Us — info@betview.et
+              {t.pricing.contactUs} — info@betview.et
             </a>
             <a href="tel:+251931503581" className="px-8 py-4 rounded-xl glass text-white font-medium hover:bg-white/10 transition-all" style={{ border: "1px solid hsl(215,40%,22%)" }}>
-              Call Us
+              {t.pricing.callUs}
             </a>
           </div>
         </div>

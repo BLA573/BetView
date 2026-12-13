@@ -17,31 +17,31 @@ const Browse = () => {
 
   return (
     <main className="min-h-screen bg-background page-transition">
-      <nav className="sticky top-0 z-50 flex items-center justify-between px-6 md:px-16 py-4 bg-card/80 backdrop-blur-lg border-b border-border">
-        <Link to="../property/PropertyDetail" className="flex items-center gap-2">
+      <nav className="sticky top-0 z-50 flex items-center justify-between gap-2 px-4 sm:px-6 md:px-16 py-3 sm:py-4 bg-card/80 backdrop-blur-lg border-b border-border">
+        <Link to="/" className="flex items-center gap-2 min-w-0">
           <img
             src="/betview_logo_primary.png"
             alt="BetView Logo"
-            className="h-8 w-auto object-contain"
+            className="h-8 w-auto object-contain flex-shrink-0"
           />
-          <span className="font-display font-semibold text-xl text-foreground tracking-tight">
-            BetView <span className="text-accent font-light">ቤት View</span>
+          <span className="font-display font-semibold text-base sm:text-xl text-foreground tracking-tight truncate">
+            BetView <span className="text-accent font-light hidden sm:inline">ቤት View</span>
           </span>
         </Link>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
           <LanguageToggle compact />
-          <ThemeToggle />
+          <ThemeToggle compact />
           {user && !isAgency && !isAdmin && (
-            <Link to="/profile" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t.common.profile}</Link>
+            <Link to="/profile" className="hidden sm:inline text-sm text-muted-foreground hover:text-foreground transition-colors">{t.common.profile}</Link>
           )}
           {user && (
-            <button onClick={() => setSignOutOpen(true)} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <button onClick={() => setSignOutOpen(true)} className="text-xs sm:text-sm text-muted-foreground hover:text-foreground transition-colors px-2 py-1.5">
               {t.common.signOut}
             </button>
           )}
-          <Link to="/" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <Link to="/" className="flex items-center gap-1 text-xs sm:text-sm text-muted-foreground hover:text-foreground transition-colors px-2 py-1.5 rounded-lg hover:bg-secondary">
             <ArrowLeft className="w-4 h-4" />
-            {t.common.back}
+            <span className="hidden sm:inline">{t.common.back}</span>
           </Link>
         </div>
       </nav>

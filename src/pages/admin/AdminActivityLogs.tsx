@@ -79,7 +79,30 @@ const AdminActivityLogs = () => {
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto rounded-xl border border-border bg-card">
+            {/* Mobile card view */}
+            <div className="sm:hidden space-y-3">
+              {logs.map((log) => (
+                <div key={log.id} className="p-4 rounded-xl border border-border bg-card space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="font-medium text-foreground text-sm">{log.action}</p>
+                    <span className="text-xs text-muted-foreground flex-shrink-0">
+                      {new Date(log.created_at).toLocaleDateString()}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    {log.target_table && (
+                      <span className="bg-secondary px-2 py-0.5 rounded">
+                        {log.target_table}
+                        {log.target_id && ` · ${log.target_id.slice(0, 8)}…`}
+                      </span>
+                    )}
+                    <span>Admin: {log.admin_id.slice(0, 8)}…</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="hidden sm:block overflow-x-auto rounded-xl border border-border bg-card">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border bg-secondary/30">
@@ -115,7 +138,7 @@ const AdminActivityLogs = () => {
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <div className="flex items-center justify-between px-1">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-1">
                 <p className="text-sm text-muted-foreground">
                   Page {page + 1} of {totalPages}
                   {" · "}showing {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, totalCount)} of {totalCount.toLocaleString()}

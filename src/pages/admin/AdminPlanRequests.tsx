@@ -116,7 +116,44 @@ const AdminPlanRequests = () => {
           ) : requests.length === 0 ? (
             <div className="text-center py-20 text-muted-foreground">No plan requests yet.</div>
           ) : (
-            <Table>
+            <>
+              {/* Mobile card view */}
+              <div className="sm:hidden p-3 space-y-3">
+                {requests.map((req) => (
+                  <div key={req.id} className="p-4 rounded-xl border border-border bg-background space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-medium text-foreground truncate">{req.agency_name}</p>
+                        <p className="text-xs text-muted-foreground capitalize mt-0.5">
+                          {req.plan_name} · {req.payment_method === "cbe" ? "CBE Transfer" : "Telebirr"} · {new Date(req.created_at).toLocaleDateString()}
+                        </p>
+                      </div>
+                      {statusBadge(req.status)}
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border">
+                      <Button size="sm" variant="outline" onClick={() => viewProof(req.proof_path)} className="gap-1">
+                        <ExternalLink className="w-3 h-3" /> View
+                      </Button>
+                      {req.status === "pending_approval" && (
+                        <div className="flex gap-2">
+                          <Button size="sm" onClick={() => handleApprove(req)} className="gradient-blue text-white gap-1 border-0">
+                            <Check className="w-3.5 h-3.5" /> Approve
+                          </Button>
+                          <Button size="sm" variant="outline" onClick={() => setRejectDialog({ id: req.id, agencyId: req.agency_id, planName: req.plan_name })} className="text-destructive border-destructive/30 gap-1">
+                            <X className="w-3.5 h-3.5" /> Reject
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                    {req.status === "rejected" && req.reject_reason && (
+                      <p className="text-xs text-muted-foreground">{req.reject_reason}</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              <div className="hidden sm:block">
+                <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Agency</TableHead>
@@ -160,6 +197,8 @@ const AdminPlanRequests = () => {
                 ))}
               </TableBody>
             </Table>
+              </div>
+            </>
           )}
         </div>
         )}

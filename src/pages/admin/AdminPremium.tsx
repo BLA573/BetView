@@ -100,67 +100,95 @@ const AdminPremium = () => {
 
         {fetchError ? (
           <QueryErrorAlert title="Unable to load premium requests" message={fetchError} onRetry={fetchRequests} />
+        ) : loading ? (
+          <div className="flex justify-center py-16">
+            <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+          </div>
+        ) : requests.length === 0 ? (
+          <div className="rounded-xl border border-border bg-card p-12 text-center text-muted-foreground">
+            No premium upgrade requests yet.
+          </div>
         ) : (
-        <div className="rounded-xl border border-border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>User / Display Name</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {loading ? (
-                <TableRow>
-                  <TableCell colSpan={4} className="h-32 text-center">
-                    <Loader2 className="w-6 h-6 animate-spin mx-auto text-muted-foreground" />
-                  </TableCell>
-                </TableRow>
-              ) : requests.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={4} className="h-32 text-center text-muted-foreground">
-                    No premium upgrade requests yet.
-                  </TableCell>
-                </TableRow>
-              ) : (
-                requests.map((req) => (
-                  <TableRow key={req.id}>
-                    <TableCell>
-                      <div className="font-medium">{req.display_name || "Unknown"}</div>
-                      <div className="text-xs text-muted-foreground">ID: {req.user_id}</div>
-                    </TableCell>
-                    <TableCell className="text-sm">
-                      {new Date(req.created_at).toLocaleDateString()}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className={
-                        req.status === 'pending' ? "bg-yellow-500/10 text-yellow-600 border-yellow-500/20" :
-                          req.status === 'approved' ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" :
-                            "bg-red-500/10 text-red-600 border-red-500/20"
-                      }>
-                        {req.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right space-x-2">
-                      {req.status === "pending" && (
-                        <>
-                          <Button size="sm" variant="outline" className="text-emerald-600 hover:text-emerald-700" onClick={() => handleUpdateStatus(req.id, req.user_id, "approved")}>
-                            <Check className="w-4 h-4 mr-1" /> Approve
-                          </Button>
-                          <Button size="sm" variant="outline" className="text-destructive hover:text-destructive" onClick={() => handleUpdateStatus(req.id, req.user_id, "rejected")}>
-                            <X className="w-4 h-4 mr-1" /> Reject
-                          </Button>
-                        </>
-                      )}
-                    </TableCell>
+          <>
+            {/* Mobile card view */}
+            <div className="sm:hidden space-y-3">
+              {requests.map((req) => (
+                <div key={req.id} className="p-4 rounded-xl border border-border bg-card space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-medium text-foreground truncate">{req.display_name || "Unknown"}</p>
+                      <p className="text-xs text-muted-foreground truncate">ID: {req.user_id}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">{new Date(req.created_at).toLocaleDateString()}</p>
+                    </div>
+                    <Badge variant="outline" className={
+                      req.status === 'pending' ? "bg-yellow-500/10 text-yellow-600 border-yellow-500/20" :
+                        req.status === 'approved' ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" :
+                          "bg-red-500/10 text-red-600 border-red-500/20"
+                    }>
+                      {req.status}
+                    </Badge>
+                  </div>
+                  {req.status === "pending" && (
+                    <div className="flex justify-end gap-2 pt-2 border-t border-border">
+                      <Button size="sm" variant="outline" className="text-emerald-600 hover:text-emerald-700" onClick={() => handleUpdateStatus(req.id, req.user_id, "approved")}>
+                        <Check className="w-4 h-4 mr-1" /> Approve
+                      </Button>
+                      <Button size="sm" variant="outline" className="text-destructive hover:text-destructive" onClick={() => handleUpdateStatus(req.id, req.user_id, "rejected")}>
+                        <X className="w-4 h-4 mr-1" /> Reject
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <div className="hidden sm:block rounded-xl border border-border bg-card overflow-hidden">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>User / Display Name</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
+                </TableHeader>
+                <TableBody>
+                  {requests.map((req) => (
+                    <TableRow key={req.id}>
+                      <TableCell>
+                        <div className="font-medium">{req.display_name || "Unknown"}</div>
+                        <div className="text-xs text-muted-foreground">ID: {req.user_id}</div>
+                      </TableCell>
+                      <TableCell className="text-sm">
+                        {new Date(req.created_at).toLocaleDateString()}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className={
+                          req.status === 'pending' ? "bg-yellow-500/10 text-yellow-600 border-yellow-500/20" :
+                            req.status === 'approved' ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" :
+                              "bg-red-500/10 text-red-600 border-red-500/20"
+                        }>
+                          {req.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right space-x-2">
+                        {req.status === "pending" && (
+                          <>
+                            <Button size="sm" variant="outline" className="text-emerald-600 hover:text-emerald-700" onClick={() => handleUpdateStatus(req.id, req.user_id, "approved")}>
+                              <Check className="w-4 h-4 mr-1" /> Approve
+                            </Button>
+                            <Button size="sm" variant="outline" className="text-destructive hover:text-destructive" onClick={() => handleUpdateStatus(req.id, req.user_id, "rejected")}>
+                              <X className="w-4 h-4 mr-1" /> Reject
+                            </Button>
+                          </>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </>
         )}
       </div>
     </AdminLayout>

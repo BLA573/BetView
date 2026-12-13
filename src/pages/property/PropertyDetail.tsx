@@ -330,7 +330,7 @@ const PropertyDetail = () => {
         </div>
       </nav>
 
-      <div className="max-w-6xl mx-auto px-4 md:px-8 py-8 space-y-10">
+      <div className="max-w-6xl mx-auto px-4 md:px-8 py-6 md:py-8 pb-24 md:pb-8 space-y-8 md:space-y-10">
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-8 space-y-4 lg:sticky lg:top-24">
             <div className="flex flex-wrap items-center gap-2">
@@ -506,7 +506,7 @@ const PropertyDetail = () => {
           </div>
         </section>
 
-        <section className="sticky top-20 z-40 bg-background/90 backdrop-blur border border-border rounded-2xl shadow-card">
+        <section className="lg:sticky lg:top-20 z-40 bg-background/90 backdrop-blur border border-border rounded-2xl shadow-card">
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4 px-5 py-4">
             <QuickFact icon={<Home className="w-4 h-4" />} label="Type" value={p.type} />
             <QuickFact icon={<BedDouble className="w-4 h-4" />} label="Rooms" value={`${p.rooms}`} />
@@ -646,7 +646,7 @@ const PropertyDetail = () => {
 
 
           <div className="lg:col-span-7">
-            <div className="p-6 rounded-2xl border border-border bg-card shadow-card space-y-4 lg:sticky lg:top-28">
+            <div id="property-visit-form" className="p-5 sm:p-6 rounded-2xl border border-border bg-card shadow-card space-y-4 lg:sticky lg:top-28">
               <h2 className="font-display font-bold text-lg text-foreground">Contact Form</h2>
               {!user ? (
                 <p className="text-muted-foreground text-sm">
@@ -658,7 +658,7 @@ const PropertyDetail = () => {
                     <Label>Full Name *</Label>
                     <Input value={visitForm.name} onChange={(e) => setVisitField("name", e.target.value)} required />
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-2">
                       <Label>Phone *</Label>
                       <Input value={visitForm.phone} onChange={(e) => setVisitField("phone", e.target.value)} required />
@@ -673,7 +673,7 @@ const PropertyDetail = () => {
                       />
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-2">
                       <Label>Preferred Date</Label>
                       <Input
@@ -774,6 +774,21 @@ const PropertyDetail = () => {
             <div className="flex items-start gap-2"><span className="mt-1 w-2 h-2 rounded-full bg-destructive" />Never sign without viewing the property.</div>
           </div>
         </section>
+      </div>
+
+      {/* Mobile sticky bottom CTA bar */}
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-card/95 backdrop-blur-lg border-t border-border px-4 py-3 flex items-center justify-between gap-3 shadow-lg">
+        <div className="min-w-0">
+          <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{t.propertyDetail.price}</p>
+          <p className="font-display font-bold text-base text-foreground truncate">{p.price}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => document.getElementById("property-visit-form")?.scrollIntoView({ behavior: "smooth" })}
+          className="px-4 py-2.5 rounded-xl gradient-blue text-primary-foreground text-sm font-semibold shadow-blue flex-shrink-0"
+        >
+          {t.modals.visitTitle}
+        </button>
       </div>
     </div>
   );
