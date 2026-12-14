@@ -32,19 +32,19 @@ const AdminTopBar = () => {
 
   return (
     <>
-      <header className="sticky top-0 z-50 h-14 flex items-center gap-4 px-4 bg-card border-b border-border">
-        <SidebarTrigger className="text-muted-foreground" />
-        <div className="flex-1 flex items-center gap-3 max-w-md">
+      <header className="sticky top-0 z-50 h-14 flex items-center gap-2 sm:gap-4 px-3 sm:px-4 bg-card border-b border-border">
+        <SidebarTrigger className="text-muted-foreground flex-shrink-0" />
+        <div className="hidden sm:flex flex-1 items-center gap-3 max-w-md">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input placeholder={t.admin.searchPlaceholder} className="pl-9 h-9 bg-secondary/50 border-none text-sm" />
           </div>
         </div>
-        <div className="flex items-center gap-2 ml-auto">
+        <div className="flex items-center gap-1.5 sm:gap-2 ml-auto">
           <LanguageToggle compact />
-          <ThemeToggle />
-          <Link to="/" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors px-2 py-1.5 rounded-lg hover:bg-secondary">
-            <ArrowLeft className="w-4 h-4" /> {t.admin.siteLink}
+          <ThemeToggle compact />
+          <Link to="/" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors px-2 py-1.5 rounded-lg hover:bg-secondary" aria-label={t.admin.siteLink}>
+            <ArrowLeft className="w-4 h-4" /> <span className="hidden sm:inline">{t.admin.siteLink}</span>
           </Link>
           <button className="relative p-2 rounded-lg hover:bg-secondary transition-colors">
             <Bell className="w-4 h-4 text-muted-foreground" />

@@ -5,6 +5,8 @@ import FooterSection from "@/components/landing/FooterSection";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import LanguageToggle from "@/components/shared/LanguageToggle";
+import MobileNavDrawer from "@/components/shared/MobileNavDrawer";
+import SignOutConfirmDialog from "@/components/shared/SignOutConfirmDialog";
 import ThemeToggle from "@/components/shared/ThemeToggle";
 
 
@@ -60,6 +62,7 @@ const Pricing = () => {
   const { t } = useLanguage();
   const navigate = useNavigate();
   const [isYearly, setIsYearly] = useState(false);
+  const [signOutOpen, setSignOutOpen] = useState(false);
 
   const handleSelectPlan = (tier: typeof agencyTiers[0]) => {
     if (!user) {
@@ -108,15 +111,20 @@ const Pricing = () => {
         <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
           <LanguageToggle compact />
           <ThemeToggle compact />
-          <Link to="/" className="text-xs sm:text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 px-2 py-1.5">
+          <Link to="/" className="hidden sm:flex text-sm text-muted-foreground hover:text-foreground transition-colors items-center gap-1 px-2 py-1.5">
             <ArrowLeft className="w-4 h-4" />
-            <span className="hidden sm:inline">{t.common.back}</span>
+            <span>{t.common.back}</span>
           </Link>
-          {!user && (
-            <Link to="/auth" className="px-3 sm:px-5 py-2 rounded-lg gradient-blue text-xs sm:text-sm font-medium text-white shadow-blue hover:opacity-90 transition-opacity">
+          {user ? (
+            <button onClick={() => setSignOutOpen(true)} className="hidden sm:inline text-sm text-muted-foreground hover:text-foreground transition-colors px-2 py-1.5">
+              {t.common.signOut}
+            </button>
+          ) : (
+            <Link to="/auth" className="hidden sm:inline px-5 py-2 rounded-lg gradient-blue text-sm font-medium text-white shadow-blue hover:opacity-90 transition-opacity">
               {t.common.signIn}
             </Link>
           )}
+          <MobileNavDrawer onSignOut={() => setSignOutOpen(true)} />
         </div>
       </nav>
 
@@ -333,6 +341,7 @@ const Pricing = () => {
       </section>
 
       <FooterSection />
+      <SignOutConfirmDialog open={signOutOpen} onClose={() => setSignOutOpen(false)} />
     </main>
   );
 };

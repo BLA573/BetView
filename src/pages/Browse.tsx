@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import SignOutConfirmDialog from "@/components/shared/SignOutConfirmDialog";
 import LanguageToggle from "@/components/shared/LanguageToggle";
+import MobileNavDrawer from "@/components/shared/MobileNavDrawer";
 import ThemeToggle from "@/components/shared/ThemeToggle";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -34,15 +35,20 @@ const Browse = () => {
           {user && !isAgency && !isAdmin && (
             <Link to="/profile" className="hidden sm:inline text-sm text-muted-foreground hover:text-foreground transition-colors">{t.common.profile}</Link>
           )}
-          {user && (
-            <button onClick={() => setSignOutOpen(true)} className="text-xs sm:text-sm text-muted-foreground hover:text-foreground transition-colors px-2 py-1.5">
+          {user ? (
+            <button onClick={() => setSignOutOpen(true)} className="hidden sm:inline text-sm text-muted-foreground hover:text-foreground transition-colors px-2 py-1.5">
               {t.common.signOut}
             </button>
+          ) : (
+            <Link to="/auth" className="hidden sm:inline px-4 py-1.5 rounded-lg gradient-blue text-sm font-medium text-white shadow-blue hover:opacity-90 transition-opacity">
+              {t.common.signIn}
+            </Link>
           )}
-          <Link to="/" className="flex items-center gap-1 text-xs sm:text-sm text-muted-foreground hover:text-foreground transition-colors px-2 py-1.5 rounded-lg hover:bg-secondary">
+          <Link to="/" className="hidden sm:flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors px-2 py-1.5 rounded-lg hover:bg-secondary">
             <ArrowLeft className="w-4 h-4" />
-            <span className="hidden sm:inline">{t.common.back}</span>
+            <span>{t.common.back}</span>
           </Link>
+          <MobileNavDrawer onSignOut={() => setSignOutOpen(true)} />
         </div>
       </nav>
 

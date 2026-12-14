@@ -1,7 +1,7 @@
 import { useState, useMemo, useRef, useCallback, useEffect } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Search, ArrowUpDown, GitCompareArrows, Loader2 } from "lucide-react";
+import { Search, ArrowUpDown, GitCompareArrows, Loader2, SlidersHorizontal, ChevronDown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { cities, types, modes, sortOptions, mapDbProperty, sortProperties, type Property } from "@/components/browse/propertyData";
 import PropertyCard from "@/components/browse/PropertyCard";
@@ -30,6 +30,13 @@ const BrowseSection = () => {
   const [verifiedFilter, setVerifiedFilter] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("default");
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  const activeFilterCount =
+    (cityFilter !== "All" ? 1 : 0) +
+    (typeFilter !== "All" ? 1 : 0) +
+    (modeFilter !== "All" ? 1 : 0) +
+    (verifiedFilter ? 1 : 0);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [compareIds, setCompareIds] = useState<Set<string>>(new Set());
   const [compareOpen, setCompareOpen] = useState(false);
@@ -154,17 +161,33 @@ const BrowseSection = () => {
           </p>
         </div>
 
-        <div className="relative mb-4">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-          <Input
-            placeholder={t.browse.searchPlaceholder}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-12 h-12 text-base rounded-xl border-border bg-card shadow-card"
-          />
+        <div className="flex gap-2 mb-3 sm:mb-4">
+          <div className="relative flex-1">
+            <Search className="absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+            <Input
+              placeholder={t.browse.searchPlaceholder}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-11 sm:pl-12 h-11 sm:h-12 text-sm sm:text-base rounded-xl border-border bg-card shadow-card"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => setMobileFiltersOpen((v) => !v)}
+            aria-expanded={mobileFiltersOpen}
+            className="sm:hidden inline-flex items-center gap-1.5 px-3.5 h-11 rounded-xl border border-border bg-card text-sm font-medium text-foreground shadow-card flex-shrink-0"
+          >
+            <SlidersHorizontal className="w-4 h-4 text-primary" />
+            {activeFilterCount > 0 && (
+              <span className="px-1.5 py-0.5 rounded-full text-[11px] font-semibold bg-primary text-primary-foreground">
+                {activeFilterCount}
+              </span>
+            )}
+            <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${mobileFiltersOpen ? "rotate-180" : ""}`} />
+          </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 mb-4 p-4 rounded-xl bg-card border border-border shadow-card">
+        <div className={`${mobileFiltersOpen ? "flex" : "hidden"} sm:flex flex-wrap items-center gap-3 mb-4 p-4 rounded-xl bg-card border border-border shadow-card`}>
           <FilterGroup
             label={t.browse.city}
             options={cities}

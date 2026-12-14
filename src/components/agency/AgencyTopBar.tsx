@@ -31,14 +31,14 @@ const AgencyTopBar = () => {
 
   return (
     <>
-      <header className="sticky top-0 z-50 h-14 flex items-center gap-4 px-4 bg-card border-b border-border">
-        <SidebarTrigger className="text-muted-foreground" />
+      <header className="sticky top-0 z-50 h-14 flex items-center gap-2 sm:gap-4 px-3 sm:px-4 bg-card border-b border-border">
+        <SidebarTrigger className="text-muted-foreground flex-shrink-0" />
         <div className="flex-1" />
-        <div className="flex items-center gap-2 ml-auto">
+        <div className="flex items-center gap-1.5 sm:gap-2 ml-auto">
           <LanguageToggle compact />
-          <ThemeToggle />
-          <Link to="/" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors px-2 py-1.5 rounded-lg hover:bg-secondary">
-            <ArrowLeft className="w-4 h-4" /> {t.agency.homeLink}
+          <ThemeToggle compact />
+          <Link to="/" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors px-2 py-1.5 rounded-lg hover:bg-secondary" aria-label={t.agency.homeLink}>
+            <ArrowLeft className="w-4 h-4" /> <span className="hidden sm:inline">{t.agency.homeLink}</span>
           </Link>
           <div className="flex items-center gap-2 pl-2 border-l border-border">
             <div className="w-8 h-8 rounded-full gradient-blue flex items-center justify-center">

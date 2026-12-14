@@ -5,6 +5,7 @@ import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/re
 import { MemoryRouter } from "react-router-dom";
 import QueryErrorAlert from "@/components/shared/QueryErrorAlert";
 import LanguageToggle from "@/components/shared/LanguageToggle";
+import MobileNavDrawer from "@/components/shared/MobileNavDrawer";
 import ContactAgentModal from "@/components/browse/ContactAgentModal";
 import BookVisitModal from "@/components/browse/BookVisitModal";
 import AdminOverview from "@/pages/admin/AdminOverview";
@@ -258,5 +259,37 @@ describe("LanguageProvider & LanguageToggle", () => {
     expect(screen.getByTestId("formatted")).toHaveTextContent("4 ንብረቶች ተገኝተዋል");
     expect(document.documentElement.lang).toBe("am");
     expect(localStorage.getItem("betview_lang")).toBe("am");
+  });
+});
+
+describe("MobileNavDrawer", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("shows Sign In when signed out and Sign Out when signed in", () => {
+    const onSignOut = vi.fn();
+    mockUseAuth.mockReturnValue({ user: null, isAdmin: false, isAgency: false });
+
+    const { rerender } = render(
+      <MemoryRouter>
+        <MobileNavDrawer onSignOut={onSignOut} />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /open menu/i }));
+    expect(screen.getByRole("link", { name: /sign in/i })).toHaveAttribute("href", "/auth");
+
+    mockUseAuth.mockReturnValue({ user: { id: "u1" }, isAdmin: false, isAgency: false });
+    rerender(
+      <MemoryRouter>
+        <MobileNavDrawer onSignOut={onSignOut} />
+      </MemoryRouter>,
+    );
+
+    const signOutBtn = screen.getByRole("button", { name: /sign out/i });
+    expect(signOutBtn).toBeInTheDocument();
+    fireEvent.click(signOutBtn);
+    expect(onSignOut).toHaveBeenCalledTimes(1);
   });
 });

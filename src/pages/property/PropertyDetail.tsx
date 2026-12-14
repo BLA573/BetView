@@ -307,25 +307,25 @@ const PropertyDetail = () => {
 
   return (
     <div className="min-h-screen bg-background page-transition">
-      <nav className="sticky top-0 z-50 flex items-center justify-between px-6 md:px-16 py-4 bg-card/80 backdrop-blur-lg border-b border-border">
-        <Link to="/" className="flex items-center gap-2">
+      <nav className="sticky top-0 z-50 flex items-center justify-between gap-2 px-4 sm:px-6 md:px-16 py-3 sm:py-4 bg-card/80 backdrop-blur-lg border-b border-border">
+        <Link to="/" className="flex items-center gap-2 min-w-0">
           <img
             src="/betview_logo_primary.png"
             alt="BetView Logo"
-            className="h-8 w-auto object-contain"
+            className="h-8 w-auto object-contain flex-shrink-0"
           />
-          <span className="font-display font-semibold text-xl text-foreground tracking-tight hidden sm:block">
-            BetView <span className="text-accent font-light">ቤት View</span>
+          <span className="font-display font-semibold text-base sm:text-xl text-foreground tracking-tight truncate">
+            BetView <span className="text-accent font-light hidden sm:inline">ቤት View</span>
           </span>
         </Link>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
           <LanguageToggle compact />
-          <ThemeToggle />
+          <ThemeToggle compact />
           <button
             onClick={() => navigate(-1)}
-            className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            className="flex items-center gap-1 text-xs sm:text-sm text-muted-foreground hover:text-foreground transition-colors px-2 py-1.5 rounded-lg hover:bg-secondary"
           >
-            <ArrowLeft className="w-4 h-4" /> {t.common.back}
+            <ArrowLeft className="w-4 h-4" /> <span className="hidden sm:inline">{t.common.back}</span>
           </button>
         </div>
       </nav>
@@ -355,7 +355,7 @@ const PropertyDetail = () => {
             </div>
 
             <div
-              className="relative rounded-2xl overflow-hidden h-72 md:h-[420px] bg-muted shadow-card focus:outline-none focus:ring-2 focus:ring-ring"
+              className="relative rounded-2xl overflow-hidden h-60 sm:h-72 md:h-[420px] bg-muted shadow-card focus:outline-none focus:ring-2 focus:ring-ring"
               tabIndex={0}
               onKeyDown={(event) => {
                 if (event.key === "ArrowLeft") {
@@ -777,7 +777,7 @@ const PropertyDetail = () => {
       </div>
 
       {/* Mobile sticky bottom CTA bar */}
-      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-card/95 backdrop-blur-lg border-t border-border px-4 py-3 flex items-center justify-between gap-3 shadow-lg">
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-card/95 backdrop-blur-lg border-t border-border px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-3 shadow-lg">
         <div className="min-w-0">
           <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{t.propertyDetail.price}</p>
           <p className="font-display font-bold text-base text-foreground truncate">{p.price}</p>
