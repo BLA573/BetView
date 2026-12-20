@@ -7,13 +7,13 @@ const FooterSection = () => {
   const { t } = useLanguage();
 
   return (
-    <footer style={{ background: 'hsl(215,70%,7%)', borderTop: '1px solid hsl(215,40%,15%)' }}>
-      <div className="max-w-7xl mx-auto px-6 py-16 sm:py-20">
+    <footer className="bg-[hsl(215,66%,6%)] border-t border-white/10">
+      <div className="container max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
         {/* Top Section: 1 col mobile, 2 cols tablet, 6 cols desktop (2 for brand + 4 for links) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-10 lg:gap-8 mb-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-10 lg:gap-8 mb-14">
           
           {/* Brand & Mission (spans 2 columns) */}
-          <div className="lg:col-span-2 flex flex-col gap-6 lg:pr-8">
+          <div className="lg:col-span-2 flex flex-col gap-5 lg:pr-8">
             <Link 
               to="/" 
               className="inline-block focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md w-fit"
@@ -22,80 +22,75 @@ const FooterSection = () => {
               <img
                 src="/betview_logo_primary.png"
                 alt="BetView logo"
-                className="h-10 w-auto object-contain"
+                className="h-9 w-auto object-contain"
               />
             </Link>
             
-            <p style={{ color: 'hsl(215,30%,55%)' }} className="leading-relaxed max-w-sm text-sm">
+            <p className="text-white/55 leading-[1.6] max-w-sm text-sm">
               {t.footer.tagline}
             </p>
 
             {/* Social Icons */}
-            <div className="flex items-center gap-2 mt-2">
-              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Follow us on Facebook" style={{ color: 'hsl(215,30%,55%)' }} className="p-2 -ml-2 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md min-h-[44px] min-w-[44px] flex items-center justify-center">
-                <Facebook className="w-5 h-5" />
+            <div className="flex items-center gap-1 mt-1">
+              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Follow us on Facebook" className="p-2 -ml-2 text-white/55 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md min-h-[44px] min-w-[44px] flex items-center justify-center">
+                <Facebook className="w-4 h-4" strokeWidth={1.5} />
               </a>
-              <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" aria-label="Follow us on X/Twitter" style={{ color: 'hsl(215,30%,55%)' }} className="p-2 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md min-h-[44px] min-w-[44px] flex items-center justify-center">
-                <Twitter className="w-5 h-5" />
+              <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" aria-label="Follow us on X/Twitter" className="p-2 text-white/55 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md min-h-[44px] min-w-[44px] flex items-center justify-center">
+                <Twitter className="w-4 h-4" strokeWidth={1.5} />
               </a>
-              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="Follow us on LinkedIn" style={{ color: 'hsl(215,30%,55%)' }} className="p-2 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md min-h-[44px] min-w-[44px] flex items-center justify-center">
-                <Linkedin className="w-5 h-5" />
+              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="Follow us on LinkedIn" className="p-2 text-white/55 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md min-h-[44px] min-w-[44px] flex items-center justify-center">
+                <Linkedin className="w-4 h-4" strokeWidth={1.5} />
               </a>
-              <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Follow us on Instagram" style={{ color: 'hsl(215,30%,55%)' }} className="p-2 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md min-h-[44px] min-w-[44px] flex items-center justify-center">
-                <Instagram className="w-5 h-5" />
+              <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Follow us on Instagram" className="p-2 text-white/55 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md min-h-[44px] min-w-[44px] flex items-center justify-center">
+                <Instagram className="w-4 h-4" strokeWidth={1.5} />
               </a>
             </div>
           </div>
 
           {/* Platform */}
-          <div className="flex flex-col gap-5">
-            <h3 className="text-white font-display font-semibold tracking-wide text-sm">{t.footer.platform}</h3>
-            <ul className="flex flex-col gap-3">
-              <li><Link to="/browse" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">{t.footer.browseProperties}</Link></li>
-              <li><Link to="/agency" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">{t.footer.agencyDashboard}</Link></li>
-              <li><Link to="/pricing" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">{t.footer.pricingPlans}</Link></li>
-              <li><Link to="/featured" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">{t.footer.featuredListings}</Link></li>
-              <li><Link to="/scan-request" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">{t.footer.requestScan}</Link></li>
+          <div className="flex flex-col gap-4">
+            <h3 className="text-white font-display font-medium text-sm">{t.footer.platform}</h3>
+            <ul className="flex flex-col gap-2.5">
+              <li><Link to="/browse" className="text-sm text-white/55 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-0.5 inline-block">{t.footer.browseProperties}</Link></li>
+              <li><Link to="/#vr-demo" className="text-sm text-white/55 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-0.5 inline-block">{t.common.vrDemo}</Link></li>
+              <li><Link to="/agency" className="text-sm text-white/55 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-0.5 inline-block">{t.footer.agencyDashboard}</Link></li>
+              <li><Link to="/pricing" className="text-sm text-white/55 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-0.5 inline-block">{t.footer.pricingPlans}</Link></li>
+              <li><Link to="/#booking-form" className="text-sm text-white/55 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-0.5 inline-block">{t.footer.requestScan}</Link></li>
             </ul>
           </div>
 
-          {/* Company */}
-          <div className="flex flex-col gap-5">
-            <h3 className="text-white font-display font-semibold tracking-wide text-sm">{t.footer.company}</h3>
-            <ul className="flex flex-col gap-3">
-              <li><Link to="/about" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">{t.footer.aboutUs}</Link></li>
-              <li><Link to="/how-it-works" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">{t.footer.howItWorks}</Link></li>
+          {/* Guide */}
+          <div className="flex flex-col gap-4">
+            <h3 className="text-white font-display font-medium text-sm">{t.footer.company}</h3>
+            <ul className="flex flex-col gap-2.5">
+              <li><Link to="/#solution" className="text-sm text-white/55 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-0.5 inline-block">{t.footer.howItWorks}</Link></li>
+              <li><Link to="/#agencies" className="text-sm text-white/55 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-0.5 inline-block">{t.common.forAgencies}</Link></li>
             </ul>
           </div>
 
           {/* Support */}
-          <div className="flex flex-col gap-5">
-            <h3 className="text-white font-display font-semibold tracking-wide text-sm">{t.footer.support}</h3>
-            <ul className="flex flex-col gap-3">
-              <li><Link to="/help" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">{t.footer.helpCenter}</Link></li>
-              <li><Link to="/contact" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">{t.footer.contactUs}</Link></li>
-              <li><Link to="/report" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">{t.footer.reportListing}</Link></li>
-              <li><Link to="/trust" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">{t.footer.trustSafety}</Link></li>
+          <div className="flex flex-col gap-4">
+            <h3 className="text-white font-display font-medium text-sm">{t.footer.support}</h3>
+            <ul className="flex flex-col gap-2.5">
+              <li><Link to="/#booking-form" className="text-sm text-white/55 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-0.5 inline-block">{t.footer.contactUs}</Link></li>
+              <li><a href="tel:+251931503581" className="text-sm text-white/55 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-0.5 inline-block tabular-nums">+251 93 150 3581</a></li>
+              <li><a href="mailto:info@betview.et" className="text-sm text-white/55 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-0.5 inline-block">info@betview.et</a></li>
             </ul>
           </div>
 
           {/* Legal & Contact */}
-          <div className="flex flex-col gap-5">
-            <h3 className="text-white font-display font-semibold tracking-wide text-sm">{t.footer.legalContact}</h3>
-            <ul className="flex flex-col gap-3">
-              <li><Link to="/privacy" style={{ color: 'hsl(215,30%,55%)' }} className="text-sm hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-1 inline-block">{t.footer.privacyPolicy}</Link></li>
+          <div className="flex flex-col gap-4">
+            <h3 className="text-white font-display font-medium text-sm">{t.footer.legalContact}</h3>
+            <ul className="flex flex-col gap-2.5">
+              <li><Link to="/privacy" className="text-sm text-white/55 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-0.5 inline-block">{t.footer.privacyPolicy}</Link></li>
             </ul>
-            <div className="mt-2 flex flex-col gap-3 text-sm" style={{ color: 'hsl(215,30%,55%)' }}>
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'hsl(214,80%,40%,0.15)', border: '1px solid hsl(214,80%,40%,0.3)' }}>
-                  <MapPin className="w-3.5 h-3.5" style={{ color: 'hsl(var(--blue-glow))' }} aria-hidden="true" />
-                </div>
+            <div className="mt-1 flex flex-col gap-2.5 text-sm text-white/55">
+              <div className="flex items-center gap-2.5">
+                <MapPin className="w-4 h-4 text-white/45 flex-shrink-0" strokeWidth={1.5} aria-hidden="true" />
                 <span>Addis Ababa, Ethiopia</span>
               </div>
-              <a href="mailto:info@betview.et" className="flex items-center gap-3 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-0.5 w-fit">
-                <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'hsl(214,80%,40%,0.15)', border: '1px solid hsl(214,80%,40%,0.3)' }}>
-                  <Mail className="w-3.5 h-3.5" style={{ color: 'hsl(var(--blue-glow))' }} aria-hidden="true" />
-                </div>
+              <a href="mailto:info@betview.et" className="flex items-center gap-2.5 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm py-0.5 w-fit">
+                <Mail className="w-4 h-4 text-white/45 flex-shrink-0" strokeWidth={1.5} aria-hidden="true" />
                 <span>info@betview.et</span>
               </a>
             </div>
@@ -103,10 +98,10 @@ const FooterSection = () => {
         </div>
 
         {/* Bottom Bar: Stacked on mobile, flex on tablet/desktop */}
-        <div className="pt-8 flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-4" style={{ borderTop: '1px solid hsl(215,40%,15%)' }}>
+        <div className="pt-8 border-t border-white/10 flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-4">
           
           {/* Left: Copyright */}
-          <div style={{ color: 'hsl(215,30%,40%)' }} className="text-sm text-center lg:text-left order-3 lg:order-1 w-full lg:w-auto">
+          <div className="text-sm text-white/45 text-center lg:text-left order-3 lg:order-1 w-full lg:w-auto">
             © {currentYear} BetView · ቤት View. All rights reserved.
           </div>
 
@@ -114,34 +109,32 @@ const FooterSection = () => {
           <div className="order-2 lg:order-2 flex justify-center w-full lg:w-auto">
             <button 
               type="button"
-              style={{ color: 'hsl(215,30%,55%)', background: 'hsl(215,40%,12%)', borderColor: 'hsl(215,40%,20%)' }}
-              className="flex items-center gap-2 hover:text-white transition-colors text-sm px-4 py-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary border min-h-[44px]"
+              className="flex items-center gap-2 text-white/65 hover:text-white transition-colors text-sm px-3.5 py-2 rounded-lg bg-white/[0.03] border border-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary min-h-[44px]"
             >
-              <Globe className="w-4 h-4" style={{ color: 'hsl(var(--blue-glow))' }} aria-hidden="true" />
+              <Globe className="w-4 h-4 text-white/55" strokeWidth={1.5} aria-hidden="true" />
               <span>English (ET)</span>
             </button>
           </div>
 
           {/* Right: Newsletter */}
-          <form className="order-1 lg:order-3 w-full lg:w-auto flex flex-col sm:flex-row items-center gap-3" onSubmit={(e) => e.preventDefault()}>
+          <form className="order-1 lg:order-3 w-full lg:w-auto flex flex-col sm:flex-row items-center gap-2.5" onSubmit={(e) => e.preventDefault()}>
             <label htmlFor="newsletter-email" className="sr-only">Email address</label>
             <div className="relative w-full sm:w-64">
-              <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'hsl(215,30%,55%)' }} aria-hidden="true" />
+              <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-white/45" strokeWidth={1.5} aria-hidden="true" />
               <input 
                 type="email" 
                 id="newsletter-email"
                 required
                 placeholder="Subscribe to newsletter" 
-                style={{ background: 'hsl(215,50%,9%)', borderColor: 'hsl(215,40%,18%)', color: 'white' }}
-                className="w-full border text-sm rounded-lg pl-10 pr-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all min-h-[44px]"
+                className="w-full bg-[hsl(215,58%,11%)] border border-white/15 text-white placeholder:text-white/35 text-sm rounded-lg pl-9 pr-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/70 focus:border-primary/70 transition-[border-color,box-shadow] min-h-[44px]"
               />
             </div>
             <button 
               type="submit" 
-              className="w-full sm:w-auto px-5 py-2.5 gradient-blue text-white shadow-blue text-sm font-medium rounded-lg transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 flex items-center justify-center gap-2 min-h-[44px]"
+              className="w-full sm:w-auto px-5 py-2.5 bg-primary text-primary-foreground shadow-blue text-sm font-medium rounded-lg transition-opacity hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 flex items-center justify-center gap-2 min-h-[44px]"
             >
               Subscribe
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
             </button>
           </form>
 

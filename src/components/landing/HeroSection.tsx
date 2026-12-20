@@ -6,7 +6,7 @@ import SignOutConfirmDialog from "@/components/shared/SignOutConfirmDialog";
 import LanguageToggle from "@/components/shared/LanguageToggle";
 import ThemeToggle from "@/components/shared/ThemeToggle";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Menu, X, LayoutDashboard, Shield, User, LogOut, LogIn } from "lucide-react";
+import { Menu, X, LayoutDashboard, Shield, User, LogOut, LogIn, Play } from "lucide-react";
 
 const HeroSection = () => {
   const navigate = useNavigate();
@@ -15,63 +15,65 @@ const HeroSection = () => {
   const [signOutOpen, setSignOutOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const scrollToForm = () => {
-    document.getElementById("booking-form")?.scrollIntoView({ behavior: "smooth" });
-  };
   const scrollToDemo = () => {
     document.getElementById("vr-demo")?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
-    <section className="relative min-h-screen flex flex-col overflow-hidden">
+    <section className="relative min-h-[88vh] sm:min-h-screen flex flex-col overflow-hidden bg-[hsl(215,66%,8%)]">
       {/* Background */}
       <div className="absolute inset-0">
         <img
           src={heroVr}
           alt="BetView VR real estate platform"
-          className="w-full h-full object-cover"
+          className="w-full h-full object-cover object-center"
         />
-        <div className="absolute inset-0 gradient-hero opacity-85" />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-navy" style={{ background: 'linear-gradient(to bottom, transparent 60%, hsl(215,66%,10%) 100%)' }} />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(180deg, hsl(215 66% 7% / 0.72) 0%, hsl(215 66% 7% / 0.80) 58%, hsl(215 66% 8%) 100%)",
+          }}
+        />
       </div>
 
-      {/* ── NAVBAR (original desktop layout, hamburger added for mobile) ── */}
-      <nav className="relative z-10 flex items-center justify-between gap-2 px-4 sm:px-6 md:px-16 py-4 sm:py-6">
+      {/* ── NAVBAR ── */}
+      <nav className="relative z-10 flex items-center justify-between gap-2 container max-w-6xl mx-auto w-full px-4 sm:px-6 py-4 sm:py-5">
         {/* Logo — always visible */}
-        <div className="flex items-center min-w-0">
+        <div className="flex items-center gap-2 min-w-0">
           <img
             src="/betview_logo_primary.png"
             alt="BetView logo"
-            className="h-9 sm:h-10 w-auto object-contain flex-shrink-0"
+            className="h-8 sm:h-9 w-auto object-contain flex-shrink-0"
           />
 
-          <span className="font-display font-semibold text-lg sm:text-xl text-white tracking-tight truncate">
-            BetView <span className="text-blue-glow font-light">ቤት View</span>
+          <span className="font-display font-medium text-base sm:text-lg text-white tracking-tight truncate">
+            BetView <span className="text-white/65 font-normal">ቤት View</span>
           </span>
         </div>
 
-        {/* Desktop nav — UNCHANGED from original */}
+        {/* Desktop nav */}
         <div className="hidden md:flex items-center gap-6">
-          <a href="#vr-demo" className="text-sm text-white/70 hover:text-white transition-colors">{t.common.vrDemo}</a>
-          <Link to="/browse" className="text-sm text-white/70 hover:text-white transition-colors">{t.common.browse}</Link>
-          <Link to="/pricing" className="text-sm text-white/70 hover:text-white transition-colors">{t.common.pricing}</Link>
-          <a href="#solution" className="text-sm text-white/70 hover:text-white transition-colors">{t.common.howItWorks}</a>
-          <a href="#agencies" className="text-sm text-white/70 hover:text-white transition-colors">{t.common.forAgencies}</a>
+          <a href="#vr-demo" className="text-sm text-white/75 hover:text-white transition-colors">{t.common.vrDemo}</a>
+          <Link to="/browse" className="text-sm text-white/75 hover:text-white transition-colors">{t.common.browse}</Link>
+          <Link to="/pricing" className="text-sm text-white/75 hover:text-white transition-colors">{t.common.pricing}</Link>
+          <a href="#solution" className="text-sm text-white/75 hover:text-white transition-colors">{t.common.howItWorks}</a>
+          <a href="#agencies" className="text-sm text-white/75 hover:text-white transition-colors">{t.common.forAgencies}</a>
           {isAdmin && (
-            <Link to="/admin" className="text-sm text-white/70 hover:text-white transition-colors">{t.common.admin}</Link>
+            <Link to="/admin" className="text-sm text-white/75 hover:text-white transition-colors">{t.common.admin}</Link>
           )}
           {isAgency && (
-            <Link to="/agency" className="text-sm text-white/70 hover:text-white transition-colors">{t.common.dashboard}</Link>
+            <Link to="/agency" className="text-sm text-white/75 hover:text-white transition-colors">{t.common.dashboard}</Link>
           )}
           {user && !isAgency && !isAdmin && (
-            <Link to="/profile" className="text-sm text-white/70 hover:text-white transition-colors">{t.common.profile}</Link>
+            <Link to="/profile" className="text-sm text-white/75 hover:text-white transition-colors">{t.common.profile}</Link>
           )}
           {user ? (
-            <button onClick={() => setSignOutOpen(true)} className="px-5 py-2 rounded-lg gradient-blue text-sm font-medium text-white shadow-blue hover:opacity-90 transition-opacity">
+            <button onClick={() => setSignOutOpen(true)} className="h-9 px-4 rounded-lg bg-primary text-sm font-medium text-primary-foreground shadow-blue hover:opacity-90 transition-opacity inline-flex items-center">
               {t.common.signOut}
             </button>
           ) : (
-            <Link to="/auth" className="px-5 py-2 rounded-lg gradient-blue text-sm font-medium text-white shadow-blue hover:opacity-90 transition-opacity">
+            <Link to="/auth" className="h-9 px-4 rounded-lg bg-primary text-sm font-medium text-primary-foreground shadow-blue hover:opacity-90 transition-opacity inline-flex items-center">
               {t.common.signIn}
             </Link>
           )}
@@ -86,9 +88,9 @@ const HeroSection = () => {
           <button
             onClick={() => setMobileMenuOpen(true)}
             aria-label="Open navigation menu"
-            className="p-2 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-all"
+            className="p-2 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-colors"
           >
-            <Menu className="w-6 h-6" />
+            <Menu className="w-5 h-5" strokeWidth={1.5} />
           </button>
         </div>
       </nav>
@@ -175,62 +177,62 @@ const HeroSection = () => {
       <SignOutConfirmDialog open={signOutOpen} onClose={() => setSignOutOpen(false)} />
 
       {/* ── HERO CONTENT ── */}
-      <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-4 sm:px-6 py-12 sm:py-20">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass mb-6 sm:mb-8 animate-fade-up">
-          <div className="w-2 h-2 rounded-full bg-blue-glow animate-pulse flex-shrink-0" />
-          <span className="text-[11px] sm:text-xs text-white/85 font-medium tracking-wide">{t.hero.badge}</span>
-        </div>
+      <div className="relative z-10 flex-1 flex items-center w-full container max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-20">
+        <div className="max-w-3xl">
+          <div className="flex items-center gap-3 text-[13px] font-medium text-white/70 mb-6 animate-fade-up">
+            <span className="inline-block w-6 h-px bg-white/35 flex-shrink-0" />
+            <span>{t.hero.badge}</span>
+          </div>
 
-        <h1 className="font-display font-bold text-3xl sm:text-5xl md:text-6xl lg:text-7xl text-white max-w-4xl leading-tight animate-fade-up animation-delay-200">
-          {t.hero.titleStart}
-          <span className="text-transparent bg-clip-text" style={{ backgroundImage: 'var(--gradient-blue)' }}>
-            {t.hero.titleHighlight}
-          </span>
-        </h1>
+          <h1 className="font-display font-medium text-4xl sm:text-5xl md:text-6xl text-white leading-[1.08] tracking-[-0.025em] animate-fade-up animation-delay-200">
+            <span className="text-white/85">{t.hero.titleStart}</span>
+            <span className="text-white">{t.hero.titleHighlight}</span>
+          </h1>
 
-        <p className="mt-4 sm:mt-6 text-sm sm:text-base md:text-xl text-white/70 max-w-2xl leading-relaxed animate-fade-up animation-delay-400">
-          {t.hero.subtitle}
-        </p>
+          <p className="mt-5 text-base sm:text-lg text-white/70 max-w-xl leading-[1.6] animate-fade-up animation-delay-400">
+            {t.hero.subtitle}
+          </p>
 
-        <div className="mt-8 sm:mt-10 w-full sm:w-auto flex flex-col sm:flex-row gap-3 sm:gap-4 animate-fade-up animation-delay-600">
-          <button
-            onClick={() => navigate('/browse')}
-            className="w-full sm:w-auto px-8 py-3.5 sm:py-4 rounded-xl gradient-blue text-white font-semibold shadow-blue pulse-blue hover:opacity-90 transition-all hover:scale-[1.02] active:scale-[0.98]"
-          >
-            {t.hero.ctaBrowse}
-          </button>
-          <button
-            onClick={scrollToDemo}
-            className="w-full sm:w-auto px-8 py-3.5 sm:py-4 rounded-xl glass text-white font-medium hover:bg-white/10 transition-all flex items-center gap-2 justify-center"
-          >
-            <span className="w-5 h-5 rounded-full border border-white/50 flex items-center justify-center">
-              <svg className="w-2.5 h-2.5 ml-0.5" fill="currentColor" viewBox="0 0 8 10">
-                <path d="M0 0l8 5-8 5V0z" />
-              </svg>
-            </span>
-            {t.common.vrDemo}
-          </button>
-        </div>
+          <div className="mt-8 w-full sm:w-auto flex flex-col sm:flex-row gap-3 animate-fade-up animation-delay-600">
+            <button
+              onClick={() => navigate('/browse')}
+              className="w-full sm:w-auto min-h-[44px] sm:h-12 px-6 rounded-lg bg-primary text-primary-foreground text-sm sm:text-[15px] font-medium shadow-blue hover:opacity-95 transition-opacity inline-flex items-center justify-center"
+            >
+              {t.hero.ctaBrowse}
+            </button>
+            <button
+              onClick={scrollToDemo}
+              className="w-full sm:w-auto min-h-[44px] sm:h-12 px-6 rounded-lg border border-white/20 bg-white/[0.04] text-white text-sm sm:text-[15px] font-medium hover:bg-white/[0.09] transition-[background-color,border-color] flex items-center gap-2.5 justify-center"
+            >
+              <Play className="w-4 h-4 text-white/80" strokeWidth={1.5} />
+              {t.common.vrDemo}
+            </button>
+          </div>
 
-        {/* Stats */}
-        <div className="mt-12 sm:mt-20 grid grid-cols-3 gap-4 sm:flex sm:gap-10 w-full max-w-md sm:max-w-none justify-center animate-fade-up animation-delay-800">
-          {[
-            { value: "360°", label: t.hero.statTours },
-            { value: "3D", label: t.hero.statVerified },
-            { value: "24/7", label: t.hero.statCities },
-          ].map((stat) => (
-            <div key={stat.label} className="flex flex-col items-center">
-              <span className="font-display font-bold text-2xl sm:text-3xl text-white">{stat.value}</span>
-              <span className="text-xs sm:text-sm text-white/55 mt-1">{stat.label}</span>
-            </div>
-          ))}
-        </div>
-      </div>
+          <div className="mt-4 animate-fade-up animation-delay-600">
+            <a
+              href="#booking-form"
+              className="text-sm text-white/70 hover:text-white underline underline-offset-4 decoration-white/30 hover:decoration-white transition-colors"
+            >
+              {t.hero.ctaDemo}
+            </a>
+          </div>
 
-      {/* Scroll indicator */}
-      <div className="relative z-10 flex justify-center pb-8 animate-bounce">
-        <div className="w-6 h-10 rounded-full border border-white/20 flex items-start justify-center pt-1.5">
-          <div className="w-1 h-2.5 rounded-full bg-white/40" />
+          {/* Metrics strip */}
+          <div className="mt-10 sm:mt-14 pt-8 border-t border-white/10 grid grid-cols-3 gap-6 sm:gap-12 max-w-lg animate-fade-up animation-delay-800">
+            {[
+              { value: "360°", label: t.hero.statTours },
+              { value: "Verified", label: t.hero.statVerified },
+              { value: "24/7", label: t.hero.statCities },
+            ].map((stat) => (
+              <div key={stat.label} className="flex flex-col">
+                <span className="font-display font-medium text-2xl sm:text-[28px] text-white tabular-nums tracking-tight">
+                  {stat.value}
+                </span>
+                <span className="text-xs sm:text-[13px] text-white/60 mt-1">{stat.label}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

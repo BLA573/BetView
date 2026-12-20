@@ -16,7 +16,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 const MAX_COMPARE = 3;
 
 const BrowseSection = () => {
-  const { user, isPremium } = useAuth();
+  const { user } = useAuth();
   const { t } = useLanguage();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -44,9 +44,12 @@ const BrowseSection = () => {
 
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
 
-  // Fetch initial db favorites if user is premium
+  // Fetch initial db favorites for signed-in users
   useEffect(() => {
-    if (!user || !isPremium) return;
+    if (!user) {
+      setFavorites(new Set());
+      return;
+    }
     const fetchFavs = async () => {
       const { data } = await supabase.from('saved_properties').select('property_id').eq('user_id', user.id);
       if (data) {
@@ -54,7 +57,7 @@ const BrowseSection = () => {
       }
     };
     fetchFavs();
-  }, [user, isPremium]);
+  }, [user]);
 
   const fetchProperties = useCallback(async () => {
     setLoading(true);
@@ -87,23 +90,27 @@ const BrowseSection = () => {
 
   const toggleFavorite = useCallback(async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!isPremium) {
-      toast({ title: "Premium Feature", description: "Upgrade to Premium to save properties." });
+    if (!user) {
+      toast({
+        title: "Sign in required",
+        description: "Please sign in to save properties to your shortlist.",
+      });
+      navigate("/auth", { state: { from: "/browse" } });
       return;
     }
-    
+
     setFavorites((prev) => {
       const next = new Set(prev);
       if (next.has(id)) {
         next.delete(id);
-        supabase.from('saved_properties').delete().eq('user_id', user!.id).eq('property_id', id).then();
+        supabase.from('saved_properties').delete().eq('user_id', user.id).eq('property_id', id).then();
       } else {
         next.add(id);
-        supabase.from('saved_properties').insert({ user_id: user!.id, property_id: id }).then();
+        supabase.from('saved_properties').insert({ user_id: user.id, property_id: id }).then();
       }
       return next;
     });
-  }, [user, isPremium, toast]);
+  }, [user, toast, navigate]);
 
   const toggleCompare = useCallback((id: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -212,20 +219,18 @@ const BrowseSection = () => {
             getOptionLabel={(opt) => t.browse.modes[opt as keyof typeof t.browse.modes] || opt}
           />
           
-          {isPremium && (
-            <div className="flex items-center gap-2 ml-auto shrink-0 bg-yellow-500/10 px-3 py-1.5 rounded-lg border border-yellow-500/20">
-              <label htmlFor="verified-toggle" className="text-sm font-semibold text-yellow-700 cursor-pointer flex items-center gap-1.5">
-                {t.browse.verifiedOnly}
-              </label>
-              <input 
-                id="verified-toggle"
-                type="checkbox" 
-                checked={verifiedFilter} 
-                onChange={(e) => setVerifiedFilter(e.target.checked)} 
-                className="w-4 h-4 cursor-pointer accent-yellow-600"
-              />
-            </div>
-          )}
+          <div className="flex items-center gap-2 ml-auto shrink-0 bg-primary/10 px-3 py-1.5 rounded-lg border border-primary/20">
+            <label htmlFor="verified-toggle" className="text-sm font-medium text-foreground cursor-pointer flex items-center gap-1.5">
+              {t.browse.verifiedOnly}
+            </label>
+            <input 
+              id="verified-toggle"
+              type="checkbox" 
+              checked={verifiedFilter} 
+              onChange={(e) => setVerifiedFilter(e.target.checked)} 
+              className="w-4 h-4 cursor-pointer accent-primary"
+            />
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">

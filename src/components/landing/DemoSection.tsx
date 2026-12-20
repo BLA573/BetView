@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import apartment360 from "@/assets/apartment-360.jpg";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { Play } from "lucide-react";
 
 type DemoSource = "auto" | "manual_url" | "property";
 
 const DemoSection = () => {
+  const { t } = useLanguage();
   const [tourUrl, setTourUrl] = useState<string | null>(null);
   const [showTour, setShowTour] = useState(false);
-  const [fallbackMessage, setFallbackMessage] = useState("Drag to explore • Pinch to zoom");
+  const [fallbackMessage, setFallbackMessage] = useState("Drag to explore · Pinch to zoom");
 
   useEffect(() => {
     const normalizeTourUrl = (candidate: string | null | undefined) => {
@@ -66,7 +69,7 @@ const DemoSection = () => {
       const autoUrl = normalizeTourUrl(autoProperty?.tour_url);
       if (autoUrl) {
         setTourUrl(autoUrl);
-        setFallbackMessage("Drag to explore • Pinch to zoom");
+        setFallbackMessage("Drag to explore · Pinch to zoom");
       } else {
         setTourUrl(null);
         setFallbackMessage("No live demo configured yet");
@@ -77,23 +80,23 @@ const DemoSection = () => {
   }, []);
 
   return (
-    <section id="vr-demo" className="py-16 sm:py-24" style={{ background: 'hsl(215,66%,10%)' }}>
+    <section id="vr-demo" className="py-16 sm:py-24 bg-[hsl(215,66%,8%)] border-t border-white/[0.08]">
       <div className="container max-w-6xl px-4 sm:px-6">
-        <div className="text-center mb-10 sm:mb-14">
-          <span className="inline-block px-4 py-1.5 rounded-full text-xs font-medium tracking-widest uppercase mb-4"
-            style={{ background: 'hsl(214,80%,40%,0.15)', color: 'hsl(var(--blue-glow))' }}>
-            Live VR Preview
-          </span>
-          <h2 className="font-display font-bold text-2xl sm:text-3xl md:text-4xl text-white mb-4">
-            Step Inside an Addis Ababa Apartment
+        <div className="max-w-2xl mb-8 sm:mb-12">
+          <div className="flex items-center gap-3 text-[13px] font-medium text-white/60 mb-3">
+            <span className="inline-block w-5 h-px bg-white/30" />
+            <span>{t.demo.badge}</span>
+          </div>
+          <h2 className="font-display font-medium text-2xl sm:text-3xl md:text-4xl text-white tracking-[-0.02em] leading-[1.15]">
+            {t.demo.title}
           </h2>
-          <p className="text-white/60 text-base sm:text-lg max-w-xl mx-auto">
-            Experience a real Addis Ababa apartment in immersive 3D.
+          <p className="text-white/65 text-base sm:text-lg mt-3 leading-[1.6]">
+            {t.demo.subtitle}
           </p>
         </div>
 
-        {/* 360° Demo Player */}
-        <div className="relative rounded-2xl overflow-hidden shadow-hero group" style={{ boxShadow: 'var(--shadow-hero)' }}>
+        {/* 360° Viewfinder Player */}
+        <div className="relative rounded-xl overflow-hidden border border-white/15 bg-[hsl(215,62%,6%)] shadow-hero">
           {showTour && tourUrl ? (
             <iframe
               src={tourUrl}
@@ -102,7 +105,7 @@ const DemoSection = () => {
               allowFullScreen
               allow="autoplay; fullscreen; web-share; xr-spatial-tracking"
               className="w-full"
-              style={{ height: 'clamp(240px, 40vw, 480px)', border: 0, display: 'block' }}
+              style={{ height: 'clamp(260px, 42vw, 500px)', border: 0, display: 'block' }}
             />
           ) : (
             <>
@@ -110,42 +113,38 @@ const DemoSection = () => {
                 src={apartment360}
                 alt="360° apartment tour Addis Ababa"
                 className="w-full object-cover"
-                style={{ height: 'clamp(240px, 40vw, 480px)' }}
+                style={{ height: 'clamp(260px, 42vw, 500px)' }}
               />
               {/* Overlay */}
-              <div className="absolute inset-0 flex flex-col items-center justify-center"
-                style={{ background: 'linear-gradient(to bottom, hsl(215,66%,10%,0.3), hsl(215,66%,10%,0.6))' }}>
-                {/* Play button */}
+              <div
+                className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center"
+                style={{ background: 'linear-gradient(to bottom, hsl(215 66% 8% / 0.28), hsl(215 66% 8% / 0.68))' }}
+              >
                 <button
                   onClick={() => tourUrl && setShowTour(true)}
-                  className={`w-20 h-20 rounded-full gradient-blue flex items-center justify-center shadow-blue pulse-blue mb-6 transition-transform ${tourUrl ? 'hover:scale-110 cursor-pointer' : 'opacity-60 cursor-not-allowed'}`}
+                  aria-label="Launch 360° Virtual Tour"
+                  className={`w-16 h-16 rounded-full bg-primary text-primary-foreground border border-white/25 flex items-center justify-center shadow-blue mb-4 transition-[background-color,opacity] ${tourUrl ? 'hover:bg-primary/90 cursor-pointer' : 'opacity-60 cursor-not-allowed'}`}
                 >
-                  <svg className="w-7 h-7 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M5 3l14 9-14 9V3z" />
-                  </svg>
+                  <Play className="w-6 h-6 fill-current ml-0.5" strokeWidth={1.5} />
                 </button>
-                <span className="text-white font-display font-semibold text-lg">Launch 360° Virtual Tour</span>
-                <span className="text-white/50 text-sm mt-1">{fallbackMessage}</span>
+                <span className="text-white font-display font-medium text-base sm:text-lg">Launch 360° Virtual Tour</span>
+                <span className="text-white/60 text-sm mt-1">{fallbackMessage}</span>
               </div>
             </>
           )}
 
-          {/* Corner badges */}
-          <div className="absolute top-4 left-4 flex items-center gap-2 glass rounded-lg px-3 py-1.5">
-            <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-            <span className="text-white text-xs font-medium">LIVE DEMO</span>
-          </div>
-          <div className="absolute top-4 right-4 glass rounded-lg px-3 py-1.5">
-            <span className="text-white text-xs font-medium">360° • Addis Ababa</span>
+          {/* Single architectural viewfinder marker */}
+          <div className="absolute top-3.5 left-3.5 rounded-md bg-black/60 backdrop-blur-sm border border-white/15 px-2.5 py-1 pointer-events-none">
+            <span className="text-white/90 text-xs font-medium tabular-nums">360° · Addis Ababa</span>
           </div>
         </div>
 
-        {/* Feature chips */}
-        <div className="flex flex-wrap gap-2 sm:gap-3 justify-center mt-6 sm:mt-8">
-          {["Full 360° Rotation", "HD Quality", "Room-by-Room Navigation", "Mobile Compatible", "No Headset Required"].map((f) => (
-            <span key={f} className="px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium border"
-              style={{ borderColor: 'hsl(214,80%,40%,0.3)', color: 'hsl(var(--blue-glow))', background: 'hsl(214,80%,40%,0.08)' }}>
-              {f}
+        {/* Technical specs strip */}
+        <div className="mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-white/60">
+          {["Browser-ready on 3G/4G", "No app download required", "Room-by-room navigation", "Optional on-site capture"].map((spec) => (
+            <span key={spec} className="inline-flex items-center gap-2">
+              <span className="w-1 h-1 rounded-full bg-primary" />
+              <span>{spec}</span>
             </span>
           ))}
         </div>

@@ -7,17 +7,17 @@ const SolutionSection = () => {
   const { t } = useLanguage();
 
   return (
-    <section id="solution" className="py-24" style={{ background: 'hsl(215,66%,10%)' }}>
-      <div className="container max-w-6xl">
-        <div className="text-center mb-16">
-          <span className="inline-block px-4 py-1.5 rounded-full text-xs font-medium tracking-widest uppercase mb-4"
-            style={{ background: 'hsl(214,80%,40%,0.15)', color: 'hsl(var(--blue-glow))' }}>
-            {t.solution.badge}
-          </span>
-          <h2 className="font-display font-bold text-3xl md:text-4xl text-white mb-4">
+    <section id="solution" className="py-16 sm:py-24 bg-[hsl(215,66%,8%)] border-t border-white/[0.08]">
+      <div className="container max-w-6xl px-4 sm:px-6">
+        <div className="max-w-2xl mb-10 sm:mb-14">
+          <div className="flex items-center gap-3 text-[13px] font-medium text-white/60 mb-3">
+            <span className="inline-block w-5 h-px bg-white/30" />
+            <span>{t.solution.badge}</span>
+          </div>
+          <h2 className="font-display font-medium text-2xl sm:text-3xl md:text-4xl text-white tracking-[-0.02em] leading-[1.15]">
             {t.solution.title}
           </h2>
-          <p className="max-w-xl mx-auto text-lg" style={{ color: 'hsl(215,30%,65%)' }}>
+          <p className="text-white/65 text-base sm:text-lg mt-3 leading-[1.6]">
             {t.solution.subtitle}
           </p>
         </div>
@@ -28,29 +28,20 @@ const SolutionSection = () => {
             return (
               <div
                 key={s.step}
-                className="relative p-8 rounded-2xl group hover:-translate-y-1 transition-all duration-300"
-                style={{ background: 'hsl(215,55%,14%)', border: '1px solid hsl(215,40%,22%)' }}
+                className="p-6 sm:p-8 rounded-xl border border-white/10 bg-white/[0.025]"
               >
-                <div className="text-5xl font-display font-bold mb-6 select-none"
-                  style={{ color: 'hsl(214,80%,40%,0.25)' }}>
-                  {s.step}
+                <div className="flex items-center justify-between pb-4 mb-5 border-b border-white/10">
+                  <span className="font-display text-xs font-medium text-white/50 tabular-nums tracking-wider">
+                    {s.step}
+                  </span>
+                  <Icon className="w-[18px] h-[18px] text-white/75" strokeWidth={1.5} />
                 </div>
-                <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform"
-                  style={{ background: 'hsl(214,80%,40%,0.15)', border: '1px solid hsl(214,80%,40%,0.3)' }}>
-                  <Icon className="w-5 h-5" style={{ color: 'hsl(var(--blue-glow))' }} />
-                </div>
-                <h3 className="font-display font-semibold text-xl text-white mb-3">{s.title}</h3>
-                <p style={{ color: 'hsl(215,30%,60%)' }} className="leading-relaxed">{s.description}</p>
-
-                {i < t.solution.steps.length - 1 && (
-                  <div className="hidden md:block absolute -right-3 top-1/2 -translate-y-1/2 z-10">
-                    <div className="w-6 h-6 rounded-full gradient-blue flex items-center justify-center shadow-blue">
-                      <svg className="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" />
-                      </svg>
-                    </div>
-                  </div>
-                )}
+                <h3 className="font-display font-medium text-lg sm:text-xl text-white mb-2.5 tracking-[-0.01em]">
+                  {s.title}
+                </h3>
+                <p className="text-sm sm:text-[15px] text-white/65 leading-[1.65]">
+                  {s.description}
+                </p>
               </div>
             );
           })}

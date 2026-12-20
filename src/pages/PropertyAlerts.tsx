@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowLeft, BellRing, BellOff, MapPin, Loader2, Star } from "lucide-react";
+import { ArrowLeft, BellRing, BellOff, MapPin, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 
 const PropertyAlerts = () => {
-  const { user, isPremium } = useAuth();
+  const { user } = useAuth();
   const { toast } = useToast();
   const [alerts, setAlerts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -54,21 +54,6 @@ const PropertyAlerts = () => {
       setAlerts(prev => prev.filter(a => a.id !== id));
     }
   };
-
-  if (!isPremium) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 text-center">
-        <Star className="w-12 h-12 text-yellow-500 mb-4" />
-        <h2 className="text-2xl font-display font-bold text-foreground mb-2">Premium Feature</h2>
-        <p className="text-muted-foreground max-w-md mb-6">
-          Property price tracking and status alerts are a premium feature. Upgrade your account to receive instant notifications on your favorite listings.
-        </p>
-        <Link to="/premium" className="px-6 py-3 gradient-blue text-white rounded-xl shadow-blue font-semibold">
-          Upgrade to Premium
-        </Link>
-      </div>
-    );
-  }
 
   return (
     <main className="min-h-screen bg-background">

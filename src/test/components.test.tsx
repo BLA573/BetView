@@ -9,6 +9,9 @@ import MobileNavDrawer from "@/components/shared/MobileNavDrawer";
 import ContactAgentModal from "@/components/browse/ContactAgentModal";
 import BookVisitModal from "@/components/browse/BookVisitModal";
 import AdminOverview from "@/pages/admin/AdminOverview";
+import Pricing from "@/pages/Pricing";
+import FooterSection from "@/components/landing/FooterSection";
+import AgenciesSection from "@/components/landing/AgenciesSection";
 import { LanguageProvider, useLanguage, formatMessage } from "@/contexts/LanguageContext";
 
 const mockToast = vi.fn();
@@ -35,6 +38,10 @@ vi.mock("@/lib/sendVisitNotification", () => ({
 
 vi.mock("@/components/admin/AdminLayout", () => ({
   default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}));
+
+vi.mock("@/contexts/ThemeContext", () => ({
+  useTheme: () => ({ theme: "light", setTheme: vi.fn() }),
 }));
 
 afterEach(() => {
@@ -291,5 +298,95 @@ describe("MobileNavDrawer", () => {
     expect(signOutBtn).toBeInTheDocument();
     fireEvent.click(signOutBtn);
     expect(onSignOut).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("BookVisitModal auth gate", () => {
+  it("renders a sign-in link when unauthenticated", () => {
+    mockUseAuth.mockReturnValue({ user: null });
+
+    render(
+      <MemoryRouter initialEntries={["/property/prop-2"]}>
+        <BookVisitModal
+          propertyId="prop-2"
+          propertyTitle="Kazanchis Apartment"
+          open={true}
+          onClose={vi.fn()}
+        />
+      </MemoryRouter>,
+    );
+
+    const signInLink = screen.getByRole("link", { name: /sign in/i });
+    expect(signInLink).toHaveAttribute("href", "/auth");
+  });
+});
+
+describe("Pricing (2 revenue streams)", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    mockUseAuth.mockReturnValue({ user: null, isAdmin: false, isAgency: false });
+  });
+
+  it("shows SaaS agency plans and 360 scanning while omitting retired featured/buyer upsells", () => {
+    render(
+      <MemoryRouter>
+        <LanguageProvider>
+          <Pricing />
+        </LanguageProvider>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole("heading", { name: /Agency SaaS Platform Plans/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /On-Site 360° Property Scanning/i })).toBeInTheDocument();
+    expect(screen.queryByText(/Featured Listing Placement/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Premium Buyer Access/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Upgrade to Premium/i)).not.toBeInTheDocument();
+  });
+});
+
+describe("AgenciesSection differentiation", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it("highlights 3G/4G browser access, Telebirr/CBE vs Matterport, and verified listings vs Telegram", () => {
+    render(
+      <LanguageProvider>
+        <AgenciesSection />
+      </LanguageProvider>,
+    );
+
+    expect(screen.getByText(/No App Download Required/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/3G\/4G/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Matterport/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Telegram/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Telebirr/i).length).toBeGreaterThan(0);
+  });
+});
+
+describe("FooterSection links", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it("contains zero retired or 404 routes", () => {
+    render(
+      <MemoryRouter>
+        <LanguageProvider>
+          <FooterSection />
+        </LanguageProvider>
+      </MemoryRouter>,
+    );
+
+    const hrefs = screen.getAllByRole("link").map((el) => el.getAttribute("href") || "");
+    const deadRoutes = ["/featured", "/scan-request", "/about", "/how-it-works", "/help", "/contact", "/report", "/trust"];
+    for (const dead of deadRoutes) {
+      expect(hrefs).not.toContain(dead);
+    }
+    expect(hrefs).toContain("/browse");
+    expect(hrefs).toContain("/pricing");
+    expect(hrefs).toContain("/privacy");
+    expect(hrefs).toContain("/#booking-form");
+    expect(hrefs).toContain("/#vr-demo");
   });
 });

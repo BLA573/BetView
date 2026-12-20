@@ -2,6 +2,7 @@ import { useState } from "react";
 import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { Check, Loader2 } from "lucide-react";
 
 const schema = z.object({
   agencyName: z.string().trim().min(1, "Agency name is required").max(100),
@@ -112,84 +113,80 @@ const BookingForm = () => {
   };
 
   const inputClass = (field: keyof FormData) =>
-    `w-full px-4 py-3 rounded-xl text-white placeholder:text-white/30 outline-none focus:ring-2 transition-all ${errors[field] ? "ring-2 ring-red-500" : "focus:ring-blue-electric"
+    `w-full px-3.5 py-2.5 min-h-[44px] rounded-lg bg-[hsl(215,58%,13%)] border text-sm text-white placeholder:text-white/35 outline-none focus:ring-2 transition-[border-color,box-shadow] ${
+      errors[field]
+        ? "border-red-500/80 ring-2 ring-red-500/40"
+        : "border-white/15 focus:ring-primary/70 focus:border-primary/70"
     }`;
 
-  const inputStyle = { background: 'hsl(215,55%,16%)', border: '1px solid hsl(215,40%,24%)' };
-
   return (
-    <section id="booking-form" className="py-16 sm:py-24 px-4" style={{ background: 'hsl(215,66%,10%)' }}>
-      <div className="container max-w-2xl">
-        <div className="text-center mb-12">
-          <span className="inline-block px-4 py-1.5 rounded-full text-xs font-medium tracking-widest uppercase mb-4"
-            style={{ background: 'hsl(214,80%,40%,0.15)', color: 'hsl(var(--blue-glow))' }}>
-            {t.booking.badge}
-          </span>
-          <h2 className="font-display font-bold text-2xl sm:text-3xl md:text-4xl text-white mb-4">
+    <section id="booking-form" className="py-16 sm:py-24 px-4 sm:px-6 bg-[hsl(215,66%,8%)] border-t border-white/[0.08]">
+      <div className="container max-w-2xl px-0">
+        <div className="mb-10">
+          <div className="flex items-center gap-3 text-[13px] font-medium text-white/60 mb-3">
+            <span className="inline-block w-5 h-px bg-white/30" />
+            <span>{t.booking.badge}</span>
+          </div>
+          <h2 className="font-display font-medium text-2xl sm:text-3xl md:text-4xl text-white mb-3 tracking-[-0.02em] leading-[1.15]">
             {t.booking.title}
           </h2>
-          <p style={{ color: 'hsl(215,30%,60%)' }}>
+          <p className="text-white/65 text-base leading-[1.6]">
             {t.booking.subtitle}
           </p>
         </div>
 
-        <div className="rounded-2xl p-5 sm:p-8 md:p-10" style={{ background: 'hsl(215,55%,13%)', border: '1px solid hsl(215,40%,20%)' }}>
+        <div className="rounded-xl p-6 sm:p-8 bg-white/[0.025] border border-white/10">
           {submitted ? (
-            <div className="text-center py-10">
-              <div className="w-16 h-16 rounded-full gradient-blue flex items-center justify-center mx-auto mb-6 shadow-blue">
-                <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                </svg>
+            <div className="text-center py-8">
+              <div className="w-12 h-12 rounded-full bg-primary text-primary-foreground flex items-center justify-center mx-auto mb-5 shadow-blue">
+                <Check className="w-5 h-5" strokeWidth={1.75} />
               </div>
-              <h3 className="font-display font-bold text-2xl text-white mb-3">{t.booking.receivedTitle}</h3>
-              <p style={{ color: 'hsl(215,30%,65%)' }}>
+              <h3 className="font-display font-medium text-2xl text-white mb-2.5">{t.booking.receivedTitle}</h3>
+              <p className="text-sm sm:text-base text-white/65">
                 {t.booking.receivedDesc}
               </p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-white/70 mb-2">{t.booking.agencyName}</label>
+                  <label className="block text-[13px] font-medium text-white/75 mb-1.5">{t.booking.agencyName}</label>
                   <input
                     name="agencyName"
                     value={form.agencyName}
                     onChange={handleChange}
                     placeholder={t.booking.agencyPlaceholder}
                     className={inputClass("agencyName")}
-                    style={inputStyle}
                   />
                   {errors.agencyName && <p className="text-red-400 text-xs mt-1">{errors.agencyName}</p>}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-white/70 mb-2">{t.booking.contactPerson}</label>
+                  <label className="block text-[13px] font-medium text-white/75 mb-1.5">{t.booking.contactPerson}</label>
                   <input
                     name="contactPerson"
                     value={form.contactPerson}
                     onChange={handleChange}
                     placeholder={t.booking.contactPlaceholder}
                     className={inputClass("contactPerson")}
-                    style={inputStyle}
                   />
                   {errors.contactPerson && <p className="text-red-400 text-xs mt-1">{errors.contactPerson}</p>}
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-white/70 mb-2">{t.booking.phone}</label>
+                  <label className="block text-[13px] font-medium text-white/75 mb-1.5">{t.booking.phone}</label>
                   <input
                     name="phone"
                     value={form.phone}
                     onChange={handleChange}
                     placeholder={t.booking.phonePlaceholder}
                     className={inputClass("phone")}
-                    style={inputStyle}
                   />
                   {errors.phone && <p className="text-red-400 text-xs mt-1">{errors.phone}</p>}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-white/70 mb-2">{t.booking.email}</label>
+                  <label className="block text-[13px] font-medium text-white/75 mb-1.5">{t.booking.email}</label>
                   <input
                     name="email"
                     type="email"
@@ -197,20 +194,19 @@ const BookingForm = () => {
                     onChange={handleChange}
                     placeholder={t.booking.emailPlaceholder}
                     className={inputClass("email")}
-                    style={inputStyle}
                   />
                   {errors.email && <p className="text-red-400 text-xs mt-1">{errors.email}</p>}
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-white/70 mb-2">{t.booking.listings}</label>
+                <label className="block text-[13px] font-medium text-white/75 mb-1.5">{t.booking.listings}</label>
                 <select
                   name="listings"
                   value={form.listings}
                   onChange={handleChange}
                   className={inputClass("listings")}
-                  style={{ ...inputStyle, appearance: 'none' }}
+                  style={{ appearance: 'none' }}
                 >
                   <option value="" disabled>{t.booking.listingsPlaceholder}</option>
                   <option value="1-10">{t.booking.listings1to10}</option>
@@ -224,22 +220,19 @@ const BookingForm = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-4 rounded-xl gradient-blue text-white font-semibold shadow-blue hover:opacity-90 transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed mt-2"
+                className="w-full min-h-[44px] sm:h-12 px-6 rounded-lg bg-primary text-primary-foreground text-sm sm:text-[15px] font-medium shadow-blue hover:opacity-95 transition-opacity disabled:opacity-60 disabled:cursor-not-allowed mt-2 inline-flex items-center justify-center gap-2"
               >
                 {loading ? (
-                  <span className="flex items-center justify-center gap-2">
-                    <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.37 0 0 5.37 0 12h4z" />
-                    </svg>
-                    {t.booking.submitting}
-                  </span>
+                  <>
+                    <Loader2 className="animate-spin w-4 h-4" strokeWidth={1.5} />
+                    <span>{t.booking.submitting}</span>
+                  </>
                 ) : (
                   t.booking.submit
                 )}
               </button>
 
-              <p className="text-center text-xs" style={{ color: 'hsl(215,30%,50%)' }}>
+              <p className="text-center text-xs text-white/50">
                 {t.booking.noCommitment}
               </p>
             </form>

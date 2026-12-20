@@ -47,7 +47,7 @@ type MediaTab = "tour" | "video" | "floor";
 const PropertyDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { user, isPremium } = useAuth();
+  const { user } = useAuth();
   const { toast } = useToast();
   const { t } = useLanguage();
 
@@ -115,17 +115,20 @@ const PropertyDetail = () => {
   }, [id]);
 
   useEffect(() => {
-    if (!user || !isPremium || !id) return;
+    if (!user || !id) {
+      setIsFavorite(false);
+      return;
+    }
     supabase
       .from("saved_properties")
       .select("id")
       .eq("user_id", user.id)
       .eq("property_id", id)
-      .single()
+      .maybeSingle()
       .then(({ data }) => {
-        if (data) setIsFavorite(true);
+        setIsFavorite(Boolean(data));
       });
-  }, [user, isPremium, id]);
+  }, [user, id]);
 
   useEffect(() => {
     if (!property) return;
@@ -166,10 +169,7 @@ const PropertyDetail = () => {
   const toggleFavorite = async () => {
     if (!user) {
       toast({ title: "Sign in to save properties", variant: "destructive" });
-      return;
-    }
-    if (!isPremium) {
-      toast({ title: "Premium required", description: "Upgrade to save properties.", variant: "destructive" });
+      navigate("/auth", { state: { from: `/property/${id}` } });
       return;
     }
     if (!property) return;
@@ -650,7 +650,11 @@ const PropertyDetail = () => {
               <h2 className="font-display font-bold text-lg text-foreground">Contact Form</h2>
               {!user ? (
                 <p className="text-muted-foreground text-sm">
-                  Please <a href="/auth" className="text-primary font-medium hover:underline">sign in</a> to book a visit.
+                  Please{" "}
+                  <Link to="/auth" state={{ from: `/property/${id}` }} className="text-primary font-medium hover:underline">
+                    sign in
+                  </Link>{" "}
+                  to book a visit.
                 </p>
               ) : (
                 <form className="space-y-4" onSubmit={handleSubmit}>
