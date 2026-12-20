@@ -31,11 +31,13 @@ import {
   Train,
   Video,
   Maximize2,
+  Play,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { sendVisitNotification } from "@/lib/sendVisitNotification";
 import { copyToClipboard } from "@/lib/utils";
+import { isConstrainedConnection } from "@/lib/network";
 import LanguageToggle from "@/components/shared/LanguageToggle";
 import ThemeToggle from "@/components/shared/ThemeToggle";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -58,6 +60,7 @@ const PropertyDetail = () => {
   const [isFavorite, setIsFavorite] = useState(false);
   const [mapZoom, setMapZoom] = useState(15);
   const [measureMode, setMeasureMode] = useState(false);
+  const [loadTour, setLoadTour] = useState(false);
   const [similarProperties, setSimilarProperties] = useState<Property[]>([]);
   const [agency, setAgency] = useState<{
     name: string;
@@ -78,6 +81,7 @@ const PropertyDetail = () => {
 
   useEffect(() => {
     if (!id) return;
+    setLoadTour(false);
     const fetch = async () => {
       const { data, error } = await supabase
         .from("properties")
@@ -367,7 +371,7 @@ const PropertyDetail = () => {
               }}
               aria-label="Property image gallery"
             >
-              <img src={heroImages[imgIndex]} alt={p.title} className="w-full h-full object-cover" />
+              <img src={heroImages[imgIndex]} alt={p.title} fetchPriority="high" decoding="async" className="w-full h-full object-cover" />
 
               <button
                 onClick={() => setImgIndex((i) => (i - 1 + heroImages.length) % heroImages.length)}
@@ -428,25 +432,50 @@ const PropertyDetail = () => {
                   }`}
                   aria-label={`Show image ${i + 1}`}
                 >
-                  <img src={img} alt="" className="w-full h-full object-cover" />
+                  <img src={img} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                 </button>
               ))}
             </div>
 
             <div className="rounded-2xl border border-border bg-card shadow-card">
               {mediaTab === "tour" && safeTourUrl ? (
-                <div className="aspect-video">
-                  <iframe
-                    src={safeTourUrl}
-                    title="360° Virtual Tour"
-                    width="100%"
-                    height="100%"
-                    allowFullScreen
-                    allow="autoplay; fullscreen; web-share; xr-spatial-tracking"
-                    className="w-full h-full"
-                    style={{ border: 0 }}
-                  />
-                </div>
+                loadTour ? (
+                  <div className="aspect-video">
+                    <iframe
+                      src={safeTourUrl}
+                      title="360° Virtual Tour"
+                      width="100%"
+                      height="100%"
+                      allowFullScreen
+                      allow="autoplay; fullscreen; web-share; xr-spatial-tracking"
+                      className="w-full h-full"
+                      style={{ border: 0 }}
+                    />
+                  </div>
+                ) : (
+                  <div className="aspect-video flex flex-col items-center justify-center p-6 text-center bg-secondary/40 rounded-2xl">
+                    <Rotate3d className="w-8 h-8 text-primary mb-3" strokeWidth={1.5} />
+                    {isConstrainedConnection() && (
+                      <span className="inline-block mb-2 px-2.5 py-0.5 rounded-md bg-primary/10 text-primary text-xs font-medium">
+                        3G / Data Saver
+                      </span>
+                    )}
+                    <p className="font-display font-medium text-base text-foreground mb-1">
+                      {t.propertyDetail.tourTitle}
+                    </p>
+                    <p className="text-xs sm:text-sm text-muted-foreground max-w-md mb-4">
+                      {t.propertyDetail.lowDataNotice}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setLoadTour(true)}
+                      className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium shadow-blue hover:opacity-95 transition-opacity"
+                    >
+                      <Play className="w-4 h-4 fill-current" strokeWidth={1.5} />
+                      <span>{t.propertyDetail.loadTour}</span>
+                    </button>
+                  </div>
+                )
               ) : mediaTab === "tour" ? (
                 <div className="p-6 text-sm text-muted-foreground flex items-center gap-2">
                   <Rotate3d className="w-4 h-4" /> {t.propertyDetail.tourComingSoon}
@@ -746,6 +775,8 @@ const PropertyDetail = () => {
                     <img
                       src={item.images[0]}
                       alt={item.title}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                     />
                   </div>

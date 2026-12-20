@@ -13,6 +13,7 @@ import Pricing from "@/pages/Pricing";
 import FooterSection from "@/components/landing/FooterSection";
 import AgenciesSection from "@/components/landing/AgenciesSection";
 import { LanguageProvider, useLanguage, formatMessage } from "@/contexts/LanguageContext";
+import { isConstrainedConnection } from "@/lib/network";
 
 const mockToast = vi.fn();
 const mockUseAuth = vi.fn();
@@ -388,5 +389,37 @@ describe("FooterSection links", () => {
     expect(hrefs).toContain("/privacy");
     expect(hrefs).toContain("/#booking-form");
     expect(hrefs).toContain("/#vr-demo");
+  });
+});
+
+describe("isConstrainedConnection", () => {
+  const origDescriptor = Object.getOwnPropertyDescriptor(navigator, "connection");
+
+  afterEach(() => {
+    if (origDescriptor) {
+      Object.defineProperty(navigator, "connection", origDescriptor);
+    } else {
+      Reflect.deleteProperty(navigator, "connection");
+    }
+  });
+
+  it("detects Save-Data and slow 2g/3g connections cleanly", () => {
+    Object.defineProperty(navigator, "connection", {
+      configurable: true,
+      value: { saveData: true, effectiveType: "4g" },
+    });
+    expect(isConstrainedConnection()).toBe(true);
+
+    Object.defineProperty(navigator, "connection", {
+      configurable: true,
+      value: { saveData: false, effectiveType: "3g" },
+    });
+    expect(isConstrainedConnection()).toBe(true);
+
+    Object.defineProperty(navigator, "connection", {
+      configurable: true,
+      value: { saveData: false, effectiveType: "4g" },
+    });
+    expect(isConstrainedConnection()).toBe(false);
   });
 });

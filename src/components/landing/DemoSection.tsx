@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import apartment360 from "@/assets/apartment-360.jpg";
+import apartment360 from "@/assets/apartment-360.webp";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Play } from "lucide-react";
 
@@ -112,6 +112,8 @@ const DemoSection = () => {
               <img
                 src={apartment360}
                 alt="360° apartment tour Addis Ababa"
+                loading="lazy"
+                decoding="async"
                 className="w-full object-cover"
                 style={{ height: 'clamp(260px, 42vw, 500px)' }}
               />

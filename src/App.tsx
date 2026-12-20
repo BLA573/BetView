@@ -50,7 +50,15 @@ const AgencyVisits = lazy(() => import("./pages/agency/AgencyVisits"));
 
 const NotFound = lazy(() => import("./pages/NotFound"));
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+      staleTime: 5 * 60 * 1000,
+      retry: 1,
+    },
+  },
+});
 
 const ScrollToHash = () => {
   const { pathname, hash } = useLocation();

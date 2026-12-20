@@ -1,4 +1,4 @@
-import heroVr from "@/assets/hero-vr.jpg";
+import heroVr from "@/assets/hero-vr.webp";
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -26,6 +26,8 @@ const HeroSection = () => {
         <img
           src={heroVr}
           alt="BetView VR real estate platform"
+          fetchPriority="high"
+          decoding="async"
           className="w-full h-full object-cover object-center"
         />
         <div

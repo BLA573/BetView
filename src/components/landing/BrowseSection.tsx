@@ -1,11 +1,11 @@
-import { useState, useMemo, useRef, useCallback, useEffect } from "react";
+import { useState, useMemo, useRef, useCallback, useEffect, Suspense, lazy } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Search, ArrowUpDown, GitCompareArrows, Loader2, SlidersHorizontal, ChevronDown } from "lucide-react";
+import { Search, ArrowUpDown, GitCompareArrows, Loader2, SlidersHorizontal, ChevronDown, MapPin } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { cities, types, modes, sortOptions, mapDbProperty, sortProperties, type Property } from "@/components/browse/propertyData";
 import PropertyCard from "@/components/browse/PropertyCard";
-import PropertyMap from "@/components/browse/PropertyMap";
 import CompareDrawer from "@/components/browse/CompareDrawer";
 
 import { useAuth } from "@/contexts/AuthContext";
@@ -13,7 +13,10 @@ import { useLanguage, formatMessage } from "@/contexts/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
+const PropertyMap = lazy(() => import("@/components/browse/PropertyMap"));
+
 const MAX_COMPARE = 3;
+const PAGE_SIZE = 12;
 
 const BrowseSection = () => {
   const { user } = useAuth();
@@ -21,9 +24,6 @@ const BrowseSection = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [allProperties, setAllProperties] = useState<Property[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [fetchError, setFetchError] = useState<string | null>(null);
   const [cityFilter, setCityFilter] = useState("All");
   const [typeFilter, setTypeFilter] = useState("All");
   const [modeFilter, setModeFilter] = useState("All");
@@ -31,6 +31,8 @@ const BrowseSection = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("default");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [showMap, setShowMap] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const activeFilterCount =
     (cityFilter !== "All" ? 1 : 0) +
@@ -59,27 +61,35 @@ const BrowseSection = () => {
     fetchFavs();
   }, [user]);
 
-  const fetchProperties = useCallback(async () => {
-    setLoading(true);
-    setFetchError(null);
-    const { data, error } = await supabase
-      .from("properties")
-      .select(
-        "id, title, description, location, lat, lng, price, base_rent, price_per_sqm, rooms, living_space, property_size, available, type, mode, images, tour_url, surroundings, transport, is_verified, is_featured, created_at",
-      )
-      .eq("status", "approved")
-      .order("created_at", { ascending: false });
-    if (error) {
-      setFetchError(error.message || "Failed to load listings.");
-    } else if (data) {
-      setAllProperties(data.map(mapDbProperty));
-    }
-    setLoading(false);
-  }, []);
+  const {
+    data: allProperties = [],
+    isLoading: loading,
+    error: queryError,
+    refetch,
+  } = useQuery({
+    queryKey: ["approved-properties"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("properties")
+        .select(
+          "id, title, description, location, lat, lng, price, base_rent, price_per_sqm, rooms, living_space, property_size, available, type, mode, images, tour_url, surroundings, transport, is_verified, is_featured, created_at",
+        )
+        .eq("status", "approved")
+        .order("created_at", { ascending: false });
+      if (error) {
+        throw new Error(error.message || "Failed to load listings.");
+      }
+      return (data || []).map(mapDbProperty);
+    },
+    staleTime: 5 * 60 * 1000,
+    retry: 1,
+  });
+
+  const fetchError = queryError instanceof Error ? queryError.message : null;
 
   useEffect(() => {
-    fetchProperties();
-  }, [fetchProperties]);
+    setVisibleCount(PAGE_SIZE);
+  }, [searchQuery, cityFilter, typeFilter, modeFilter, verifiedFilter, sortBy]);
 
   useEffect(() => {
     const propertyId = searchParams.get("property")?.trim();
@@ -247,6 +257,19 @@ const BrowseSection = () => {
                 {formatMessage(t.browse.compared, { count: compareIds.size })}
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => setShowMap((v) => !v)}
+              aria-expanded={showMap}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
+                showMap
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-border bg-card text-foreground hover:bg-secondary"
+              }`}
+            >
+              <MapPin className="w-4 h-4" />
+              <span>{showMap ? t.browse.hideMap : t.browse.showMap}</span>
+            </button>
             <div className="flex items-center gap-2">
               <ArrowUpDown className="w-4 h-4 text-muted-foreground" />
               <select
@@ -265,13 +288,23 @@ const BrowseSection = () => {
           </div>
         </div>
 
-        <div className="mb-8">
-          <PropertyMap
-            properties={results}
-            focusedId={highlightedId}
-            onMarkerClick={handleMarkerClick}
-          />
-        </div>
+        {showMap && (
+          <div className="mb-8">
+            <Suspense
+              fallback={
+                <div className="h-[320px] rounded-xl border border-border bg-card flex items-center justify-center">
+                  <Loader2 className="w-6 h-6 animate-spin text-primary" />
+                </div>
+              }
+            >
+              <PropertyMap
+                properties={results}
+                focusedId={highlightedId}
+                onMarkerClick={handleMarkerClick}
+              />
+            </Suspense>
+          </div>
+        )}
 
         {loading ? (
           <div className="flex justify-center py-16">
@@ -281,7 +314,7 @@ const BrowseSection = () => {
           <div className="text-center py-16 space-y-3">
             <p className="text-destructive font-medium">{t.browse.loadErrorTitle}: {fetchError}</p>
             <button
-              onClick={fetchProperties}
+              onClick={() => refetch()}
               className="px-4 py-2 rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
             >
               {t.common.tryAgain}
@@ -290,22 +323,35 @@ const BrowseSection = () => {
         ) : results.length === 0 ? (
           <p className="text-center text-muted-foreground py-16">{t.browse.noResults}</p>
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-            {results.map((p) => (
-              <PropertyCard
-                key={p.id}
-                property={p}
-                isFavorite={favorites.has(p.id)}
-                isCompare={compareIds.has(p.id)}
-                isHighlighted={highlightedId === p.id}
-                onOpen={handleCardClick}
-                onToggleFavorite={toggleFavorite}
-                onToggleCompare={toggleCompare}
-                compareDisabled={compareIds.size >= MAX_COMPARE}
-                cardRef={(el) => { cardRefs.current[p.id] = el; }}
-              />
-            ))}
-          </div>
+          <>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+              {results.slice(0, visibleCount).map((p) => (
+                <PropertyCard
+                  key={p.id}
+                  property={p}
+                  isFavorite={favorites.has(p.id)}
+                  isCompare={compareIds.has(p.id)}
+                  isHighlighted={highlightedId === p.id}
+                  onOpen={handleCardClick}
+                  onToggleFavorite={toggleFavorite}
+                  onToggleCompare={toggleCompare}
+                  compareDisabled={compareIds.size >= MAX_COMPARE}
+                  cardRef={(el) => { cardRefs.current[p.id] = el; }}
+                />
+              ))}
+            </div>
+            {results.length > visibleCount && (
+              <div className="mt-8 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+                  className="min-h-[44px] px-6 py-2.5 rounded-lg border border-border bg-card text-sm font-medium text-foreground hover:bg-secondary transition-colors"
+                >
+                  {formatMessage(t.browse.showMore, { count: results.length - visibleCount })}
+                </button>
+              </div>
+            )}
+          </>
         )}
       </div>
 

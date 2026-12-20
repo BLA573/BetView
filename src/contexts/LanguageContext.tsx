@@ -27,6 +27,10 @@ const getInitialLanguage = (): Language => {
   return "en";
 };
 
+const AMHARIC_FONT_ID = "betview-ethiopic-font";
+const AMHARIC_FONT_HREF =
+  "https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500&display=swap";
+
 export const LanguageProvider = ({ children }: { children: React.ReactNode }) => {
   const [lang, setLangState] = useState<Language>(getInitialLanguage);
 
@@ -36,6 +40,14 @@ export const LanguageProvider = ({ children }: { children: React.ReactNode }) =>
       localStorage.setItem(STORAGE_KEY, lang);
     } catch {
       // Ignore storage access errors
+    }
+
+    if (lang === "am" && !document.getElementById(AMHARIC_FONT_ID)) {
+      const link = document.createElement("link");
+      link.id = AMHARIC_FONT_ID;
+      link.rel = "stylesheet";
+      link.href = AMHARIC_FONT_HREF;
+      document.head.appendChild(link);
     }
   }, [lang]);
 
