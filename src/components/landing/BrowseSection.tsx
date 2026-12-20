@@ -31,7 +31,7 @@ const BrowseSection = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("default");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-  const [showMap, setShowMap] = useState(false);
+  const [showMap, setShowMap] = useState(true);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const activeFilterCount =
