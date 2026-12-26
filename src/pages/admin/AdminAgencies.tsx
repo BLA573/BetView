@@ -91,7 +91,7 @@ const AdminAgencies = () => {
     <AdminLayout>
       <div className="space-y-6">
           <div>
-            <h1 className="font-display font-bold text-2xl text-foreground">Agencies</h1>
+            <h1 className="font-display font-medium text-2xl text-foreground">Agencies</h1>
             <p className="text-muted-foreground text-sm mt-1">Manage platform agencies and subscriptions</p>
           </div>
 
@@ -172,7 +172,7 @@ const AdminAgencies = () => {
                           <div className="text-xs text-muted-foreground">{agency.phone}</div>
                         </TableCell>
                         <TableCell className="capitalize">{agency.plan_tier}</TableCell>
-                        <TableCell className="text-sm"><PlanEnd agency={agency} /></TableCell>
+                        <TableCell className="text-sm tabular-nums"><PlanEnd agency={agency} /></TableCell>
                         <TableCell>
                           <Badge variant="outline" className={statusColors[agency.status]}>
                             {agency.status}

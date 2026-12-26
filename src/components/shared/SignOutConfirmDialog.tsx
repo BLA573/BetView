@@ -27,7 +27,7 @@ const SignOutConfirmDialog = ({ open, onClose }: Props) => {
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           <AlertDialogAction
             onClick={handleSignOut}
-            className="gradient-blue text-white shadow-blue hover:opacity-90"
+            className="bg-primary text-primary-foreground hover:bg-primary/90"
           >
             Sign Out
           </AlertDialogAction>

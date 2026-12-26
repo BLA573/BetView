@@ -1,4 +1,4 @@
-import { AlertTriangle, EyeOff, Gift } from "lucide-react";
+import { AlertTriangle, EyeOff } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { fillText, formatPlanDate, getPlanStatus, type AgencyPlanFields } from "@/lib/agencyPlan";
@@ -25,31 +25,28 @@ const PlanStatusCard = ({ agency }: { agency: AgencyPlanFields }) => {
   }[phase];
 
   const needsPlan = phase === "ending" || phase === "grace" || phase === "expired";
-  const tone =
-    phase === "expired"
-      ? "border-destructive/40 bg-destructive/5"
-      : needsPlan
-        ? "border-yellow-500/40 bg-yellow-500/10"
-        : "border-primary/40 bg-primary/5";
-  const Icon = phase === "expired" ? EyeOff : needsPlan ? AlertTriangle : Gift;
-  const iconColor = phase === "expired" ? "text-destructive" : needsPlan ? "text-yellow-600 dark:text-yellow-400" : "text-primary";
+  // Only a problem gets an icon and a color; the rest stays quiet
+  const Icon = phase === "expired" ? EyeOff : AlertTriangle;
+  const iconColor = phase === "expired" ? "text-destructive" : "text-yellow-700 dark:text-yellow-400";
 
   return (
-    <section data-phase={phase} className={`rounded-xl border-2 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4 ${tone}`}>
-      <Icon className={`w-7 h-7 flex-shrink-0 ${iconColor}`} aria-hidden="true" />
+    <section data-phase={phase} className="rounded-xl border border-border bg-card p-5 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
       <div className="flex-1 min-w-0">
-        <h2 className="font-display font-semibold text-lg text-foreground">{content.title}</h2>
-        <p className="text-sm text-muted-foreground mt-1 leading-relaxed">{content.body}</p>
+        <h2 className="flex items-center gap-2 font-display font-medium text-lg text-foreground">
+          {needsPlan && <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${iconColor}`} strokeWidth={1.5} aria-hidden="true" />}
+          {content.title}
+        </h2>
+        <p className="text-sm text-muted-foreground mt-1 leading-relaxed max-w-2xl">{content.body}</p>
       </div>
       {(phase === "active" || phase === "ending") && (
-        <span className="self-start sm:self-center px-3 py-1.5 rounded-lg bg-card border border-border text-sm font-semibold text-foreground whitespace-nowrap">
+        <p className="text-sm font-medium text-foreground tabular-nums whitespace-nowrap">
           {daysLeft === 1 ? text.oneDayLeft : fillText(text.daysLeft, { days: daysLeft })}
-        </span>
+        </p>
       )}
       {needsPlan && (
         <Link
           to="/pricing"
-          className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-95 transition-opacity whitespace-nowrap"
+          className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors whitespace-nowrap"
         >
           {text.choosePlan}
         </Link>

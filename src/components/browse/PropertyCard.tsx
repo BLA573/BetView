@@ -46,7 +46,7 @@ const PropertyCard = ({
     role="button"
     tabIndex={0}
     aria-label={`Open details for ${p.title}`}
-    className={`group text-left rounded-xl overflow-hidden border bg-card shadow-card hover:shadow-blue transition-all duration-300 hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-ring ${isHighlighted ? "border-primary ring-2 ring-primary/30 shadow-blue" : "border-border"
+    className={`group text-left rounded-xl overflow-hidden border bg-card shadow-card hover:border-primary/40 transition-colors duration-300 hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-ring ${isHighlighted ? "border-primary ring-2 ring-primary/30" : "border-border"
       } ${isCompare ? "ring-2 ring-accent/50" : ""}`}
   >
     <div className="relative h-52 overflow-hidden">
@@ -55,7 +55,7 @@ const PropertyCard = ({
         alt={p.title}
         loading="lazy"
         decoding="async"
-        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+        className="w-full h-full object-cover"
       />
       <div className="absolute top-3 left-3 flex flex-col gap-1.5">
         <Badge className="bg-primary text-primary-foreground text-xs w-max">{modeLabel}</Badge>
@@ -73,7 +73,7 @@ const PropertyCard = ({
       <button
         onClick={(e) => onToggleCompare(p.id, e)}
         disabled={compareDisabled && !isCompare}
-        className={`absolute bottom-3 right-3 px-2.5 py-1.5 rounded-lg text-xs font-medium backdrop-blur flex items-center gap-1 transition-all ${isCompare
+        className={`absolute bottom-3 right-3 px-2.5 py-1.5 rounded-lg text-xs font-medium backdrop-blur flex items-center gap-1 transition-colors ${isCompare
             ? "bg-accent text-accent-foreground"
             : compareDisabled
               ? "bg-background/50 text-muted-foreground cursor-not-allowed"
@@ -86,8 +86,8 @@ const PropertyCard = ({
       </button>
     </div>
     <div className="p-5">
-      <p className="font-display font-bold text-lg text-foreground">{p.price}</p>
-      <h3 className="font-display font-semibold text-foreground mt-1">{p.title}</h3>
+      <p className="font-display font-medium text-lg text-foreground">{p.price}</p>
+      <h3 className="font-display font-medium text-foreground mt-1">{p.title}</h3>
       <div className="flex items-center gap-1.5 text-muted-foreground text-sm mt-2">
         <MapPin className="w-3.5 h-3.5" />
         <span>{p.location}</span>

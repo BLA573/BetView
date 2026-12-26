@@ -109,7 +109,7 @@ const ContactAgentModal = ({ propertyId, propertyTitle, open, onClose }: Props) 
           <form onSubmit={handleSubmit} className="space-y-4">
             {isPremium && (
               <div className="bg-yellow-500/10 border border-yellow-500/30 text-yellow-700 px-3 py-2 rounded-lg text-sm flex items-center gap-2 mb-2">
-                <span className="font-bold flex items-center gap-1">⭐ Premium:</span> {t.modals.premiumBanner}
+                <span className="font-semibold flex items-center gap-1">⭐ Premium:</span> {t.modals.premiumBanner}
               </div>
             )}
             <div className="space-y-2">
@@ -131,7 +131,7 @@ const ContactAgentModal = ({ propertyId, propertyTitle, open, onClose }: Props) 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 rounded-xl gradient-blue text-primary-foreground font-semibold shadow-blue hover:opacity-90 transition-all disabled:opacity-50"
+              className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50"
             >
               {submitting ? t.modals.sending : t.modals.sendInquiry}
             </button>

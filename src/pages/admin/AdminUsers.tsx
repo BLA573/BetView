@@ -149,7 +149,7 @@ const AdminUsers = () => {
     <AdminLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-display font-bold text-foreground">{t.admin.usersTitle}</h1>
+          <h1 className="text-2xl font-display font-medium text-foreground">{t.admin.usersTitle}</h1>
           <p className="text-sm text-muted-foreground mt-1">{t.admin.usersSubtitle}</p>
         </div>
 
@@ -169,7 +169,7 @@ const AdminUsers = () => {
             <button
               type="button"
               onClick={fetchUsers}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity self-start sm:self-auto"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors self-start sm:self-auto"
             >
               <RefreshCw className="w-4 h-4" /> Try again
             </button>
@@ -182,7 +182,7 @@ const AdminUsers = () => {
               <div key={u.id} className="p-4 rounded-xl border border-border bg-card space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-8 h-8 rounded-full gradient-blue flex items-center justify-center flex-shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
                       <span className="text-primary-foreground text-xs font-semibold">
                         {(u.display_name || "U")[0].toUpperCase()}
                       </span>
@@ -250,7 +250,7 @@ const AdminUsers = () => {
                   <tr key={u.id} className="border-b border-border last:border-0 hover:bg-secondary/20 transition-colors">
                     <td className="p-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full gradient-blue flex items-center justify-center flex-shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
                           <span className="text-primary-foreground text-xs font-semibold">
                             {(u.display_name || "U")[0].toUpperCase()}
                           </span>

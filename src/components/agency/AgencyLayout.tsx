@@ -57,7 +57,7 @@ const AgencyLayout = ({ children }: Props) => {
           <AgencyTopBar />
           {agencyStatus === "pending" && (
             <div className="mx-6 mt-4 px-4 py-3 rounded-xl bg-yellow-500/10 border border-yellow-500/20 text-sm text-yellow-700 dark:text-yellow-400 flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-yellow-500 animate-pulse" />
+              <div className="w-2 h-2 rounded-full bg-yellow-500 flex-shrink-0" />
               Your agency is pending approval. Some features are limited until an admin reviews your account.
             </div>
           )}

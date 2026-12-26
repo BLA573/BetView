@@ -94,7 +94,7 @@ const AgencyProfile = () => {
     <AgencyLayout>
       <div className="max-w-2xl mx-auto space-y-6">
         <div>
-          <h1 className="font-display font-bold text-2xl text-foreground">Agency Profile</h1>
+          <h1 className="font-display font-medium text-2xl text-foreground">Agency Profile</h1>
           <p className="text-muted-foreground text-sm mt-1">Manage public details about your agency</p>
         </div>
 

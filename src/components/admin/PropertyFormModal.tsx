@@ -316,7 +316,7 @@ const PropertyFormModal = ({ propertyId, onClose, onSaved }: Props) => {
                   </button>
                 </div>
               ))}
-              <label className="w-20 h-20 rounded-lg border-2 border-dashed border-border flex items-center justify-center cursor-pointer hover:bg-secondary/50 transition-colors">
+              <label className="w-20 h-20 rounded-lg border border-dashed border-border flex items-center justify-center cursor-pointer hover:bg-secondary/50 transition-colors">
                 {uploading ? <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /> : <Upload className="w-5 h-5 text-muted-foreground" />}
                 <input type="file" accept="image/*" multiple onChange={handleImageUpload} className="hidden" />
               </label>
@@ -324,10 +324,10 @@ const PropertyFormModal = ({ propertyId, onClose, onSaved }: Props) => {
           </div>
 
           <div className="flex gap-3 pt-2">
-            <button type="button" onClick={onClose} className="flex-1 py-3 rounded-xl border border-border text-foreground font-medium hover:bg-secondary transition-all">
+            <button type="button" onClick={onClose} className="flex-1 py-3 rounded-xl border border-border text-foreground font-medium hover:bg-secondary transition-colors">
               Cancel
             </button>
-            <button type="submit" disabled={saving} className="flex-1 py-3 rounded-xl gradient-blue text-primary-foreground font-semibold shadow-blue hover:opacity-90 transition-all disabled:opacity-50">
+            <button type="submit" disabled={saving} className="flex-1 py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50">
               {saving ? "Saving…" : propertyId ? "Update" : "Create"}
             </button>
           </div>

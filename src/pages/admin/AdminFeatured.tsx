@@ -5,7 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Check, X, Star } from "lucide-react";
+import { Loader2, Check, X } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 
 const AdminFeatured = () => {
@@ -63,8 +63,8 @@ const AdminFeatured = () => {
     <AdminLayout>
       <div className="space-y-6">
           <div>
-            <h1 className="font-display font-bold text-2xl text-foreground flex items-center gap-2">
-              <Star className="w-6 h-6 text-yellow-500" /> Featured Listings Approvals
+            <h1 className="font-display font-medium text-2xl text-foreground">
+              Featured Listings Approvals
             </h1>
             <p className="text-muted-foreground text-sm mt-1">Review requests from agencies wanting to highlight their properties</p>
           </div>

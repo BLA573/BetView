@@ -58,7 +58,7 @@ const PropertyAlerts = () => {
   return (
     <main className="min-h-screen bg-background">
       <nav className="flex items-center justify-between px-6 md:px-16 py-6 border-b border-border">
-        <Link to="/" className="font-display font-semibold text-xl text-foreground tracking-tight">
+        <Link to="/" className="font-display font-medium text-xl text-foreground tracking-tight">
           BetView
         </Link>
         <Link to="/profile" className="text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
@@ -68,7 +68,7 @@ const PropertyAlerts = () => {
 
       <div className="max-w-4xl mx-auto px-6 py-12">
         <div className="mb-8">
-          <h1 className="font-display font-bold text-3xl text-foreground mb-2">Property Alerts</h1>
+          <h1 className="font-display font-medium text-3xl text-foreground mb-2">Property Alerts</h1>
           <p className="text-muted-foreground">Manage notifications for price changes and status updates.</p>
         </div>
 
@@ -77,7 +77,7 @@ const PropertyAlerts = () => {
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
           </div>
         ) : alerts.length === 0 ? (
-          <div className="text-center py-20 border-2 border-dashed border-border rounded-xl">
+          <div className="text-center py-20 border border-dashed border-border rounded-xl">
             <BellRing className="w-12 h-12 text-muted-foreground mx-auto mb-4 opacity-50" />
             <p className="text-muted-foreground mb-4">You haven't set up any property alerts.</p>
             <Link to="/browse" className="text-primary font-medium hover:underline">
@@ -90,9 +90,9 @@ const PropertyAlerts = () => {
               const p = alert.properties;
               if (!p) return null;
               return (
-                <div key={alert.id} className="p-6 bg-card border border-border rounded-xl flex flex-col md:flex-row gap-6 justify-between md:items-center shadow-sm hover:shadow-md transition-all">
+                <div key={alert.id} className="p-6 bg-card border border-border rounded-xl flex flex-col md:flex-row gap-6 justify-between md:items-center shadow-sm hover:shadow-md transition-colors">
                   <div className="flex-1">
-                    <Link to={`/browse?property=${p.id}`} className="font-display font-bold text-lg text-foreground hover:text-primary transition-colors block mb-1">
+                    <Link to={`/browse?property=${p.id}`} className="font-display font-medium text-lg text-foreground hover:text-primary transition-colors block mb-1">
                       {p.title}
                     </Link>
                     <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground mb-3">

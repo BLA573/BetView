@@ -31,7 +31,7 @@ const SolutionSection = () => {
                 className="p-6 sm:p-8 rounded-xl border border-white/10 bg-white/[0.025]"
               >
                 <div className="flex items-center justify-between pb-4 mb-5 border-b border-white/10">
-                  <span className="font-display text-xs font-medium text-white/50 tabular-nums tracking-wider">
+                  <span className="font-display text-xs font-medium text-white/50 tabular-nums">
                     {s.step}
                   </span>
                   <Icon className="w-[18px] h-[18px] text-white/75" strokeWidth={1.5} />

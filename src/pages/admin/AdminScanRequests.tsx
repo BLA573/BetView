@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Link2, Pencil, ScanLine, Trash2 } from "lucide-react";
+import { Loader2, Link2, Pencil, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "react-router-dom";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -382,8 +382,8 @@ const AdminScanRequests = () => {
         <AdminLayout>
             <div className="space-y-6">
                 <div>
-                    <h1 className="text-2xl font-display font-bold text-foreground flex items-center gap-2">
-                        <ScanLine className="w-6 h-6 text-primary" /> Scan Requests
+                    <h1 className="text-2xl font-display font-medium text-foreground">
+                        Scan Requests
                     </h1>
                     <p className="text-sm text-muted-foreground mt-1">Review, schedule, and manage scan requests submitted by agencies</p>
                 </div>
@@ -574,7 +574,7 @@ const AdminScanRequests = () => {
                                             <button
                                                 onClick={() => saveEdit(request.id)}
                                                 disabled={updatingId === request.id}
-                                                className="text-xs px-3 py-1.5 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-colors disabled:opacity-50"
+                                                className="text-xs px-3 py-1.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
                                             >
                                                 {updatingId === request.id ? "Saving..." : "Save changes"}
                                             </button>
@@ -608,7 +608,7 @@ const AdminScanRequests = () => {
                                             <button
                                                 onClick={() => assignProperty(request)}
                                                 disabled={linkingId === request.id}
-                                                className="text-xs px-3 py-1.5 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-colors disabled:opacity-50"
+                                                className="text-xs px-3 py-1.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
                                             >
                                                 {linkingId === request.id ? "Linking..." : "Link selected property"}
                                             </button>

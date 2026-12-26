@@ -58,7 +58,7 @@ const AdminActivityLogs = () => {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-display font-bold text-foreground">Activity Logs</h1>
+            <h1 className="text-2xl font-display font-medium text-foreground">Activity Logs</h1>
             <p className="text-sm text-muted-foreground mt-1">
               Track admin actions and system changes
               {totalCount > 0 && ` · ${totalCount.toLocaleString()} total entries`}

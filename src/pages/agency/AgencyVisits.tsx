@@ -130,7 +130,7 @@ const AgencyVisits = () => {
 
   const handleAccept = async (visit: VisitRequest) => {
     if (await updateStatus(visit.id, "confirmed")) {
-      toast({ title: "Visit confirmed!", description: `${visit.name} will be notified.` });
+      toast({ title: "Visit confirmed", description: `${visit.name} will be notified.` });
       void sendVisitStatusNotification({
         status:        "confirmed",
         visitorEmail:  visit.email,
@@ -168,7 +168,7 @@ const AgencyVisits = () => {
   const handleReschedule = async () => {
     if (!rescheduleDialog || !newDate) return;
     if (await updateStatus(rescheduleDialog.id, "rescheduled", { proposed_date: newDate, proposed_time: newTime || null })) {
-      toast({ title: "Reschedule proposed!", description: "The visitor will be notified." });
+      toast({ title: "New time proposed", description: "The visitor will be notified." });
       void sendVisitStatusNotification({
         status:        "rescheduled",
         visitorEmail:  rescheduleDialog.email,
@@ -188,7 +188,7 @@ const AgencyVisits = () => {
     <AgencyLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="font-display font-bold text-2xl text-foreground">Visit Requests</h1>
+          <h1 className="font-display font-medium text-2xl text-foreground">Visit Requests</h1>
           <p className="text-muted-foreground text-sm mt-1">Manage property visit bookings from interested buyers</p>
         </div>
 
@@ -248,7 +248,7 @@ const AgencyVisits = () => {
                     <TableCell>
                       {v.status === "pending" && (
                         <div className="flex gap-2 flex-wrap">
-                          <Button size="sm" onClick={() => handleAccept(v)} className="gradient-blue text-white gap-1 border-0">
+                          <Button size="sm" onClick={() => handleAccept(v)} className="bg-primary text-primary-foreground gap-1 border-0">
                             <Check className="w-3.5 h-3.5" /> Accept
                           </Button>
                           <Button size="sm" variant="outline" onClick={() => setRescheduleDialog(v)} className="gap-1">
@@ -328,7 +328,7 @@ const AgencyVisits = () => {
             </div>
             <div className="flex gap-3">
               <Button variant="outline" className="flex-1" onClick={() => setRescheduleDialog(null)}>Cancel</Button>
-              <Button className="flex-1 gradient-blue text-white border-0" onClick={handleReschedule} disabled={!newDate}>
+              <Button className="flex-1 bg-primary text-primary-foreground border-0" onClick={handleReschedule} disabled={!newDate}>
                 Propose New Time
               </Button>
             </div>

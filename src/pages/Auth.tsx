@@ -53,7 +53,7 @@ const Auth = () => {
       if (isLogin) {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        toast({ title: "Welcome back!" });
+        toast({ title: "Signed in" });
         // Redirect is handled by useEffect above when auth state updates
       } else {
         const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
@@ -95,7 +95,7 @@ const Auth = () => {
           );
         }
 
-        toast({ title: "Account created!" });
+        toast({ title: "Account created" });
       }
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Something went wrong.";
@@ -176,11 +176,11 @@ const Auth = () => {
               alt="BetView Logo"
               className="h-8 w-auto object-contain"
             />
-            <span className="font-display font-semibold text-xl text-foreground tracking-tight">
+            <span className="font-display font-medium text-xl text-foreground tracking-tight">
               BetView <span className="text-accent font-light">ቤት View</span>
             </span>
           </Link>
-          <h1 className="font-display font-bold text-2xl text-foreground">
+          <h1 className="font-display font-medium text-2xl text-foreground">
             {isLogin ? t.auth.welcomeBack : t.auth.createAccountTitle}
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
@@ -196,9 +196,9 @@ const Auth = () => {
                 <button
                   type="button"
                   onClick={() => setAccountType("buyer")}
-                  className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${
+                  className={`flex flex-col items-center gap-2 p-4 rounded-xl border transition-colors ${
                     accountType === "buyer"
-                      ? "border-primary bg-primary/5 shadow-blue"
+                      ? "border-primary bg-primary/5"
                       : "border-border bg-secondary/30 hover:border-primary/40"
                   }`}
                 >
@@ -210,9 +210,9 @@ const Auth = () => {
                 <button
                   type="button"
                   onClick={() => setAccountType("agency")}
-                  className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${
+                  className={`flex flex-col items-center gap-2 p-4 rounded-xl border transition-colors ${
                     accountType === "agency"
-                      ? "border-primary bg-primary/5 shadow-blue"
+                      ? "border-primary bg-primary/5"
                       : "border-border bg-secondary/30 hover:border-primary/40"
                   }`}
                 >
@@ -241,7 +241,7 @@ const Auth = () => {
           {/* Agency-specific fields */}
           {!isLogin && accountType === "agency" && (
             <div className="space-y-3 p-4 rounded-lg bg-secondary/50 border border-border">
-              <p className="text-sm font-medium text-primary">{t.agencyPlan.signupNote}</p>
+              <p className="text-sm text-foreground leading-relaxed">{t.agencyPlan.signupNote}</p>
               <div className="space-y-2">
                 <Label htmlFor="agencyName">{t.auth.agencyName}</Label>
                 <Input
@@ -300,7 +300,7 @@ const Auth = () => {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-3 rounded-xl gradient-blue text-primary-foreground font-semibold shadow-blue hover:opacity-90 transition-all disabled:opacity-50"
+            className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50"
           >
             {submitting
               ? t.auth.pleaseWait

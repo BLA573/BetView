@@ -131,11 +131,11 @@ const Checkout = () => {
           <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
             <CheckCircle className="w-10 h-10 text-primary" />
           </div>
-          <h1 className="font-display font-bold text-2xl text-foreground">Request Submitted!</h1>
+          <h1 className="font-display font-medium text-2xl text-foreground">Request submitted</h1>
           <p className="text-muted-foreground">
             Your payment proof has been received. Our team will review it and activate your <strong className="text-foreground">{plan.name}</strong> plan within 1–2 business days. You'll receive a notification upon approval.
           </p>
-          <Link to="/agency" className="inline-block px-8 py-3 rounded-xl gradient-blue text-white font-semibold shadow-blue hover:opacity-90 transition-all">
+          <Link to="/agency" className="inline-block px-8 py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors">
             Back to Dashboard
           </Link>
         </div>
@@ -147,10 +147,8 @@ const Checkout = () => {
     <main className="min-h-screen bg-background page-transition">
       <nav className="flex items-center justify-between px-6 md:px-16 py-6 border-b border-border">
         <Link to="/" className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg gradient-blue flex items-center justify-center shadow-blue">
-            <span className="text-primary-foreground font-display font-bold text-sm">B</span>
-          </div>
-          <span className="font-display font-semibold text-xl text-foreground tracking-tight">BetView</span>
+          <img src="/betview_logo_primary.png" alt="BetView Logo" className="h-8 w-auto object-contain" />
+          <span className="font-display font-medium text-xl text-foreground tracking-tight">BetView</span>
 
         </Link>
         <div className="flex items-center gap-4">
@@ -165,7 +163,7 @@ const Checkout = () => {
 
       <div className="max-w-2xl mx-auto px-4 py-12 space-y-8">
         <div>
-          <h1 className="font-display font-bold text-3xl text-foreground">Checkout</h1>
+          <h1 className="font-display font-medium text-3xl text-foreground">Checkout</h1>
           <p className="text-muted-foreground mt-2">Complete your payment to activate the <strong className="text-foreground">{plan.name}</strong> plan.</p>
         </div>
 
@@ -173,28 +171,28 @@ const Checkout = () => {
         <div className="p-6 rounded-xl border border-primary bg-primary/5">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="font-display font-bold text-xl text-foreground">{plan.name} Plan</h2>
+              <h2 className="font-display font-medium text-xl text-foreground">{plan.name} Plan</h2>
               <p className="text-muted-foreground text-sm">{plan.cycle === "yearly" ? "Yearly subscription" : "Monthly subscription"}</p>
             </div>
             <div className="text-right">
-              <p className="font-display font-bold text-2xl text-foreground">{plan.price} ETB</p>
+              <p className="font-display font-medium text-2xl text-foreground">{plan.price} ETB</p>
               <p className="text-xs text-muted-foreground">{plan.period}</p>
             </div>
           </div>
-          {timeNote && <p className="mt-4 pt-4 border-t border-primary/20 text-sm text-foreground">{timeNote}</p>}
+          {timeNote && <p className="mt-4 pt-4 border-t border-border text-sm text-foreground leading-relaxed">{timeNote}</p>}
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* Payment Method */}
           <div className="space-y-4">
-            <h3 className="font-display font-semibold text-foreground text-lg">Payment Method</h3>
+            <h3 className="font-display font-medium text-foreground text-lg">Payment Method</h3>
             <div className="grid grid-cols-2 gap-4">
               {(["cbe", "telebirr"] as const).map((method) => (
                 <button
                   key={method}
                   type="button"
                   onClick={() => setPaymentMethod(method)}
-                  className={`p-4 rounded-xl border-2 text-left transition-all ${paymentMethod === method ? "border-primary bg-primary/5" : "border-border bg-card hover:border-primary/40"}`}
+                  className={`p-4 rounded-xl border text-left transition-colors ${paymentMethod === method ? "border-primary bg-primary/5" : "border-border bg-card hover:border-primary/40"}`}
                 >
                   <p className="font-semibold text-foreground">{method === "cbe" ? "CBE Bank Transfer" : "Telebirr"}</p>
                   <p className="text-xs text-muted-foreground mt-1">{method === "cbe" ? "Commercial Bank of Ethiopia" : "Ethio Telecom Mobile Money"}</p>
@@ -221,7 +219,7 @@ const Checkout = () => {
                   </div>
                   <div className="flex justify-between py-2">
                     <span className="text-muted-foreground">Amount</span>
-                    <span className="font-bold text-primary">{plan.price} ETB</span>
+                    <span className="font-semibold text-primary">{plan.price} ETB</span>
                   </div>
                   <p className="text-xs text-muted-foreground pt-2">Please include your agency name in the transfer reference/memo field.</p>
                 </div>
@@ -237,7 +235,7 @@ const Checkout = () => {
                   </div>
                   <div className="flex justify-between py-2">
                     <span className="text-muted-foreground">Amount</span>
-                    <span className="font-bold text-primary">{plan.price} ETB</span>
+                    <span className="font-semibold text-primary">{plan.price} ETB</span>
                   </div>
                   <p className="text-xs text-muted-foreground pt-2">Send the exact amount and take a screenshot of the confirmation.</p>
                 </div>
@@ -248,12 +246,12 @@ const Checkout = () => {
           {/* Upload Proof */}
           <div className="space-y-4">
             <div>
-              <h3 className="font-display font-semibold text-foreground text-lg">Upload Payment Proof</h3>
+              <h3 className="font-display font-medium text-foreground text-lg">Upload Payment Proof</h3>
               <p className="text-muted-foreground text-sm mt-1">Screenshot, receipt, or transaction confirmation. JPG, PNG, or PDF. Max 5MB.</p>
             </div>
             <div
               onClick={() => fileRef.current?.click()}
-              className={`relative border-2 border-dashed rounded-xl p-8 cursor-pointer transition-all text-center hover:border-primary/60 ${file ? "border-primary bg-primary/5" : "border-border"}`}
+              className={`relative border border-dashed rounded-xl p-8 cursor-pointer transition-colors text-center hover:border-primary/60 ${file ? "border-primary bg-primary/5" : "border-border"}`}
             >
               <input ref={fileRef} type="file" accept=".jpg,.jpeg,.png,.pdf" className="hidden" onChange={handleFile} />
               {file ? (
@@ -277,7 +275,7 @@ const Checkout = () => {
           <button
             type="submit"
             disabled={submitting || !file}
-            className="w-full py-4 rounded-xl gradient-blue text-white font-bold text-base shadow-blue hover:opacity-90 transition-all disabled:opacity-50"
+            className="w-full py-4 rounded-xl bg-primary text-primary-foreground font-semibold text-base hover:bg-primary/90 transition-colors disabled:opacity-50"
           >
             {submitting ? "Submitting…" : "Submit for Approval"}
           </button>

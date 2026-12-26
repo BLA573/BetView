@@ -131,7 +131,7 @@ const FooterSection = () => {
             </div>
             <button 
               type="submit" 
-              className="w-full sm:w-auto px-5 py-2.5 bg-primary text-primary-foreground shadow-blue text-sm font-medium rounded-lg transition-opacity hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 flex items-center justify-center gap-2 min-h-[44px]"
+              className="w-full sm:w-auto px-5 py-2.5 bg-primary text-primary-foreground text-sm font-medium rounded-lg transition-colors hover:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 flex items-center justify-center gap-2 min-h-[44px]"
             >
               Subscribe
               <ArrowRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />

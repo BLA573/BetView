@@ -22,7 +22,7 @@ const QueryErrorAlert = ({ title, message, onRetry }: QueryErrorAlertProps) => (
     <button
       type="button"
       onClick={onRetry}
-      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity self-start sm:self-auto"
+      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors self-start sm:self-auto"
     >
       <RefreshCw className="w-4 h-4" /> Try again
     </button>

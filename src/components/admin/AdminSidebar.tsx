@@ -71,7 +71,7 @@ const AdminSidebar = () => {
             className="h-8 w-auto object-contain flex-shrink-0"
           />
           {!collapsed && (
-            <span className="font-display font-semibold text-lg text-sidebar-foreground tracking-tight">
+            <span className="font-display font-medium text-lg text-sidebar-foreground tracking-tight">
               {t.admin.brand}
             </span>
           )}
@@ -79,7 +79,7 @@ const AdminSidebar = () => {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel className="text-sidebar-foreground/50 text-xs uppercase tracking-wider">
+          <SidebarGroupLabel className="text-sidebar-foreground/50 text-xs">
             {t.admin.management}
           </SidebarGroupLabel>
           <SidebarGroupContent>

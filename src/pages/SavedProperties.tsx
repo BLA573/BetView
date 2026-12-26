@@ -48,7 +48,7 @@ const SavedProperties = () => {
   return (
     <main className="min-h-screen bg-background">
       <nav className="flex items-center justify-between px-6 md:px-16 py-6 border-b border-border">
-        <Link to="/" className="font-display font-semibold text-xl text-foreground tracking-tight">
+        <Link to="/" className="font-display font-medium text-xl text-foreground tracking-tight">
           BetView
         </Link>
         <Link to="/browse" className="text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1">
@@ -57,7 +57,7 @@ const SavedProperties = () => {
       </nav>
 
       <div className="max-w-6xl mx-auto px-6 py-12">
-        <h1 className="font-display font-bold text-3xl text-foreground mb-2">Saved Properties</h1>
+        <h1 className="font-display font-medium text-3xl text-foreground mb-2">Saved Properties</h1>
         <p className="text-muted-foreground mb-8">Your personal shortlist of properties.</p>
 
         {loading ? (
@@ -65,7 +65,7 @@ const SavedProperties = () => {
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
           </div>
         ) : saved.length === 0 ? (
-          <div className="text-center py-20 border-2 border-dashed border-border rounded-xl">
+          <div className="text-center py-20 border border-dashed border-border rounded-xl">
             <p className="text-muted-foreground mb-4">You haven't saved any properties yet.</p>
             <Link to="/browse" className="text-primary font-medium hover:underline">
               Start Browsing
@@ -77,7 +77,7 @@ const SavedProperties = () => {
               const p = item.properties;
               if (!p) return null;
               return (
-                <div key={item.id} className="group relative rounded-2xl border border-border bg-card overflow-hidden shadow-card hover:shadow-blue transition-all duration-300">
+                <div key={item.id} className="group relative rounded-2xl border border-border bg-card overflow-hidden shadow-card hover:border-primary/40 transition-colors duration-300">
                   <button 
                     onClick={() => handleRemove(item.id)}
                     className="absolute top-4 right-4 z-10 w-8 h-8 bg-black/50 hover:bg-red-500/80 backdrop-blur rounded-full flex items-center justify-center transition-colors border border-white/10 text-white"
@@ -87,7 +87,7 @@ const SavedProperties = () => {
                   </button>
 
                   <Link to={`/browse?property=${p.id}`} className="block h-48 overflow-hidden relative">
-                    <img src={p.images?.[0] || "/placeholder.svg"} alt={p.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                    <img src={p.images?.[0] || "/placeholder.svg"} alt={p.title} className="w-full h-full object-cover" />
                     <div className="absolute top-4 left-4 flex flex-col gap-2">
                       {isDemoListing(p.id) && <Badge className="bg-foreground text-background border-none">Demo</Badge>}
                       {p.is_featured && <Badge className="bg-yellow-500 text-black border-none hover:bg-yellow-400">Featured</Badge>}
@@ -98,7 +98,7 @@ const SavedProperties = () => {
                   <div className="p-5">
                     <div className="flex justify-between items-start gap-4 mb-2">
                       <Link to={`/browse?property=${p.id}`}>
-                        <h3 className="font-display font-bold text-lg text-foreground line-clamp-1 group-hover:text-primary transition-colors">
+                        <h3 className="font-display font-medium text-lg text-foreground line-clamp-1 group-hover:text-primary transition-colors">
                           {p.title}
                         </h3>
                       </Link>
@@ -111,7 +111,7 @@ const SavedProperties = () => {
 
                     <div className="flex items-center justify-between mt-auto pt-4 border-t border-border/50">
                       <div>
-                        <p className="font-display font-bold text-xl text-foreground">
+                        <p className="font-display font-medium text-xl text-foreground">
                           {p.price}
                         </p>
                       </div>

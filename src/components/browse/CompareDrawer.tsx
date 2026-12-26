@@ -46,7 +46,7 @@ const CompareDrawer = ({ items, open, onClose, onRemove }: CompareDrawerProps) =
                 </button>
               </div>
               <div className="p-4 space-y-2.5">
-                <p className="font-display font-semibold text-foreground text-base leading-tight">{p.title}</p>
+                <p className="font-display font-medium text-foreground text-base leading-tight">{p.title}</p>
                 <div className="divide-y divide-border rounded-lg border border-border overflow-hidden">
                   {rows.map((row, idx) => (
                     <div key={row.label} className={`flex items-center justify-between gap-3 px-3 py-2 text-xs ${idx % 2 === 0 ? "bg-secondary/40" : "bg-card"}`}>
@@ -54,7 +54,7 @@ const CompareDrawer = ({ items, open, onClose, onRemove }: CompareDrawerProps) =
                         {row.icon}
                         {row.label}
                       </span>
-                      <span className="font-display font-semibold text-foreground text-right">{row.render(p) || "—"}</span>
+                      <span className="font-display font-medium text-foreground text-right">{row.render(p) || "—"}</span>
                     </div>
                   ))}
                 </div>
@@ -79,7 +79,7 @@ const CompareDrawer = ({ items, open, onClose, onRemove }: CompareDrawerProps) =
                   <X className="w-4 h-4 text-foreground" />
                 </button>
                 <div className="p-3">
-                  <p className="font-display font-semibold text-foreground text-sm leading-tight">{p.title}</p>
+                  <p className="font-display font-medium text-foreground text-sm leading-tight">{p.title}</p>
                 </div>
               </div>
             ))}
@@ -92,7 +92,7 @@ const CompareDrawer = ({ items, open, onClose, onRemove }: CompareDrawerProps) =
                   <span>{row.label}</span>
                 </div>
                 {items.map((p) => (
-                  <p key={p.id} className="font-display font-semibold text-foreground text-sm">{row.render(p) || "—"}</p>
+                  <p key={p.id} className="font-display font-medium text-foreground text-sm">{row.render(p) || "—"}</p>
                 ))}
               </div>
             ))}

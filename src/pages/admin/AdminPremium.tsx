@@ -94,7 +94,7 @@ const AdminPremium = () => {
     <AdminLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="font-display font-bold text-2xl text-foreground">Premium Approvals</h1>
+          <h1 className="font-display font-medium text-2xl text-foreground">Premium Approvals</h1>
           <p className="text-muted-foreground text-sm mt-1">Review requests from buyers upgrading to Premium</p>
         </div>
 

@@ -68,7 +68,7 @@ const AdminInquiriesPage = () => {
     <AdminLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-display font-bold text-foreground">{t.admin.inquiriesTitle}</h1>
+          <h1 className="text-2xl font-display font-medium text-foreground">{t.admin.inquiriesTitle}</h1>
           <p className="text-sm text-muted-foreground mt-1">{t.admin.inquiriesSubtitle}</p>
         </div>
 
@@ -77,7 +77,7 @@ const AdminInquiriesPage = () => {
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all capitalize ${filter === f ? "gradient-blue text-primary-foreground shadow-blue" : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors capitalize ${filter === f ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
                 }`}
             >
               {f.replace("_", " ")}
@@ -99,7 +99,7 @@ const AdminInquiriesPage = () => {
               <div key={inq.id} className="p-4 rounded-xl border border-border bg-card shadow-card space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <p className="font-display font-semibold text-foreground">{inq.name}</p>
+                    <p className="font-display font-medium text-foreground">{inq.name}</p>
                     <Badge variant={statusVariant[inq.status] || "outline"} className="capitalize">
                       {inq.status.replace("_", " ")}
                     </Badge>

@@ -21,13 +21,13 @@ export async function sendVisitStatusNotification(params: VisitStatusParams): Pr
   let status_message: string;
 
   if (params.status === "confirmed") {
-    status_title   = "✅ Your Visit is Confirmed!";
+    status_title   = "Your visit is confirmed";
     status_message = `Great news! ${params.agencyName} has confirmed your visit for "${params.propertyTitle}".\n\nConfirmed date & time: ${params.confirmedDate}\n\nPlease arrive on time and bring a valid ID.`;
   } else if (params.status === "rejected") {
     status_title   = "Visit Request Update";
     status_message = `Unfortunately, ${params.agencyName} was unable to accommodate your visit request for "${params.propertyTitle}".\n\nReason: ${params.rejectReason}\n\nDon't be discouraged — there are many other great properties available on BetView.`;
   } else {
-    status_title   = "📅 New Visit Time Proposed";
+    status_title   = "New visit time proposed";
     status_message = `${params.agencyName} cannot accommodate your original time for "${params.propertyTitle}", but has proposed a new time.\n\nProposed date & time: ${params.proposedDate}\n\nIf this works for you, no action is needed. Otherwise, contact the agency directly.`;
   }
 

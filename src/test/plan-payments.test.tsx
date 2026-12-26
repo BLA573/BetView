@@ -56,7 +56,7 @@ describe("Approving a plan", () => {
     h.rpc.mockResolvedValue({ data: "2027-04-25T12:00:00Z", error: null });
     const toast = await approve();
     expect(h.rpc).toHaveBeenCalledWith("approve_plan_request", { _request_id: "r1" });
-    expect(toast.title).toBe("Plan approved!");
+    expect(toast.title).toBe("Plan approved");
     expect(toast.description).toContain("25 April 2027");
   });
 

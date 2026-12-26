@@ -5,7 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, Star } from "lucide-react";
+import { Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const AgencyFeatured = () => {
@@ -75,13 +75,13 @@ const AgencyFeatured = () => {
       <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="font-display font-bold text-2xl text-foreground flex items-center gap-2">
-                <Star className="w-6 h-6 text-yellow-500" /> Featured Listings
+              <h1 className="font-display font-medium text-2xl text-foreground">
+                Featured Listings
               </h1>
               <p className="text-muted-foreground text-sm mt-1">Boost your properties to the top of search results.</p>
             </div>
             {!showRequestForm && (
-              <Button onClick={() => setShowRequestForm(true)} className="gradient-blue text-white shadow-blue">
+              <Button onClick={() => setShowRequestForm(true)} className="bg-primary text-primary-foreground">
                 <Plus className="w-4 h-4 mr-2" /> Request Featured Placement
               </Button>
             )}
@@ -113,9 +113,9 @@ const AgencyFeatured = () => {
                       <div 
                         key={days} 
                         onClick={() => setDuration(days as any)}
-                        className={`border rounded-lg p-3 text-center cursor-pointer transition-all ${duration === days ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border hover:border-primary/50'}`}
+                        className={`border rounded-lg p-3 text-center cursor-pointer transition-colors ${duration === days ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border hover:border-primary/50'}`}
                       >
-                        <div className="font-bold">{days} Days</div>
+                        <div className="font-semibold">{days} Days</div>
                         <div className="text-xs text-muted-foreground">{DURATION_PRICES[days as 7|14|30].toLocaleString()} ETB</div>
                       </div>
                     ))}
@@ -123,7 +123,7 @@ const AgencyFeatured = () => {
                 </div>
 
                 <div className="pt-4 flex items-center gap-3">
-                  <Button type="submit" disabled={submitting} className="gradient-blue shadow-blue">
+                  <Button type="submit" disabled={submitting} className="bg-primary">
                     {submitting ? "Submitting..." : "Submit Request"}
                   </Button>
                   <Button type="button" variant="outline" onClick={() => setShowRequestForm(false)}>

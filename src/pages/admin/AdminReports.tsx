@@ -132,7 +132,7 @@ const AdminReports = () => {
     <AdminLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-display font-bold text-foreground">Reports / Moderation</h1>
+          <h1 className="text-2xl font-display font-medium text-foreground">Reports / Moderation</h1>
           <p className="text-sm text-muted-foreground mt-1">Review flagged properties and users</p>
         </div>
 
@@ -145,7 +145,7 @@ const AdminReports = () => {
         ) : reports.length === 0 ? (
           <div className="text-center py-16">
             <Flag className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
-            <p className="text-muted-foreground">No reports yet. The platform is clean!</p>
+            <p className="text-muted-foreground">No reports yet</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -155,7 +155,7 @@ const AdminReports = () => {
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <div className="flex items-center gap-2 flex-wrap">
                     <AlertTriangle className="w-4 h-4 text-amber-500 flex-shrink-0" />
-                    <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground capitalize">
+                    <span className="text-xs font-semibold text-muted-foreground capitalize">
                       {r.target_type}
                     </span>
                     <Badge variant={statusVariant[r.status] || "outline"} className="capitalize">

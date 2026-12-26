@@ -54,7 +54,7 @@ const AgencyLeads = () => {
     <AgencyLayout>
       <div className="space-y-6">
           <div>
-            <h1 className="font-display font-bold text-2xl text-foreground">{t.agency.leadsTitle}</h1>
+            <h1 className="font-display font-medium text-2xl text-foreground">{t.agency.leadsTitle}</h1>
             <p className="text-muted-foreground text-sm mt-1">{t.agency.leadsSubtitle}</p>
           </div>
 
@@ -72,7 +72,7 @@ const AgencyLeads = () => {
                 <div key={lead.id} className="p-4 rounded-xl border border-border bg-card shadow-card space-y-2">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <p className="font-display font-semibold text-foreground">{lead.name}</p>
+                      <p className="font-display font-medium text-foreground">{lead.name}</p>
                       {lead.is_priority && (
                         <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-yellow-500/10 text-yellow-600 text-xs font-semibold border border-yellow-500/20">
                           <Crown className="w-3 h-3" /> Priority

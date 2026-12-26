@@ -138,7 +138,7 @@ const BookingForm = () => {
         <div className="rounded-xl p-6 sm:p-8 bg-white/[0.025] border border-white/10">
           {submitted ? (
             <div className="text-center py-8">
-              <div className="w-12 h-12 rounded-full bg-primary text-primary-foreground flex items-center justify-center mx-auto mb-5 shadow-blue">
+              <div className="w-12 h-12 rounded-full bg-primary text-primary-foreground flex items-center justify-center mx-auto mb-5">
                 <Check className="w-5 h-5" strokeWidth={1.75} />
               </div>
               <h3 className="font-display font-medium text-2xl text-white mb-2.5">{t.booking.receivedTitle}</h3>
@@ -220,7 +220,7 @@ const BookingForm = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full min-h-[44px] sm:h-12 px-6 rounded-lg bg-primary text-primary-foreground text-sm sm:text-[15px] font-medium shadow-blue hover:opacity-95 transition-opacity disabled:opacity-60 disabled:cursor-not-allowed mt-2 inline-flex items-center justify-center gap-2"
+                className="w-full min-h-[44px] sm:h-12 px-6 rounded-lg bg-primary text-primary-foreground text-sm sm:text-[15px] font-medium hover:bg-primary/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed mt-2 inline-flex items-center justify-center gap-2"
               >
                 {loading ? (
                   <>

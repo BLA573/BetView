@@ -184,7 +184,7 @@ const BookVisitModal = ({ propertyId, propertyTitle, open, onClose }: Props) => 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 rounded-xl gradient-blue text-primary-foreground font-semibold shadow-blue hover:opacity-90 transition-all disabled:opacity-50"
+              className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50"
             >
               {submitting ? t.modals.submitting : t.modals.submitVisit}
             </button>

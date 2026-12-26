@@ -6,7 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import type { AgencyPlanFields } from "@/lib/agencyPlan";
-import { Building2, MessageSquare, Star, CreditCard, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 interface Stats {
   listings: number;
@@ -63,10 +63,10 @@ const AgencyOverview = () => {
 
   const cards = stats
     ? [
-      { label: t.agency.myListingsCount, value: String(stats.listings), icon: Building2, color: "text-primary" },
-      { label: t.agency.activeInquiriesCount, value: String(stats.inquiries), icon: MessageSquare, color: "text-blue-500" },
-      { label: t.agency.featuredActiveCount, value: String(stats.featured), icon: Star, color: "text-yellow-500" },
-      { label: t.agency.currentPlan, value: stats.agency.plan_tier.charAt(0).toUpperCase() + stats.agency.plan_tier.slice(1), icon: CreditCard, color: "text-emerald-500" },
+      { label: t.agency.myListingsCount, value: String(stats.listings) },
+      { label: t.agency.activeInquiriesCount, value: String(stats.inquiries) },
+      { label: t.agency.featuredActiveCount, value: String(stats.featured) },
+      { label: t.agency.currentPlan, value: stats.agency.plan_tier.charAt(0).toUpperCase() + stats.agency.plan_tier.slice(1) },
     ]
     : [];
 
@@ -74,7 +74,7 @@ const AgencyOverview = () => {
     <AgencyLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="font-display font-bold text-2xl text-foreground">{t.agency.overviewTitle}</h1>
+          <h1 className="font-display font-medium text-2xl text-foreground">{t.agency.overviewTitle}</h1>
           <p className="text-muted-foreground text-sm mt-1">{t.agency.overviewSubtitle}</p>
         </div>
 
@@ -90,11 +90,8 @@ const AgencyOverview = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {cards.map((card) => (
               <div key={card.label} className="p-5 rounded-xl border border-border bg-card shadow-card">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-sm text-muted-foreground">{card.label}</span>
-                  <card.icon className={`w-5 h-5 ${card.color}`} />
-                </div>
-                <p className="font-display font-bold text-2xl text-foreground">{card.value}</p>
+                <p className="text-sm text-muted-foreground">{card.label}</p>
+                <p className="font-display font-medium text-2xl text-foreground tabular-nums mt-2">{card.value}</p>
               </div>
             ))}
           </div>
@@ -102,12 +99,12 @@ const AgencyOverview = () => {
 
         {/* Quick Actions */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <a href="/agency/scan-request" className="p-5 rounded-xl border border-border bg-card shadow-card hover:shadow-blue hover:-translate-y-0.5 transition-all group">
-            <h3 className="font-display font-semibold text-foreground group-hover:text-primary transition-colors">Request a Scan</h3>
+          <a href="/agency/scan-request" className="p-5 rounded-xl border border-border bg-card shadow-card hover:border-primary/40 transition-colors group">
+            <h3 className="font-display font-medium text-foreground group-hover:text-primary transition-colors">Request a Scan</h3>
             <p className="text-sm text-muted-foreground mt-1">Submit a property for professional 360° scanning</p>
           </a>
-          <a href="/agency/leads" className="p-5 rounded-xl border border-border bg-card shadow-card hover:shadow-blue hover:-translate-y-0.5 transition-all group">
-            <h3 className="font-display font-semibold text-foreground group-hover:text-primary transition-colors">View Leads</h3>
+          <a href="/agency/leads" className="p-5 rounded-xl border border-border bg-card shadow-card hover:border-primary/40 transition-colors group">
+            <h3 className="font-display font-medium text-foreground group-hover:text-primary transition-colors">View Leads</h3>
             <p className="text-sm text-muted-foreground mt-1">See inquiries from interested buyers</p>
           </a>
         </div>

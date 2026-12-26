@@ -42,14 +42,7 @@
     --blue-electric: 214 80% 50%;
     --blue-glow: 199 89% 55%;
 
-    /* Gradients */
-    --gradient-hero: linear-gradient(135deg, hsl(215, 66%, 8%) 0%, hsl(215, 55%, 18%) 50%, hsl(214, 68%, 28%) 100%);
-    --gradient-blue: linear-gradient(135deg, hsl(214, 80%, 40%) 0%, hsl(199, 89%, 48%) 100%);
-    --gradient-card: linear-gradient(145deg, hsl(0, 0%, 100%) 0%, hsl(215, 40%, 97%) 100%);
-    --gradient-dark-card: linear-gradient(145deg, hsl(215, 55%, 14%) 0%, hsl(215, 60%, 20%) 100%);
-
     /* Shadows */
-    --shadow-blue: 0 8px 32px -8px hsl(214, 80%, 40% / 0.35);
     --shadow-card: 0 4px 24px -4px hsl(215, 66%, 10% / 0.10);
     --shadow-hero: 0 20px 60px -12px hsl(215, 66%, 10% / 0.4);
 
@@ -93,11 +86,6 @@
     --input: 215 40% 20%;
     --ring: 214 80% 55%;
 
-    /* Gradients dark */
-    --gradient-hero: linear-gradient(135deg, hsl(215, 66%, 4%) 0%, hsl(215, 55%, 10%) 50%, hsl(214, 68%, 18%) 100%);
-    --gradient-card: linear-gradient(145deg, hsl(215, 55%, 10%) 0%, hsl(215, 60%, 15%) 100%);
-
-    --shadow-blue: 0 8px 32px -8px hsl(214, 80%, 55% / 0.4);
     --shadow-card: 0 4px 24px -4px hsl(215, 66%, 4% / 0.5);
   }
 }
@@ -133,26 +121,6 @@
 }
 
 @layer utilities {
-  .gradient-hero {
-    background: var(--gradient-hero);
-  }
-
-  .gradient-blue {
-    background: var(--gradient-blue);
-  }
-
-  .gradient-card {
-    background: var(--gradient-card);
-  }
-
-  .gradient-dark-card {
-    background: var(--gradient-dark-card);
-  }
-
-  .shadow-blue {
-    box-shadow: var(--shadow-blue);
-  }
-
   .shadow-card {
     box-shadow: var(--shadow-card);
   }
@@ -161,66 +129,25 @@
     box-shadow: var(--shadow-hero);
   }
 
-  .text-navy {
-    color: hsl(var(--navy));
-  }
-
-  .text-blue-electric {
-    color: hsl(var(--blue-electric));
-  }
-
-  .bg-navy {
-    background-color: hsl(var(--navy));
-  }
-
-  .bg-navy-mid {
-    background-color: hsl(var(--navy-mid));
-  }
-
   .animate-fade-up {
-    animation: fadeUp 0.7s ease-out both;
-  }
-
-  .animate-fade-in {
-    animation: fadeIn 0.8s ease-out both;
+    animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .animation-delay-200 { animation-delay: 200ms; }
   .animation-delay-400 { animation-delay: 400ms; }
   .animation-delay-600 { animation-delay: 600ms; }
   .animation-delay-800 { animation-delay: 800ms; }
-
-  .glass {
-    background: rgba(255, 255, 255, 0.07);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-  }
-
-  .glass-dark {
-    background: rgba(10, 18, 40, 0.7);
-    backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-  }
 }
 
 @keyframes fadeUp {
   from {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-.pulse-blue {
-  box-shadow: var(--shadow-blue);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -229,8 +156,7 @@
   }
 
   .page-transition,
-  .animate-fade-up,
-  .animate-fade-in {
+  .animate-fade-up {
     animation: none !important;
   }
 }

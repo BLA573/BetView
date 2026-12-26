@@ -90,11 +90,11 @@ const ResetPassword = () => {
                             alt="BetView Logo"
                             className="h-8 w-auto object-contain"
                         />
-                        <span className="font-display font-semibold text-xl text-foreground tracking-tight">
+                        <span className="font-display font-medium text-xl text-foreground tracking-tight">
                             BetView <span className="text-accent font-light">ቤት View</span>
                         </span>
                     </Link>
-                    <h1 className="font-display font-bold text-2xl text-foreground">Reset password</h1>
+                    <h1 className="font-display font-medium text-2xl text-foreground">Reset password</h1>
                     <p className="text-sm text-muted-foreground mt-2">
                         {hasSession ? "Enter your new password below." : "Use the reset link from your email to continue."}
                     </p>
@@ -128,7 +128,7 @@ const ResetPassword = () => {
                     <button
                         type="submit"
                         disabled={submitting || !hasSession}
-                        className="w-full py-3 rounded-xl gradient-blue text-primary-foreground font-semibold shadow-blue hover:opacity-90 transition-all disabled:opacity-50"
+                        className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50"
                     >
                         {submitting ? "Updating…" : "Update password"}
                     </button>

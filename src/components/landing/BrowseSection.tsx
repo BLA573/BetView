@@ -1,5 +1,4 @@
 import { useState, useMemo, useRef, useCallback, useEffect, Suspense, lazy } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Search, ArrowUpDown, GitCompareArrows, Loader2, SlidersHorizontal, ChevronDown, MapPin } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -170,10 +169,7 @@ const BrowseSection = () => {
     <section id="browse" className="py-20 md:py-28 bg-secondary/50">
       <div className="max-w-screen-2xl mx-auto px-4 md:px-10">
         <div className="text-center mb-12">
-          <Badge variant="secondary" className="mb-4 text-xs font-medium tracking-wide uppercase">
-            {t.browse.title}
-          </Badge>
-          <h2 className="font-display font-bold text-3xl md:text-5xl text-foreground">
+          <h2 className="font-display font-medium text-3xl md:text-5xl text-foreground">
             {t.browse.title}
           </h2>
           <p className="mt-4 text-muted-foreground max-w-xl mx-auto">
@@ -256,7 +252,7 @@ const BrowseSection = () => {
             {compareIds.size >= 2 && (
               <button
                 onClick={() => setCompareOpen(true)}
-                className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium gradient-blue text-primary-foreground shadow-blue hover:opacity-90 transition-all"
+                className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
               >
                 <GitCompareArrows className="w-4 h-4" />
                 {formatMessage(t.browse.compared, { count: compareIds.size })}
@@ -320,7 +316,7 @@ const BrowseSection = () => {
             <p className="text-destructive font-medium">{t.browse.loadErrorTitle}: {fetchError}</p>
             <button
               onClick={() => refetch()}
-              className="px-4 py-2 rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
+              className="px-4 py-2 rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
             >
               {t.common.tryAgain}
             </button>
@@ -391,13 +387,13 @@ const FilterGroup = ({
   getOptionLabel?: (opt: string) => string;
 }) => (
   <div className="flex items-center gap-2 flex-wrap">
-    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{label}</span>
+    <span className="text-xs font-semibold text-muted-foreground">{label}</span>
     {options.map((opt) => (
       <button
         key={opt}
         onClick={() => onChange(opt)}
-        className={`px-3 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all min-h-[38px] sm:min-h-0 ${value === opt
-            ? "gradient-blue text-primary-foreground shadow-blue"
+        className={`px-3 py-2 sm:py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors min-h-[38px] sm:min-h-0 ${value === opt
+            ? "bg-primary text-primary-foreground"
             : "bg-secondary text-secondary-foreground hover:bg-accent/20"
           }`}
       >

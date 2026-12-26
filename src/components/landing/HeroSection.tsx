@@ -71,11 +71,11 @@ const HeroSection = () => {
             <Link to="/profile" className="text-sm text-white/75 hover:text-white transition-colors">{t.common.profile}</Link>
           )}
           {user ? (
-            <button onClick={() => setSignOutOpen(true)} className="h-9 px-4 rounded-lg bg-primary text-sm font-medium text-primary-foreground shadow-blue hover:opacity-90 transition-opacity inline-flex items-center">
+            <button onClick={() => setSignOutOpen(true)} className="h-9 px-4 rounded-lg bg-primary text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors inline-flex items-center">
               {t.common.signOut}
             </button>
           ) : (
-            <Link to="/auth" className="h-9 px-4 rounded-lg bg-primary text-sm font-medium text-primary-foreground shadow-blue hover:opacity-90 transition-opacity inline-flex items-center">
+            <Link to="/auth" className="h-9 px-4 rounded-lg bg-primary text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors inline-flex items-center">
               {t.common.signIn}
             </Link>
           )}
@@ -118,12 +118,12 @@ const HeroSection = () => {
                   alt="BetView logo"
                   className="h-8 w-auto object-contain"
                 />
-                <span className="font-display font-semibold text-base text-white">BetView</span>
+                <span className="font-display font-medium text-base text-white">BetView</span>
               </div>
               <button
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="Close menu"
-                className="p-2 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-all"
+                className="p-2 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -131,23 +131,23 @@ const HeroSection = () => {
 
             {/* Nav links + Account action directly in flow so Sign In/Out is always visible */}
             <div className="flex-1 overflow-y-auto p-4 space-y-1">
-              <a href="#vr-demo" onClick={() => setMobileMenuOpen(false)} className="flex items-center w-full px-4 py-3 rounded-xl text-sm font-medium text-white/80 hover:text-white hover:bg-white/5 transition-all min-h-[44px]">{t.common.vrDemo}</a>
-              <Link to="/browse" onClick={() => setMobileMenuOpen(false)} className="flex items-center w-full px-4 py-3 rounded-xl text-sm font-medium text-white/80 hover:text-white hover:bg-white/5 transition-all min-h-[44px]">{t.common.browse}</Link>
-              <Link to="/pricing" onClick={() => setMobileMenuOpen(false)} className="flex items-center w-full px-4 py-3 rounded-xl text-sm font-medium text-white/80 hover:text-white hover:bg-white/5 transition-all min-h-[44px]">{t.common.pricing}</Link>
-              <a href="#solution" onClick={() => setMobileMenuOpen(false)} className="flex items-center w-full px-4 py-3 rounded-xl text-sm font-medium text-white/80 hover:text-white hover:bg-white/5 transition-all min-h-[44px]">{t.common.howItWorks}</a>
-              <a href="#agencies" onClick={() => setMobileMenuOpen(false)} className="flex items-center w-full px-4 py-3 rounded-xl text-sm font-medium text-white/80 hover:text-white hover:bg-white/5 transition-all min-h-[44px]">{t.common.forAgencies}</a>
+              <a href="#vr-demo" onClick={() => setMobileMenuOpen(false)} className="flex items-center w-full px-4 py-3 rounded-xl text-sm font-medium text-white/80 hover:text-white hover:bg-white/5 transition-colors min-h-[44px]">{t.common.vrDemo}</a>
+              <Link to="/browse" onClick={() => setMobileMenuOpen(false)} className="flex items-center w-full px-4 py-3 rounded-xl text-sm font-medium text-white/80 hover:text-white hover:bg-white/5 transition-colors min-h-[44px]">{t.common.browse}</Link>
+              <Link to="/pricing" onClick={() => setMobileMenuOpen(false)} className="flex items-center w-full px-4 py-3 rounded-xl text-sm font-medium text-white/80 hover:text-white hover:bg-white/5 transition-colors min-h-[44px]">{t.common.pricing}</Link>
+              <a href="#solution" onClick={() => setMobileMenuOpen(false)} className="flex items-center w-full px-4 py-3 rounded-xl text-sm font-medium text-white/80 hover:text-white hover:bg-white/5 transition-colors min-h-[44px]">{t.common.howItWorks}</a>
+              <a href="#agencies" onClick={() => setMobileMenuOpen(false)} className="flex items-center w-full px-4 py-3 rounded-xl text-sm font-medium text-white/80 hover:text-white hover:bg-white/5 transition-colors min-h-[44px]">{t.common.forAgencies}</a>
               {isAdmin && (
-                <Link to="/admin" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 w-full px-4 py-3 rounded-xl text-sm font-medium text-white/80 hover:text-white hover:bg-white/5 transition-all min-h-[44px]">
+                <Link to="/admin" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 w-full px-4 py-3 rounded-xl text-sm font-medium text-white/80 hover:text-white hover:bg-white/5 transition-colors min-h-[44px]">
                   <Shield className="w-4 h-4 opacity-70" /> {t.common.admin}
                 </Link>
               )}
               {isAgency && (
-                <Link to="/agency" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 w-full px-4 py-3 rounded-xl text-sm font-medium text-white/80 hover:text-white hover:bg-white/5 transition-all min-h-[44px]">
+                <Link to="/agency" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 w-full px-4 py-3 rounded-xl text-sm font-medium text-white/80 hover:text-white hover:bg-white/5 transition-colors min-h-[44px]">
                   <LayoutDashboard className="w-4 h-4 opacity-70" /> {t.common.dashboard}
                 </Link>
               )}
               {user && !isAgency && !isAdmin && (
-                <Link to="/profile" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 w-full px-4 py-3 rounded-xl text-sm font-medium text-white/80 hover:text-white hover:bg-white/5 transition-all min-h-[44px]">
+                <Link to="/profile" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 w-full px-4 py-3 rounded-xl text-sm font-medium text-white/80 hover:text-white hover:bg-white/5 transition-colors min-h-[44px]">
                   <User className="w-4 h-4 opacity-70" /> {t.common.profile}
                 </Link>
               )}
@@ -157,7 +157,7 @@ const HeroSection = () => {
                   <button
                     type="button"
                     onClick={() => { setMobileMenuOpen(false); setSignOutOpen(true); }}
-                    className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-white/25 text-white hover:bg-white/10 transition-all text-sm font-semibold min-h-[44px]"
+                    className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-white/25 text-white hover:bg-white/10 transition-colors text-sm font-semibold min-h-[44px]"
                   >
                     <LogOut className="w-4 h-4" /> {t.common.signOut}
                   </button>
@@ -165,7 +165,7 @@ const HeroSection = () => {
                   <Link
                     to="/auth"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="w-full flex items-center justify-center gap-2 py-3 rounded-xl gradient-blue text-white shadow-blue hover:opacity-90 transition-opacity text-sm font-semibold min-h-[44px]"
+                    className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors text-sm font-semibold min-h-[44px]"
                   >
                     <LogIn className="w-4 h-4" /> {t.common.signIn}
                   </Link>
@@ -198,7 +198,7 @@ const HeroSection = () => {
           <div className="mt-8 w-full sm:w-auto flex flex-col sm:flex-row gap-3 animate-fade-up animation-delay-600">
             <button
               onClick={() => navigate('/browse')}
-              className="w-full sm:w-auto min-h-[44px] sm:h-12 px-6 rounded-lg bg-primary text-primary-foreground text-sm sm:text-[15px] font-medium shadow-blue hover:opacity-95 transition-opacity inline-flex items-center justify-center"
+              className="w-full sm:w-auto min-h-[44px] sm:h-12 px-6 rounded-lg bg-primary text-primary-foreground text-sm sm:text-[15px] font-medium hover:bg-primary/90 transition-colors inline-flex items-center justify-center"
             >
               {t.hero.ctaBrowse}
             </button>

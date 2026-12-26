@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowLeft, Crown, Check, ShieldCheck, Star } from "lucide-react";
+import { ArrowLeft, Check, ShieldCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 
@@ -41,7 +41,7 @@ const Premium = () => {
         toast({ title: "Request already pending", description: "Our team is reviewing your upgrade request." });
         setRequested(true);
       } else if (existing.status === 'approved') {
-        toast({ title: "You are already premium!" });
+        toast({ title: "You are already premium" });
       }
       setLoading(false);
       return;
@@ -64,14 +64,11 @@ const Premium = () => {
   if (isPremium) {
     return (
       <main className="min-h-screen bg-background flex flex-col items-center justify-center p-6 text-center">
-        <div className="w-20 h-20 rounded-full bg-yellow-500/20 flex items-center justify-center mb-6 border-4 border-yellow-500/30">
-          <Crown className="w-10 h-10 text-yellow-600" />
-        </div>
-        <h1 className="font-display font-bold text-3xl text-foreground mb-4">You're a Premium Member!</h1>
+        <h1 className="font-display font-medium text-3xl text-foreground mb-4">You're a Premium member</h1>
         <p className="text-muted-foreground mb-8 max-w-md">
           Enjoy unlimited access to saved properties, alerts, and priority communication with agencies.
         </p>
-        <Link to="/browse" className="px-6 py-3 rounded-xl gradient-blue text-white shadow-blue font-semibold">
+        <Link to="/browse" className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors">
           Browse Properties
         </Link>
       </main>
@@ -83,10 +80,8 @@ const Premium = () => {
       {/* Header */}
       <nav className="flex items-center justify-between px-6 md:px-16 py-6 border-b border-border">
         <Link to="/" className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg gradient-blue flex items-center justify-center shadow-blue">
-            <span className="text-primary-foreground font-display font-bold text-sm">B</span>
-          </div>
-          <span className="font-display font-semibold text-xl text-foreground tracking-tight">
+          <img src="/betview_logo_primary.png" alt="BetView Logo" className="h-8 w-auto object-contain" />
+          <span className="font-display font-medium text-xl text-foreground tracking-tight">
             BetView <span className="text-accent font-light">ቤት View</span>
           </span>
         </Link>
@@ -105,11 +100,9 @@ const Premium = () => {
           
           {/* Left: Info */}
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-yellow-500/10 text-yellow-600 text-xs font-bold uppercase tracking-wider mb-6 border border-yellow-500/20">
-              <Star className="w-3.5 h-3.5" /> BetView Premium
-            </div>
-            <h1 className="font-display font-bold text-4xl text-foreground leading-tight mb-4">
-              Find your next home <span className="text-transparent bg-clip-text gradient-blue">faster</span>.
+            <p className="text-sm font-medium text-muted-foreground mb-3">BetView Premium</p>
+            <h1 className="font-display font-medium text-4xl text-foreground leading-tight mb-4">
+              Find your next home faster
             </h1>
             <p className="text-lg text-muted-foreground mb-8">
               Upgrade to Premium for early access to the best properties, advanced tracking, and priority agent responses.
@@ -118,9 +111,7 @@ const Premium = () => {
             <ul className="space-y-4 mb-8">
               {features.map((feature, idx) => (
                 <li key={idx} className="flex items-start gap-3 text-foreground">
-                  <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <Check className="w-3.5 h-3.5 text-primary" />
-                  </div>
+                  <Check className="w-[18px] h-[18px] text-primary flex-shrink-0 mt-1" strokeWidth={1.5} />
                   <span>{feature}</span>
                 </li>
               ))}
@@ -128,16 +119,12 @@ const Premium = () => {
           </div>
 
           {/* Right: Card */}
-          <div className="p-8 rounded-2xl bg-card border border-border shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] relative">
-            <div className="absolute -top-4 -right-4 w-12 h-12 bg-yellow-500 rounded-full flex items-center justify-center shadow-lg rotate-12">
-              <Crown className="w-6 h-6 text-white" />
-            </div>
-            
-            <h3 className="font-display font-bold text-2xl text-foreground mb-2">Premium Access</h3>
+          <div className="p-8 rounded-2xl bg-card border border-border shadow-card">
+            <h3 className="font-display font-medium text-2xl text-foreground mb-2">Premium Access</h3>
             <p className="text-sm text-muted-foreground mb-6">Billed monthly. Cancel anytime.</p>
             
             <div className="flex items-baseline gap-1 mb-8">
-              <span className="font-display font-bold text-5xl text-foreground">300</span>
+              <span className="font-display font-medium text-5xl text-foreground">300</span>
               <span className="text-muted-foreground font-medium">ETB / month</span>
             </div>
 
@@ -156,7 +143,7 @@ const Premium = () => {
                   <Button 
                     onClick={handleUpgradeRequest} 
                     disabled={loading} 
-                    className="w-full text-base py-6 rounded-xl gradient-blue shadow-blue"
+                    className="w-full text-base py-6 rounded-xl bg-primary"
                   >
                     {loading ? "Processing..." : "Request Premium Upgrade"}
                   </Button>

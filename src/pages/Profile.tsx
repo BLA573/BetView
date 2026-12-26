@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Loader2, MessageSquare, User } from "lucide-react";
+import { ArrowLeft, Heart, Loader2, MessageSquare, User } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -114,7 +114,7 @@ const Profile = () => {
             alt="BetView Logo"
             className="h-8 w-auto object-contain"
           />
-          <span className="font-display font-semibold text-xl text-foreground tracking-tight">
+          <span className="font-display font-medium text-xl text-foreground tracking-tight">
             BetView
           </span>
         </Link>
@@ -130,14 +130,14 @@ const Profile = () => {
               <User className="w-6 h-6 text-muted-foreground" />
             </div>
             <div>
-              <h1 className="font-display font-bold text-3xl md:text-4xl text-foreground leading-none">
+              <h1 className="font-display font-medium text-3xl md:text-4xl text-foreground leading-none">
                 {displayName || user?.email?.split("@")[0] || "My Account"}
               </h1>
               <p className="text-sm md:text-base text-muted-foreground mt-1">{user?.email}</p>
             </div>
           </div>
 
-          <Button variant="outline" className="w-fit rounded-xl px-5 py-3 bg-white shadow-sm" onClick={() => { void supabase.auth.signOut(); }}>
+          <Button variant="outline" className="w-fit rounded-xl px-5 py-3 bg-card" onClick={() => { void supabase.auth.signOut(); }}>
             <ArrowLeft className="w-4 h-4 rotate-180" /> Sign out
           </Button>
         </div>
@@ -145,17 +145,17 @@ const Profile = () => {
         <div className="flex items-center gap-2 mb-8">
           <button
             onClick={() => setActiveTab("saved")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-medium transition-all ${activeTab === "saved"
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-medium transition-colors ${activeTab === "saved"
                 ? "bg-background border-border shadow-sm text-foreground"
                 : "bg-muted/60 border-transparent text-muted-foreground"
               }`}
           >
-            <span className="inline-flex items-center justify-center w-4 h-4 rounded-full border border-current">♡</span>
+            <Heart className="w-4 h-4" />
             Saved ({saved.length})
           </button>
           <button
             onClick={() => setActiveTab("inquiries")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-medium transition-all ${activeTab === "inquiries"
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-medium transition-colors ${activeTab === "inquiries"
                 ? "bg-background border-border shadow-sm text-foreground"
                 : "bg-muted/60 border-transparent text-muted-foreground"
               }`}
@@ -167,7 +167,7 @@ const Profile = () => {
 
         {activeTab === "saved" ? (
           saved.length === 0 ? (
-            <div className="text-center py-20 border-2 border-dashed border-border rounded-2xl bg-card/40">
+            <div className="text-center py-20 border border-dashed border-border rounded-2xl bg-card/40">
               <p className="text-muted-foreground mb-4">You haven't saved any properties yet.</p>
               <Link to="/browse" className="text-primary font-medium hover:underline">
                 Start Browsing
@@ -179,12 +179,12 @@ const Profile = () => {
                 const property = item.properties;
                 if (!property) return null;
                 return (
-                  <div key={item.id} className="group overflow-hidden rounded-2xl border border-border bg-card shadow-[0_1px_4px_rgba(15,23,42,0.08)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.10)] transition-all">
+                  <div key={item.id} className="group overflow-hidden rounded-2xl border border-border bg-card shadow-[0_1px_4px_rgba(15,23,42,0.08)] hover:shadow-[0_8px_24px_rgba(15,23,42,0.10)] transition-colors">
                     <Link to={`/browse?property=${property.id}`} className="block relative h-48 bg-muted overflow-hidden">
                       <img
                         src={property.images?.[0] || "/placeholder.svg"}
                         alt={property.title}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="w-full h-full object-cover"
                       />
                       <div className="absolute top-4 left-4 flex flex-col gap-2">
                         {property.is_featured && <Badge className="bg-yellow-500 text-black border-none hover:bg-yellow-400">Featured</Badge>}
@@ -195,7 +195,7 @@ const Profile = () => {
                     <div className="p-4 md:p-5">
                       <div className="flex items-start justify-between gap-3 mb-1">
                         <div>
-                          <p className="font-display font-bold text-lg text-foreground leading-tight">{property.price}</p>
+                          <p className="font-display font-medium text-lg text-foreground leading-tight">{property.price}</p>
                           <Link to={`/browse?property=${property.id}`}>
                             <h3 className="mt-1 font-medium text-foreground line-clamp-1 group-hover:text-primary transition-colors">
                               {property.title}
@@ -219,7 +219,7 @@ const Profile = () => {
             </div>
           )
         ) : inquiries.length === 0 ? (
-          <div className="text-center py-20 border-2 border-dashed border-border rounded-2xl bg-card/40">
+          <div className="text-center py-20 border border-dashed border-border rounded-2xl bg-card/40">
             <p className="text-muted-foreground mb-4">You haven't sent any inquiries yet.</p>
             <Link to="/browse" className="text-primary font-medium hover:underline">
               Browse properties
@@ -234,7 +234,7 @@ const Profile = () => {
                   <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                     <div>
                       <p className="text-sm font-medium text-muted-foreground">Inquiry</p>
-                      <h3 className="font-display font-bold text-xl text-foreground mt-1">{property?.title || "Property inquiry"}</h3>
+                      <h3 className="font-display font-medium text-xl text-foreground mt-1">{property?.title || "Property inquiry"}</h3>
                       <p className="text-sm text-muted-foreground mt-1">{property?.location || ""}</p>
                     </div>
                     <p className="text-sm text-muted-foreground whitespace-nowrap">{new Date(inquiry.created_at).toLocaleDateString()}</p>

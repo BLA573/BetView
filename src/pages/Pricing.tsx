@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Check, Building2, Rocket, Star, ArrowLeft, Gift, Smartphone, CreditCard } from "lucide-react";
+import { Check, Building2, Rocket, Star, ArrowLeft, Smartphone, CreditCard } from "lucide-react";
 import FooterSection from "@/components/landing/FooterSection";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -87,7 +87,7 @@ const Pricing = () => {
             alt="BetView Logo"
             className="h-8 w-auto object-contain flex-shrink-0"
           />
-          <span className="font-display font-semibold text-base sm:text-xl text-foreground tracking-tight truncate">
+          <span className="font-display font-medium text-base sm:text-xl text-foreground tracking-tight truncate">
             BetView <span className="text-accent font-light hidden sm:inline">ቤት View</span>
           </span>
         </Link>
@@ -103,7 +103,7 @@ const Pricing = () => {
               {t.common.signOut}
             </button>
           ) : (
-            <Link to="/auth" className="hidden sm:inline px-5 py-2 rounded-lg gradient-blue text-sm font-medium text-white shadow-blue hover:opacity-90 transition-opacity">
+            <Link to="/auth" className="hidden sm:inline px-5 py-2 rounded-lg bg-primary text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors">
               {t.common.signIn}
             </Link>
           )}
@@ -132,15 +132,14 @@ const Pricing = () => {
           <p className="text-muted-foreground text-center mb-6 max-w-2xl mx-auto">{t.pricing.forAgenciesSub}</p>
 
           {/* Free months offer */}
-          <div className="mb-10 rounded-xl border-2 border-primary/40 bg-primary/5 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
-            <Gift className="w-7 h-7 text-primary flex-shrink-0" aria-hidden="true" />
+          <div className="mb-10 rounded-xl border border-border bg-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
             <div className="flex-1">
-              <h3 className="font-display font-semibold text-xl text-foreground">{t.agencyPlan.bannerTitle}</h3>
-              <p className="text-sm text-muted-foreground mt-1 leading-relaxed">{t.agencyPlan.bannerText}</p>
+              <h3 className="font-display font-medium text-xl text-foreground">{t.agencyPlan.bannerTitle}</h3>
+              <p className="text-sm text-muted-foreground mt-1 leading-relaxed max-w-2xl">{t.agencyPlan.bannerText}</p>
             </div>
             <button
               onClick={() => (isAgency ? navigate("/agency") : startAgencySignUp())}
-              className="min-h-[44px] px-6 rounded-lg bg-primary text-primary-foreground text-sm font-medium shadow-blue hover:opacity-95 transition-opacity whitespace-nowrap"
+              className="min-h-[44px] px-6 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors whitespace-nowrap"
             >
               {isAgency ? t.agencyPlan.goToDashboard : t.agencyPlan.startFree}
             </button>
@@ -178,11 +177,6 @@ const Pricing = () => {
                     : "border-border bg-card"
                   }`}
               >
-                {tier.name === "Basic" && (
-                  <span className="absolute -top-3 left-6 px-3 py-0.5 rounded-md bg-emerald-700 text-xs font-medium text-white">
-                    {t.agencyPlan.basicBadge}
-                  </span>
-                )}
                 {tier.popular && (
                   <span className="absolute -top-3 left-6 px-3 py-0.5 rounded-md bg-primary text-xs font-medium text-primary-foreground">
                     {t.pricing.popularBadge}
@@ -219,6 +213,12 @@ const Pricing = () => {
                 <PaymentBadges />
 
                 <ul className="space-y-3 my-6">
+                  {tier.name === "Basic" && (
+                    <li className="flex items-start gap-2.5 text-sm font-medium text-foreground">
+                      <Check className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" strokeWidth={1.5} />
+                      <span>{t.agencyPlan.basicBadge}</span>
+                    </li>
+                  )}
                   {tier.features.map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm text-foreground">
                       <Check className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" strokeWidth={1.5} />
@@ -230,7 +230,7 @@ const Pricing = () => {
                 <button
                   onClick={() => handleSelectPlan(tier)}
                   className={`block w-full min-h-[44px] py-2.5 rounded-lg text-center font-medium text-sm transition-opacity ${tier.popular
-                      ? "bg-primary text-primary-foreground shadow-blue hover:opacity-95"
+                      ? "bg-primary text-primary-foreground hover:bg-primary/90"
                       : "border border-border text-foreground hover:bg-secondary"
                     }`}
                 >
@@ -268,7 +268,7 @@ const Pricing = () => {
             </div>
             <Link
               to="/#booking-form"
-              className="inline-flex items-center justify-center min-h-[44px] px-6 rounded-lg bg-primary text-primary-foreground text-sm sm:text-[15px] font-medium shadow-blue hover:opacity-95 transition-opacity"
+              className="inline-flex items-center justify-center min-h-[44px] px-6 rounded-lg bg-primary text-primary-foreground text-sm sm:text-[15px] font-medium hover:bg-primary/90 transition-colors"
             >
               {t.pricing.scanCta}
             </Link>
@@ -284,7 +284,7 @@ const Pricing = () => {
             {t.pricing.readySub}
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <a href="mailto:info@betview.et" className="min-h-[44px] px-6 py-3 rounded-lg bg-primary text-primary-foreground text-sm sm:text-[15px] font-medium shadow-blue hover:opacity-95 transition-opacity inline-flex items-center justify-center">
+            <a href="mailto:info@betview.et" className="min-h-[44px] px-6 py-3 rounded-lg bg-primary text-primary-foreground text-sm sm:text-[15px] font-medium hover:bg-primary/90 transition-colors inline-flex items-center justify-center">
               {t.pricing.contactUs} — info@betview.et
             </a>
             <a href="tel:+251931503581" className="min-h-[44px] px-6 py-3 rounded-lg border border-white/20 bg-white/[0.04] text-white text-sm sm:text-[15px] font-medium hover:bg-white/[0.09] transition-colors inline-flex items-center justify-center">

@@ -51,7 +51,7 @@ const AdminTopBar = () => {
             <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-destructive" />
           </button>
           <div className="flex items-center gap-2 pl-2 border-l border-border">
-            <div className="w-8 h-8 rounded-full gradient-blue flex items-center justify-center">
+            <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
               <span className="text-primary-foreground text-xs font-semibold">{displayLabel[0]?.toUpperCase() || "A"}</span>
             </div>
             <span className="text-sm font-medium text-foreground hidden md:block max-w-[140px] truncate">{displayLabel}</span>

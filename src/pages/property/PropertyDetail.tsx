@@ -315,7 +315,7 @@ const PropertyDetail = () => {
             alt="BetView Logo"
             className="h-8 w-auto object-contain flex-shrink-0"
           />
-          <span className="font-display font-semibold text-base sm:text-xl text-foreground tracking-tight truncate">
+          <span className="font-display font-medium text-base sm:text-xl text-foreground tracking-tight truncate">
             BetView <span className="text-accent font-light hidden sm:inline">ቤት View</span>
           </span>
         </Link>
@@ -434,7 +434,7 @@ const PropertyDetail = () => {
                 <button
                   key={`${img}-${i}`}
                   onClick={() => setImgIndex(i)}
-                  className={`flex-shrink-0 w-20 h-14 rounded-lg overflow-hidden border-2 transition ${
+                  className={`flex-shrink-0 w-20 h-14 rounded-lg overflow-hidden border transition ${
                     i === imgIndex ? "border-primary" : "border-transparent opacity-70"
                   }`}
                   aria-label={formatMessage(t.propertyDetail.showImage, { count: i + 1 })}
@@ -476,7 +476,7 @@ const PropertyDetail = () => {
                     <button
                       type="button"
                       onClick={() => setLoadTour(true)}
-                      className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium shadow-blue hover:opacity-95 transition-opacity"
+                      className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
                     >
                       <Play className="w-4 h-4 fill-current" strokeWidth={1.5} />
                       <span>{t.propertyDetail.loadTour}</span>
@@ -501,7 +501,7 @@ const PropertyDetail = () => {
 
           <div className="lg:col-span-4 space-y-4">
             <div className="p-5 rounded-2xl border border-border bg-card shadow-card">
-              <p className="text-xs font-semibold text-muted-foreground uppercase">{t.propertyDetail.quickFacts}</p>
+              <p className="text-xs font-semibold text-muted-foreground">{t.propertyDetail.quickFacts}</p>
               <div className="mt-4 grid grid-cols-2 gap-3">
                 <QuickFact icon={<Home className="w-4 h-4" />} label={t.propertyDetail.type} value={t.browse.types[p.type as keyof typeof t.browse.types] || p.type} />
                 <QuickFact icon={<DoorOpen className="w-4 h-4" />} label={t.propertyDetail.rooms} value={`${p.rooms}`} />
@@ -511,7 +511,7 @@ const PropertyDetail = () => {
               </div>
               <div className="mt-4 flex items-center justify-between rounded-xl bg-secondary px-4 py-3">
                 <span className="text-sm text-muted-foreground">{t.propertyDetail.price}</span>
-                <span className="font-display font-bold text-lg text-foreground">{p.price}</span>
+                <span className="font-display font-medium text-lg text-foreground">{p.price}</span>
               </div>
             </div>
 
@@ -519,13 +519,13 @@ const PropertyDetail = () => {
               <div className="p-5 rounded-2xl border border-border bg-card shadow-card space-y-3">
                 {p.surroundings && (
                   <div>
-                    <h3 className="font-display font-semibold text-foreground mb-1">{t.propertyDetail.surroundings}</h3>
+                    <h3 className="font-display font-medium text-foreground mb-1">{t.propertyDetail.surroundings}</h3>
                     <p className="text-sm text-muted-foreground leading-relaxed">{p.surroundings}</p>
                   </div>
                 )}
                 {p.transport && (
                   <div>
-                    <h3 className="font-display font-semibold text-foreground mb-1">{t.propertyDetail.transport}</h3>
+                    <h3 className="font-display font-medium text-foreground mb-1">{t.propertyDetail.transport}</h3>
                     <p className="text-sm text-muted-foreground leading-relaxed">{p.transport}</p>
                   </div>
                 )}
@@ -533,8 +533,8 @@ const PropertyDetail = () => {
             )}
 
             <div className="p-5 rounded-2xl border border-border bg-card shadow-card">
-              <h3 className="font-display font-semibold text-foreground mb-2">{t.propertyDetail.priceSummary}</h3>
-              <p className="font-display text-3xl font-bold text-primary">{p.price}</p>
+              <h3 className="font-display font-medium text-foreground mb-2">{t.propertyDetail.priceSummary}</h3>
+              <p className="font-display text-3xl font-medium text-primary">{p.price}</p>
               <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
                 {priceDetails.map((item) => (
                   <PriceLine key={item.label} label={item.label} value={item.value} />
@@ -558,7 +558,7 @@ const PropertyDetail = () => {
 
         <section className="space-y-4">
           <div>
-            <h1 className="font-display font-bold text-2xl md:text-4xl text-foreground">{p.title}</h1>
+            <h1 className="font-display font-medium text-2xl md:text-4xl text-foreground">{p.title}</h1>
             <div className="flex items-center gap-2 text-muted-foreground mt-2">
               <MapPin className="w-4 h-4" />
               <span>{p.location}</span>
@@ -570,14 +570,14 @@ const PropertyDetail = () => {
                 {agency?.logoUrl ? (
                   <img src={agency.logoUrl} alt={agency.name} className="w-12 h-12 rounded-full object-cover" />
                 ) : (
-                  <div className="w-12 h-12 rounded-full bg-background flex items-center justify-center font-display text-sm font-semibold text-foreground">
+                  <div className="w-12 h-12 rounded-full bg-background flex items-center justify-center font-display text-sm font-medium text-foreground">
                     {getAgencyInitials(agency?.name || "Agency")}
                   </div>
                 )}
               </div>
               <div className="flex-1 px-4 py-3">
-                <p className="text-xs uppercase tracking-wide text-muted-foreground">{t.propertyDetail.provider}</p>
-                <p className="font-display font-semibold text-foreground">{agency?.name || t.propertyDetail.agencyFallback}</p>
+                <p className="text-xs text-muted-foreground">{t.propertyDetail.provider}</p>
+                <p className="font-display font-medium text-foreground">{agency?.name || t.propertyDetail.agencyFallback}</p>
               </div>
             </div>
           </div>
@@ -586,7 +586,7 @@ const PropertyDetail = () => {
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-7 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-display font-bold text-lg text-foreground flex items-center gap-2">
+              <h2 className="font-display font-medium text-lg text-foreground flex items-center gap-2">
                 <MapPin className="w-5 h-5 text-primary" /> {t.propertyDetail.locationMap}
               </h2>
               <div className="flex items-center gap-2">
@@ -637,8 +637,8 @@ const PropertyDetail = () => {
 
           <div className="lg:col-span-5 space-y-4">
             <div className="p-5 rounded-2xl border border-border bg-card shadow-card">
-              <h3 className="font-display font-semibold text-foreground mb-2">{t.propertyDetail.price}</h3>
-              <p className="font-display text-3xl font-bold text-primary">{p.price}</p>
+              <h3 className="font-display font-medium text-foreground mb-2">{t.propertyDetail.price}</h3>
+              <p className="font-display text-3xl font-medium text-primary">{p.price}</p>
               <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
                 {priceDetails.map((item) => (
                   <PriceLine key={item.label} label={item.label} value={item.value} />
@@ -647,7 +647,7 @@ const PropertyDetail = () => {
             </div>
 
             <div className="p-5 rounded-2xl border border-border bg-card shadow-card">
-              <h3 className="font-display font-semibold text-foreground mb-2">{t.propertyDetail.mainSpecs}</h3>
+              <h3 className="font-display font-medium text-foreground mb-2">{t.propertyDetail.mainSpecs}</h3>
               <div className="grid grid-cols-1 gap-3">
                 {specs.map((item) => (
                   <div key={item.label} className="flex items-center justify-between gap-3 text-sm">
@@ -662,7 +662,7 @@ const PropertyDetail = () => {
 
         {p.description && (
           <section className="p-6 rounded-2xl border border-border bg-card shadow-card space-y-4">
-            <h2 className="font-display font-bold text-lg text-foreground">{t.propertyDetail.description}</h2>
+            <h2 className="font-display font-medium text-lg text-foreground">{t.propertyDetail.description}</h2>
             <p className="text-muted-foreground leading-relaxed whitespace-pre-line">{p.description}</p>
           </section>
         )}
@@ -672,7 +672,7 @@ const PropertyDetail = () => {
 
           <div className="lg:col-span-7">
             <div id="property-visit-form" className="p-5 sm:p-6 rounded-2xl border border-border bg-card shadow-card space-y-4 lg:sticky lg:top-28">
-              <h2 className="font-display font-bold text-lg text-foreground">{t.propertyDetail.contactForm}</h2>
+              <h2 className="font-display font-medium text-lg text-foreground">{t.propertyDetail.contactForm}</h2>
               {!user ? (
                 <p className="text-muted-foreground text-sm">
                   {t.propertyDetail.bookSignInBefore}{" "}
@@ -744,7 +744,7 @@ const PropertyDetail = () => {
                   <button
                     type="submit"
                     disabled={submittingVisit}
-                    className="w-full py-3 rounded-xl gradient-blue text-primary-foreground font-semibold shadow-blue hover:opacity-90 transition-all disabled:opacity-50"
+                    className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50"
                   >
                     {submittingVisit ? t.modals.submitting : t.modals.submitVisit}
                   </button>
@@ -755,7 +755,7 @@ const PropertyDetail = () => {
         </section>
 
         <section className="space-y-4">
-          <h2 className="font-display font-bold text-lg text-foreground">{t.propertyDetail.similarProperties}</h2>
+          <h2 className="font-display font-medium text-lg text-foreground">{t.propertyDetail.similarProperties}</h2>
           {similarProperties.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t.propertyDetail.noSimilar}</p>
           ) : (
@@ -765,7 +765,7 @@ const PropertyDetail = () => {
                   key={item.id}
                   type="button"
                   onClick={() => handleCardClick(item)}
-                  className="group rounded-2xl overflow-hidden border border-border bg-card shadow-card hover:shadow-blue transition text-left"
+                  className="group rounded-2xl overflow-hidden border border-border bg-card shadow-card hover:border-primary/40 transition text-left"
                 >
                   <div className="relative h-40 overflow-hidden">
                     {isDemoListing(item.id) && (
@@ -776,7 +776,7 @@ const PropertyDetail = () => {
                       alt={item.title}
                       loading="lazy"
                       decoding="async"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                      className="w-full h-full object-cover"
                     />
                   </div>
                   <div className="p-4">
@@ -799,7 +799,7 @@ const PropertyDetail = () => {
         <section className="p-6 rounded-2xl border border-border bg-card shadow-card">
           <div className="flex items-center gap-2 text-foreground">
             <ShieldAlert className="w-5 h-5 text-destructive" />
-            <h2 className="font-display font-bold text-lg">{t.propertyDetail.fraudTitle}</h2>
+            <h2 className="font-display font-medium text-lg">{t.propertyDetail.fraudTitle}</h2>
           </div>
           <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 text-sm text-muted-foreground">
             <div className="flex items-start gap-2"><span className="mt-1 w-2 h-2 rounded-full bg-destructive" />{t.propertyDetail.fraudWire}</div>
@@ -813,13 +813,13 @@ const PropertyDetail = () => {
       {/* Mobile sticky bottom CTA bar */}
       <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-card/95 backdrop-blur-lg border-t border-border px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-3 shadow-lg">
         <div className="min-w-0">
-          <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{t.propertyDetail.price}</p>
-          <p className="font-display font-bold text-base text-foreground truncate">{p.price}</p>
+          <p className="text-[11px] text-muted-foreground">{t.propertyDetail.price}</p>
+          <p className="font-display font-medium text-base text-foreground truncate">{p.price}</p>
         </div>
         <button
           type="button"
           onClick={() => document.getElementById("property-visit-form")?.scrollIntoView({ behavior: "smooth" })}
-          className="px-4 py-2.5 rounded-xl gradient-blue text-primary-foreground text-sm font-semibold shadow-blue flex-shrink-0"
+          className="px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold flex-shrink-0 hover:bg-primary/90 transition-colors"
         >
           {t.modals.visitTitle}
         </button>
@@ -854,7 +854,7 @@ const QuickFact = ({ icon, label, value }: { icon: React.ReactNode; label: strin
   <div className="flex items-center gap-2">
     <div className="text-primary">{icon}</div>
     <div>
-      <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="text-[11px] text-muted-foreground">{label}</p>
       <p className="text-sm font-semibold text-foreground">{value}</p>
     </div>
   </div>
@@ -862,7 +862,7 @@ const QuickFact = ({ icon, label, value }: { icon: React.ReactNode; label: strin
 
 const PriceLine = ({ label, value }: { label: string; value: string }) => (
   <div>
-    <p className="text-xs text-muted-foreground uppercase">{label}</p>
+    <p className="text-xs text-muted-foreground">{label}</p>
     <p className="font-semibold text-foreground">{value}</p>
   </div>
 );

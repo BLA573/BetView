@@ -46,11 +46,11 @@ const ForgotPassword = () => {
                             alt="BetView Logo"
                             className="h-8 w-auto object-contain"
                         />
-                        <span className="font-display font-semibold text-xl text-foreground tracking-tight">
+                        <span className="font-display font-medium text-xl text-foreground tracking-tight">
                             BetView <span className="text-accent font-light">ቤት View</span>
                         </span>
                     </Link>
-                    <h1 className="font-display font-bold text-2xl text-foreground">Forgot password</h1>
+                    <h1 className="font-display font-medium text-2xl text-foreground">Forgot password</h1>
                     <p className="text-sm text-muted-foreground mt-2">Enter your email and we’ll send a reset link.</p>
                 </div>
 
@@ -69,7 +69,7 @@ const ForgotPassword = () => {
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full py-3 rounded-xl gradient-blue text-primary-foreground font-semibold shadow-blue hover:opacity-90 transition-all disabled:opacity-50"
+                        className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50"
                     >
                         {loading ? "Sending…" : "Send reset link"}
                     </button>

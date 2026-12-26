@@ -79,7 +79,7 @@ const AdminPlanRequests = () => {
     }
 
     toast({
-      title: "Plan approved!",
+      title: "Plan approved",
       description: `${req.agency_name}'s ${req.plan_name} plan is active until ${formatPlanDate(new Date(endsAt), "en")}.`,
     });
     fetchRequests();
@@ -111,7 +111,7 @@ const AdminPlanRequests = () => {
     <AdminLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="font-display font-bold text-2xl text-foreground">Plan Purchase Requests</h1>
+          <h1 className="font-display font-medium text-2xl text-foreground">Plan Purchase Requests</h1>
           <p className="text-muted-foreground text-sm mt-1">Review and approve agency subscription payments</p>
         </div>
 
@@ -146,7 +146,7 @@ const AdminPlanRequests = () => {
                       </Button>
                       {req.status === "pending_approval" && (
                         <div className="flex gap-2">
-                          <Button size="sm" onClick={() => handleApprove(req)} className="gradient-blue text-white gap-1 border-0">
+                          <Button size="sm" onClick={() => handleApprove(req)} className="bg-primary text-primary-foreground gap-1 border-0">
                             <Check className="w-3.5 h-3.5" /> Approve
                           </Button>
                           <Button size="sm" variant="outline" onClick={() => setRejectDialog({ id: req.id, agencyId: req.agency_id, planName: req.plan_name })} className="text-destructive border-destructive/30 gap-1">
@@ -193,7 +193,7 @@ const AdminPlanRequests = () => {
                     <TableCell>
                       {req.status === "pending_approval" && (
                         <div className="flex gap-2">
-                          <Button size="sm" onClick={() => handleApprove(req)} className="gradient-blue text-white gap-1 border-0">
+                          <Button size="sm" onClick={() => handleApprove(req)} className="bg-primary text-primary-foreground gap-1 border-0">
                             <Check className="w-3.5 h-3.5" /> Approve
                           </Button>
                           <Button size="sm" variant="outline" onClick={() => setRejectDialog({ id: req.id, agencyId: req.agency_id, planName: req.plan_name })} className="text-destructive border-destructive/30 gap-1">

@@ -30,7 +30,7 @@ const MobileNavDrawer = ({ onSignOut }: MobileNavDrawerProps) => {
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setOpen(false)} />
           <div className="relative ml-auto w-72 max-w-[85vw] h-full bg-card border-l border-border flex flex-col pb-[max(1rem,env(safe-area-inset-bottom))]">
             <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-              <span className="font-display font-semibold text-base text-foreground">BetView</span>
+              <span className="font-display font-medium text-base text-foreground">BetView</span>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
@@ -83,7 +83,7 @@ const MobileNavDrawer = ({ onSignOut }: MobileNavDrawerProps) => {
                   <Link
                     to="/auth"
                     onClick={() => setOpen(false)}
-                    className="w-full flex items-center justify-center gap-2 py-3 rounded-xl gradient-blue text-white shadow-blue hover:opacity-90 transition-opacity text-sm font-semibold min-h-[44px]"
+                    className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors text-sm font-semibold min-h-[44px]"
                   >
                     <LogIn className="w-4 h-4" /> {t.common.signIn}
                   </Link>

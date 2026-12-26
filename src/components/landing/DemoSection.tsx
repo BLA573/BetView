@@ -125,7 +125,7 @@ const DemoSection = () => {
                 <button
                   onClick={() => tourUrl && setShowTour(true)}
                   aria-label="Launch 360° Virtual Tour"
-                  className={`w-16 h-16 rounded-full bg-primary text-primary-foreground border border-white/25 flex items-center justify-center shadow-blue mb-4 transition-[background-color,opacity] ${tourUrl ? 'hover:bg-primary/90 cursor-pointer' : 'opacity-60 cursor-not-allowed'}`}
+                  className={`w-16 h-16 rounded-full bg-primary text-primary-foreground border border-white/25 flex items-center justify-center mb-4 transition-[background-color,opacity] ${tourUrl ? 'hover:bg-primary/90 cursor-pointer' : 'opacity-60 cursor-not-allowed'}`}
                 >
                   <Play className="w-6 h-6 fill-current ml-0.5" strokeWidth={1.5} />
                 </button>

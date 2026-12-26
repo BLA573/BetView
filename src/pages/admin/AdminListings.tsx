@@ -111,12 +111,12 @@ const AdminListings = () => {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-display font-bold text-foreground">{t.admin.listingsTitle}</h1>
+            <h1 className="text-2xl font-display font-medium text-foreground">{t.admin.listingsTitle}</h1>
             <p className="text-sm text-muted-foreground mt-1">{t.admin.listingsSubtitle}</p>
           </div>
           <button
             onClick={() => { setEditId(null); setShowForm(true); }}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl gradient-blue text-primary-foreground font-medium shadow-blue hover:opacity-90 transition-all text-sm"
+            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-colors text-sm"
           >
             <Plus className="w-4 h-4" /> {t.admin.addProperty}
           </button>
@@ -128,8 +128,8 @@ const AdminListings = () => {
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all capitalize ${
-                filter === f ? "gradient-blue text-primary-foreground shadow-blue" : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors capitalize ${
+                filter === f ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
               }`}
             >
               {f}

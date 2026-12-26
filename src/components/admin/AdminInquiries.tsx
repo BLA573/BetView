@@ -45,7 +45,7 @@ const AdminInquiries = () => {
       {inquiries.map((inq) => (
         <div key={inq.id} className="p-4 rounded-xl border border-border bg-card shadow-card space-y-2">
           <div className="flex items-center justify-between">
-            <p className="font-display font-semibold text-foreground">{inq.name}</p>
+            <p className="font-display font-medium text-foreground">{inq.name}</p>
             <span className="text-xs text-muted-foreground">
               {new Date(inq.created_at).toLocaleDateString()}
             </span>

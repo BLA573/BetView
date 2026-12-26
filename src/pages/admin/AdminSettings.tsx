@@ -111,18 +111,18 @@ const AdminSettings = () => {
     <AdminLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-display font-bold text-foreground">Settings</h1>
+          <h1 className="text-2xl font-display font-medium text-foreground">Settings</h1>
           <p className="text-sm text-muted-foreground mt-1">Platform configuration</p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="p-6 rounded-xl border border-border bg-card shadow-card space-y-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                <Shield className="w-5 h-5 text-primary" />
+              <div className="w-10 h-10 rounded-lg border border-border bg-muted/60 flex items-center justify-center">
+                <Shield className="w-[18px] h-[18px] text-muted-foreground" strokeWidth={1.5} />
               </div>
               <div>
-                <h3 className="font-display font-semibold text-foreground">Security</h3>
+                <h3 className="font-display font-medium text-foreground">Security</h3>
                 <p className="text-xs text-muted-foreground">Manage auth and access policies</p>
               </div>
             </div>
@@ -133,11 +133,11 @@ const AdminSettings = () => {
 
           <div className="p-6 rounded-xl border border-border bg-card shadow-card space-y-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
-                <Bell className="w-5 h-5 text-accent" />
+              <div className="w-10 h-10 rounded-lg border border-border bg-muted/60 flex items-center justify-center">
+                <Bell className="w-[18px] h-[18px] text-muted-foreground" strokeWidth={1.5} />
               </div>
               <div>
-                <h3 className="font-display font-semibold text-foreground">Notifications</h3>
+                <h3 className="font-display font-medium text-foreground">Notifications</h3>
                 <p className="text-xs text-muted-foreground">Configure alerts and email settings</p>
               </div>
             </div>
@@ -148,11 +148,11 @@ const AdminSettings = () => {
 
           <div className="p-6 rounded-xl border border-border bg-card shadow-card space-y-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center">
-                <Palette className="w-5 h-5 text-emerald-600" />
+              <div className="w-10 h-10 rounded-lg border border-border bg-muted/60 flex items-center justify-center">
+                <Palette className="w-[18px] h-[18px] text-muted-foreground" strokeWidth={1.5} />
               </div>
               <div>
-                <h3 className="font-display font-semibold text-foreground">Appearance</h3>
+                <h3 className="font-display font-medium text-foreground">Appearance</h3>
                 <p className="text-xs text-muted-foreground">Branding and theme settings</p>
               </div>
             </div>
@@ -163,11 +163,11 @@ const AdminSettings = () => {
 
           <div className="p-6 rounded-xl border border-border bg-card shadow-card space-y-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
-                <LayoutDashboard className="w-5 h-5 text-blue-600" />
+              <div className="w-10 h-10 rounded-lg border border-border bg-muted/60 flex items-center justify-center">
+                <LayoutDashboard className="w-[18px] h-[18px] text-muted-foreground" strokeWidth={1.5} />
               </div>
               <div>
-                <h3 className="font-display font-semibold text-foreground">Dashboard 360 Demo</h3>
+                <h3 className="font-display font-medium text-foreground">Dashboard 360 Demo</h3>
                 <p className="text-xs text-muted-foreground">Control the featured demo source and URL</p>
               </div>
             </div>
@@ -175,7 +175,7 @@ const AdminSettings = () => {
               Choose an automatic property, a specific listing, or a manual URL for the large dashboard demo.
             </p>
             <div className="space-y-3 pt-1">
-              <p className="text-xs text-muted-foreground uppercase tracking-wide">Dashboard 360 Demo Source</p>
+              <p className="text-xs text-muted-foreground">Dashboard 360 Demo Source</p>
               <Select value={dashboardDemoSource} onValueChange={(value) => setDashboardDemoSource(value as "auto" | "manual_url" | "property")}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select demo source" />
@@ -202,7 +202,7 @@ const AdminSettings = () => {
                 </Select>
               )}
 
-              <p className="text-xs text-muted-foreground uppercase tracking-wide">Dashboard 360 Demo URL</p>
+              <p className="text-xs text-muted-foreground">Dashboard 360 Demo URL</p>
               <Input
                 value={dashboardDemoTourUrl}
                 onChange={(e) => {
@@ -219,7 +219,7 @@ const AdminSettings = () => {
                   type="button"
                   onClick={saveDashboardDemoUrl}
                   disabled={savingDemoUrl}
-                  className="px-4 py-2 rounded-lg gradient-blue text-primary-foreground text-sm font-medium shadow-blue hover:opacity-90 transition-all disabled:opacity-60"
+                  className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-60"
                 >
                   {savingDemoUrl ? "Saving..." : "Save Demo URL"}
                 </button>
@@ -227,7 +227,7 @@ const AdminSettings = () => {
                   type="button"
                   onClick={resetDashboardDemo}
                   disabled={savingDemoUrl}
-                  className="px-4 py-2 rounded-lg border border-border bg-secondary/40 text-foreground text-sm font-medium hover:bg-secondary transition-all disabled:opacity-60 inline-flex items-center gap-2"
+                  className="px-4 py-2 rounded-lg border border-border bg-secondary/40 text-foreground text-sm font-medium hover:bg-secondary transition-colors disabled:opacity-60 inline-flex items-center gap-2"
                 >
                   <RotateCcw className="w-4 h-4" />
                   Reset to Default

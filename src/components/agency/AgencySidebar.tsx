@@ -78,7 +78,7 @@ const AgencySidebar = () => {
           />
           {!collapsed && (
             <span
-              className="font-display font-semibold text-lg text-sidebar-foreground tracking-tight truncate max-w-[140px]"
+              className="font-display font-medium text-lg text-sidebar-foreground tracking-tight truncate max-w-[140px]"
               title={agencyName || t.agency.portalBrand}
             >
               {agencyName || t.agency.portalBrand}
@@ -88,7 +88,7 @@ const AgencySidebar = () => {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel className="text-sidebar-foreground/50 text-xs uppercase tracking-wider">
+          <SidebarGroupLabel className="text-sidebar-foreground/50 text-xs">
             {t.agency.dashboardGroup}
           </SidebarGroupLabel>
           <SidebarGroupContent>

@@ -25,7 +25,7 @@ const Browse = () => {
             alt="BetView Logo"
             className="h-8 w-auto object-contain flex-shrink-0"
           />
-          <span className="font-display font-semibold text-base sm:text-xl text-foreground tracking-tight truncate">
+          <span className="font-display font-medium text-base sm:text-xl text-foreground tracking-tight truncate">
             BetView <span className="text-accent font-light hidden sm:inline">ቤት View</span>
           </span>
         </Link>
@@ -40,7 +40,7 @@ const Browse = () => {
               {t.common.signOut}
             </button>
           ) : (
-            <Link to="/auth" className="hidden sm:inline px-4 py-1.5 rounded-lg gradient-blue text-sm font-medium text-white shadow-blue hover:opacity-90 transition-opacity">
+            <Link to="/auth" className="hidden sm:inline px-4 py-1.5 rounded-lg bg-primary text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors">
               {t.common.signIn}
             </Link>
           )}

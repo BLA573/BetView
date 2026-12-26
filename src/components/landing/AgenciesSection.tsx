@@ -37,7 +37,7 @@ const AgenciesSection = () => {
 
             <button
               onClick={scrollToForm}
-              className="min-h-[44px] sm:h-12 px-6 rounded-lg bg-primary text-primary-foreground text-sm sm:text-[15px] font-medium shadow-blue hover:opacity-95 transition-opacity inline-flex items-center justify-center"
+              className="min-h-[44px] sm:h-12 px-6 rounded-lg bg-primary text-primary-foreground text-sm sm:text-[15px] font-medium hover:bg-primary/90 transition-colors inline-flex items-center justify-center"
             >
               {t.agencies.cta}
             </button>

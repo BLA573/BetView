@@ -72,7 +72,7 @@ export async function sendVisitNotification(params: VisitNotificationParams): Pr
           message:           params.message || "No additional message.",
           dashboard_url:     `${window.location.origin}/agency/visits`,
           // status fields — not used in agency notification but kept for template compatibility
-          status_title:      "🔔 New Visit Request",
+          status_title:      "New visit request",
           status_message:    `${params.visitorName} wants to visit this property on ${dateTime}.`,
         },
       }),

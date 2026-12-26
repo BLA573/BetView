@@ -64,7 +64,7 @@ const AgencyListings = () => {
     <AgencyLayout>
       <div className="space-y-6">
           <div>
-            <h1 className="font-display font-bold text-2xl text-foreground">{t.agency.listingsTitle}</h1>
+            <h1 className="font-display font-medium text-2xl text-foreground">{t.agency.listingsTitle}</h1>
             <p className="text-muted-foreground text-sm mt-1">{t.agency.listingsSubtitle}</p>
           </div>
 
@@ -92,7 +92,7 @@ const AgencyListings = () => {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <h3 className="font-display font-semibold text-foreground truncate">{p.title}</h3>
+                          <h3 className="font-display font-medium text-foreground truncate">{p.title}</h3>
                           <div className="flex items-center gap-1.5 text-sm text-muted-foreground mt-0.5">
                             <MapPin className="w-3.5 h-3.5" />
                             <span>{p.location || "—"}</span>
@@ -110,7 +110,7 @@ const AgencyListings = () => {
                         </div>
                       </div>
                       <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
-                        <span className="font-display font-semibold text-foreground">{p.price}</span>
+                        <span className="font-display font-medium text-foreground">{p.price}</span>
                         <span className="flex items-center gap-1"><DoorOpen className="w-3.5 h-3.5" />{p.rooms} rooms</span>
                         {p.living_space && <span className="flex items-center gap-1"><Maximize2 className="w-3.5 h-3.5" />{p.living_space}</span>}
                         {p.tour_url && <span className="flex items-center gap-1 text-primary"><Eye className="w-3.5 h-3.5" />360° Tour</span>}

@@ -5,7 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import { fillText, PLAN_LIMITS, type AgencyPlanFields } from "@/lib/agencyPlan";
-import { Building2, Star, Rocket, Check, Mail } from "lucide-react";
+import { Check } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "react-router-dom";
 
@@ -16,19 +16,16 @@ interface AgencyData extends AgencyPlanFields {
 
 const planDetails = {
   basic: {
-    icon: Building2,
     name: "Basic",
     limit: PLAN_LIMITS.basic,
     features: ["Up to 5 active listings", "Lead notifications", "Request property scans"],
   },
   pro: {
-    icon: Star,
     name: "Pro",
     limit: PLAN_LIMITS.pro,
     features: ["Up to 15 active listings", "Priority routing", "Agency profile badge"],
   },
   enterprise: {
-    icon: Rocket,
     name: "Enterprise",
     limit: PLAN_LIMITS.enterprise,
     features: ["Unlimited listings", "Dedicated account manager", "Custom analytics"],
@@ -64,7 +61,7 @@ const AgencyPlan = () => {
     <AgencyLayout>
       <div className="max-w-4xl mx-auto space-y-8">
         <div>
-          <h1 className="font-display font-bold text-2xl text-foreground">My Plan</h1>
+          <h1 className="font-display font-medium text-2xl text-foreground">My Plan</h1>
           <p className="text-muted-foreground text-sm mt-1">Manage your agency subscription</p>
         </div>
 
@@ -77,19 +74,16 @@ const AgencyPlan = () => {
             <PlanStatusCard agency={data} />
 
             {/* Current Plan Card */}
-            <div className="p-8 rounded-xl border-2 border-primary bg-primary/5 relative overflow-hidden">
-              <div className="absolute top-0 right-0 p-8 opacity-10">
-                {data.plan_tier === "basic" ? <Building2 className="w-32 h-32" /> : data.plan_tier === "pro" ? <Star className="w-32 h-32" /> : <Rocket className="w-32 h-32" />}
-              </div>
-              <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="p-6 rounded-xl border border-border bg-card">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div>
                   <h2 className="text-muted-foreground text-sm font-medium mb-1">Current Plan</h2>
-                  <h3 className="font-display font-bold text-4xl text-foreground capitalize mb-2">{data.plan_tier}</h3>
-                  <p className="text-sm text-muted-foreground">
+                  <h3 className="font-display font-medium text-3xl text-foreground capitalize mb-2">{data.plan_tier}</h3>
+                  <p className="text-sm text-muted-foreground tabular-nums">
                     {data.listings_count} of {limit ?? "unlimited"} active listings used
                   </p>
                   {limit !== null && data.listings_count >= limit && (
-                    <p className="text-sm font-medium text-yellow-700 dark:text-yellow-400 mt-2">
+                    <p className="text-sm text-foreground mt-2">
                       {fillText(t.agencyPlan.limitReached, { limit })}
                     </p>
                   )}
@@ -97,7 +91,7 @@ const AgencyPlan = () => {
                 <div>
                   <Link
                     to="/pricing"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl gradient-blue text-white shadow-blue hover:opacity-90 transition-all font-semibold"
+                    className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
                   >
                     Request Upgrade
                   </Link>

@@ -36,7 +36,7 @@ const PropertyModal = ({ property, onClose, isFavorite, onToggleFavorite }: Prop
     const url = `${window.location.origin}/property/${p.id}`;
     const ok = await copyToClipboard(url);
     if (ok) {
-      toast({ title: "Link copied!", description: "Property link has been copied to clipboard." });
+      toast({ title: "Link copied", description: "Property link has been copied to clipboard." });
     } else {
       toast({
         title: "Copy failed",
@@ -107,7 +107,7 @@ const PropertyModal = ({ property, onClose, isFavorite, onToggleFavorite }: Prop
 
             {safeTourUrl ? (
               <>
-                <button onClick={() => setShowTour((v) => !v)} className="w-full py-4 rounded-xl gradient-blue text-primary-foreground font-semibold shadow-blue hover:opacity-90 transition-all flex items-center justify-center gap-2 text-base">
+                <button onClick={() => setShowTour((v) => !v)} className="w-full py-4 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors flex items-center justify-center gap-2 text-base">
                   <Eye className="w-5 h-5" />
                   {showTour ? "Hide 360° Virtual Tour" : "Take 360° Virtual Tour"}
                 </button>
@@ -118,20 +118,20 @@ const PropertyModal = ({ property, onClose, isFavorite, onToggleFavorite }: Prop
                 )}
               </>
             ) : (
-              <button className="w-full py-4 rounded-xl gradient-blue text-primary-foreground font-semibold shadow-blue hover:opacity-90 transition-all flex items-center justify-center gap-2 text-base opacity-60 cursor-not-allowed">
+              <button className="w-full py-4 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors flex items-center justify-center gap-2 text-base opacity-60 cursor-not-allowed">
                 <Eye className="w-5 h-5" /> 360° Tour Coming Soon
               </button>
             )}
 
             {p.description && (
               <div>
-                <h4 className="font-display font-semibold text-foreground mb-2">Property Description</h4>
+                <h4 className="font-display font-medium text-foreground mb-2">Property Description</h4>
                 <p className="text-muted-foreground text-sm leading-relaxed">{p.description}</p>
               </div>
             )}
             {p.surroundings && (
               <div>
-                <h4 className="font-display font-semibold text-foreground mb-2 flex items-center gap-2">
+                <h4 className="font-display font-medium text-foreground mb-2 flex items-center gap-2">
                   <TreePine className="w-4 h-4 text-accent" /> Surrounding Area
                 </h4>
                 <p className="text-muted-foreground text-sm leading-relaxed">{p.surroundings}</p>
@@ -139,7 +139,7 @@ const PropertyModal = ({ property, onClose, isFavorite, onToggleFavorite }: Prop
             )}
             {p.transport && (
               <div>
-                <h4 className="font-display font-semibold text-foreground mb-2 flex items-center gap-2">
+                <h4 className="font-display font-medium text-foreground mb-2 flex items-center gap-2">
                   <Bus className="w-4 h-4 text-accent" /> Transport
                 </h4>
                 <p className="text-muted-foreground text-sm leading-relaxed">{p.transport}</p>
@@ -169,7 +169,7 @@ const PropertyModal = ({ property, onClose, isFavorite, onToggleFavorite }: Prop
 const ActionButton = ({ icon, label, onClick, active }: { icon: React.ReactNode; label: string; onClick: (e: React.MouseEvent) => void; active?: boolean }) => (
   <button
     onClick={onClick}
-    className={`flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-medium transition-all border ${
+    className={`flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-medium transition-colors border ${
       active ? "border-destructive/30 bg-destructive/10 text-destructive" : "border-border bg-card text-foreground hover:bg-secondary hover:shadow-card"
     }`}
   >
@@ -181,7 +181,7 @@ const ActionButton = ({ icon, label, onClick, active }: { icon: React.ReactNode;
 const InfoBlock = ({ label, value }: { label: string; value: string }) => (
   <div className="p-3 rounded-lg bg-secondary">
     <p className="text-xs text-muted-foreground">{label}</p>
-    <p className="font-display font-semibold text-foreground text-sm mt-0.5">{value}</p>
+    <p className="font-display font-medium text-foreground text-sm mt-0.5">{value}</p>
   </div>
 );
 
