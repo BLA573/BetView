@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowLeft, MapPin, BedDouble, Trash2, Loader2 } from "lucide-react";
+import { isDemoListing } from "@/components/browse/demoListings";
+import { ArrowLeft, MapPin, DoorOpen, Trash2, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
 
@@ -88,6 +89,7 @@ const SavedProperties = () => {
                   <Link to={`/browse?property=${p.id}`} className="block h-48 overflow-hidden relative">
                     <img src={p.images?.[0] || "/placeholder.svg"} alt={p.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
                     <div className="absolute top-4 left-4 flex flex-col gap-2">
+                      {isDemoListing(p.id) && <Badge className="bg-foreground text-background border-none">Demo</Badge>}
                       {p.is_featured && <Badge className="bg-yellow-500 text-black border-none hover:bg-yellow-400">Featured</Badge>}
                       {p.is_verified && <Badge variant="secondary" className="bg-white/90 text-primary hover:bg-white border-none">Verified</Badge>}
                     </div>
@@ -114,7 +116,7 @@ const SavedProperties = () => {
                         </p>
                       </div>
                       <div className="flex items-center gap-3 text-muted-foreground text-sm">
-                        <span className="flex items-center gap-1"><BedDouble className="w-3.5 h-3.5" /> {p.rooms}</span>
+                        <span className="flex items-center gap-1"><DoorOpen className="w-3.5 h-3.5" /> {p.rooms}</span>
                       </div>
                     </div>
                   </div>

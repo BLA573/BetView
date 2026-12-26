@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { mapDbProperty, type Property } from "@/components/browse/propertyData";
+import { isDemoListing } from "@/components/browse/demoListings";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -9,8 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import {
   ArrowLeft,
-  Bath,
-  BedDouble,
+  DoorOpen,
   Building2,
   CalendarCheck,
   ChevronLeft,
@@ -20,15 +20,11 @@ import {
   LayoutGrid,
   MapPin,
   Phone,
-  Pill,
   Printer,
   Rotate3d,
   Ruler,
-  School,
   Share2,
   ShieldAlert,
-  ShoppingCart,
-  Train,
   Video,
   Maximize2,
   Play,
@@ -40,9 +36,8 @@ import { copyToClipboard } from "@/lib/utils";
 import { isConstrainedConnection } from "@/lib/network";
 import LanguageToggle from "@/components/shared/LanguageToggle";
 import ThemeToggle from "@/components/shared/ThemeToggle";
-import { useLanguage } from "@/contexts/LanguageContext";
-
-const HERO_IMAGE_COUNT = 13;
+import { useLanguage, formatMessage } from "@/contexts/LanguageContext";
+import { localizeListing } from "@/i18n/listings";
 
 type MediaTab = "tour" | "video" | "floor";
 
@@ -51,7 +46,7 @@ const PropertyDetail = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   const [property, setProperty] = useState<Property | null>(null);
   const [loading, setLoading] = useState(true);
@@ -82,6 +77,7 @@ const PropertyDetail = () => {
   useEffect(() => {
     if (!id) return;
     setLoadTour(false);
+    setImgIndex(0);
     const fetch = async () => {
       const { data, error } = await supabase
         .from("properties")
@@ -155,10 +151,10 @@ const PropertyDetail = () => {
     fetchSimilar();
   }, [property]);
 
-  const heroImages = useMemo(() => {
-    const base = property?.images?.length ? property.images : ["/placeholder.svg"];
-    return Array.from({ length: HERO_IMAGE_COUNT }, (_, i) => base[i % base.length]);
-  }, [property?.images]);
+  const heroImages = useMemo(
+    () => (property?.images?.length ? property.images : ["/placeholder.svg"]),
+    [property?.images],
+  );
 
   const safeTourUrl = (() => {
     if (!property?.tourUrl) return null;
@@ -172,7 +168,7 @@ const PropertyDetail = () => {
 
   const toggleFavorite = async () => {
     if (!user) {
-      toast({ title: "Sign in to save properties", variant: "destructive" });
+      toast({ title: t.propertyDetail.signInToSave, variant: "destructive" });
       navigate("/auth", { state: { from: `/property/${id}` } });
       return;
     }
@@ -189,11 +185,11 @@ const PropertyDetail = () => {
   const handleShare = async () => {
     const ok = await copyToClipboard(window.location.href);
     if (ok) {
-      toast({ title: "Link copied!" });
+      toast({ title: t.common.copied });
     } else {
       toast({
-        title: "Copy failed",
-        description: "Please copy the page URL from your browser address bar.",
+        title: t.common.copyFailed,
+        description: t.propertyDetail.copyFailedDesc,
         variant: "destructive",
       });
     }
@@ -213,11 +209,11 @@ const PropertyDetail = () => {
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!user) {
-      toast({ title: "Please sign in first", variant: "destructive" });
+      toast({ title: t.propertyDetail.signInFirst, variant: "destructive" });
       return;
     }
     if (!visitForm.consent) {
-      toast({ title: "Please consent to contact", variant: "destructive" });
+      toast({ title: t.modals.consentRequired, variant: "destructive" });
       return;
     }
     if (!property) return;
@@ -234,9 +230,9 @@ const PropertyDetail = () => {
       status: "pending",
     }).select();
     if (error) {
-      toast({ title: "Error submitting request", description: error.message, variant: "destructive" });
+      toast({ title: t.propertyDetail.submitError, description: error.message, variant: "destructive" });
     } else {
-      toast({ title: "Visit request submitted!", description: "The agency will contact you to confirm." });
+      toast({ title: t.modals.visitSent, description: t.modals.visitSentDesc });
       // Fire-and-forget — email failure must not affect the user experience
       void sendVisitNotification({
         propertyId:      property.id,
@@ -280,34 +276,35 @@ const PropertyDetail = () => {
   if (!property) {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4">
-        <p className="text-muted-foreground text-lg">Property not found.</p>
+        <p className="text-muted-foreground text-lg">{t.propertyDetail.notFoundTitle}</p>
         <Link to="/browse" className="text-primary hover:underline">
-          Back to Browse
+          {t.propertyDetail.backToBrowse}
         </Link>
       </div>
     );
   }
 
-  const p = property;
+  const p = localizeListing(property, lang);
   const mapSrc = `https://www.google.com/maps?q=${p.lat},${p.lng}&z=${mapZoom}&output=embed`;
 
-  const specs = [
-    { label: "Availability", value: p.available || "Sofort" },
-    { label: "Property Type", value: p.type || "Apartment" },
-    { label: "Rooms", value: `${p.rooms}` },
-    { label: "Bathrooms", value: "1" },
-    { label: "Floor", value: "1 of 3" },
-    { label: "Living Area", value: p.livingSpace || "64 m²" },
-    { label: "Year Built", value: "2025" },
-  ];
+  // Only show facts the listing actually provides; never fill gaps with defaults.
+  const isDemo = isDemoListing(p.id);
+  const typeLabel = t.browse.types[p.type as keyof typeof t.browse.types] || p.type;
 
-  const amenities = [
-    { label: "Public Transport", value: "4 min (Steg VS station)", icon: <Train className="w-4 h-4" /> },
-    { label: "Supermarket", value: "4 min (Migros)", icon: <ShoppingCart className="w-4 h-4" /> },
-    { label: "Pharmacy", value: "6 min (Apotheke Oggier)", icon: <Pill className="w-4 h-4" /> },
-    { label: "School", value: "2 min (Primarschule Steg)", icon: <School className="w-4 h-4" /> },
-    { label: "Train Station", value: "16 min (Gampel-Steg)", icon: <Train className="w-4 h-4" /> },
-  ];
+  const specs = [
+    { label: t.propertyDetail.available, value: p.available },
+    { label: t.propertyDetail.type, value: typeLabel },
+    { label: t.propertyDetail.rooms, value: p.rooms ? `${p.rooms}` : "" },
+    { label: t.propertyDetail.livingSpace, value: p.livingSpace },
+    { label: t.propertyDetail.propertySize, value: p.propertySize },
+  ].filter((item) => item.value);
+
+  const priceDetails = [
+    { label: t.propertyDetail.pricePerSqm, value: p.pricePerSqm },
+    { label: t.propertyDetail.baseRent, value: p.baseRent },
+    { label: t.propertyDetail.propertySize, value: p.propertySize },
+    { label: t.propertyDetail.available, value: p.available },
+  ].filter((item): item is { label: string; value: string } => Boolean(item.value));
 
   return (
     <div className="min-h-screen bg-background page-transition">
@@ -335,6 +332,11 @@ const PropertyDetail = () => {
       </nav>
 
       <div className="max-w-6xl mx-auto px-4 md:px-8 py-6 md:py-8 pb-24 md:pb-8 space-y-8 md:space-y-10">
+        {isDemo && (
+          <p role="note" className="rounded-xl border border-border bg-secondary px-4 py-3 text-sm text-foreground">
+            {t.propertyDetail.demoNotice}
+          </p>
+        )}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-8 space-y-4 lg:sticky lg:top-24">
             <div className="flex flex-wrap items-center gap-2">
@@ -369,24 +371,28 @@ const PropertyDetail = () => {
                   setImgIndex((i) => (i + 1) % heroImages.length);
                 }
               }}
-              aria-label="Property image gallery"
+              aria-label={t.propertyDetail.gallery}
             >
               <img src={heroImages[imgIndex]} alt={p.title} fetchPriority="high" decoding="async" className="w-full h-full object-cover" />
 
-              <button
-                onClick={() => setImgIndex((i) => (i - 1 + heroImages.length) % heroImages.length)}
-                className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background/80 backdrop-blur flex items-center justify-center hover:bg-background transition shadow"
-                aria-label="Previous image"
-              >
-                <ChevronLeft className="w-5 h-5 text-foreground" />
-              </button>
-              <button
-                onClick={() => setImgIndex((i) => (i + 1) % heroImages.length)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background/80 backdrop-blur flex items-center justify-center hover:bg-background transition shadow"
-                aria-label="Next image"
-              >
-                <ChevronRight className="w-5 h-5 text-foreground" />
-              </button>
+              {heroImages.length > 1 && (
+                <>
+                  <button
+                    onClick={() => setImgIndex((i) => (i - 1 + heroImages.length) % heroImages.length)}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background/80 backdrop-blur flex items-center justify-center hover:bg-background transition shadow"
+                    aria-label={t.propertyDetail.previousImage}
+                  >
+                    <ChevronLeft className="w-5 h-5 text-foreground" />
+                  </button>
+                  <button
+                    onClick={() => setImgIndex((i) => (i + 1) % heroImages.length)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background/80 backdrop-blur flex items-center justify-center hover:bg-background transition shadow"
+                    aria-label={t.propertyDetail.nextImage}
+                  >
+                    <ChevronRight className="w-5 h-5 text-foreground" />
+                  </button>
+                </>
+              )}
               <div className="absolute bottom-4 left-4 px-3 py-1 rounded-full bg-background/80 text-xs font-semibold text-foreground">
                 {imgIndex + 1}/{heroImages.length}
               </div>
@@ -396,29 +402,30 @@ const PropertyDetail = () => {
                   className={`w-10 h-10 rounded-full backdrop-blur flex items-center justify-center transition ${
                     isFavorite ? "bg-destructive/15 text-destructive" : "bg-background/80 text-foreground hover:bg-background"
                   }`}
-                  aria-label={isFavorite ? "Remove from favorites" : "Save property"}
+                  aria-label={isFavorite ? t.propertyDetail.removeSaved : t.propertyDetail.saveProperty}
                 >
                   <Heart className={`w-5 h-5 ${isFavorite ? "fill-destructive" : ""}`} />
                 </button>
                 <button
                   onClick={handleShare}
                   className="w-10 h-10 rounded-full bg-background/80 backdrop-blur flex items-center justify-center hover:bg-background transition"
-                  aria-label="Share property"
+                  aria-label={t.common.share}
                 >
                   <Share2 className="w-5 h-5 text-foreground" />
                 </button>
                 <button
                   onClick={() => window.print()}
                   className="w-10 h-10 rounded-full bg-background/80 backdrop-blur flex items-center justify-center hover:bg-background transition"
-                  aria-label="Print listing"
+                  aria-label={t.propertyDetail.print}
                 >
                   <Printer className="w-5 h-5 text-foreground" />
                 </button>
               </div>
               <div className="absolute top-4 left-4 flex gap-2">
-                <Badge className="bg-primary text-white">{p.mode}</Badge>
-                {p.is_featured && <Badge className="bg-yellow-500 text-yellow-950 border-none">Early Access</Badge>}
-                {p.is_verified && <Badge className="bg-emerald-500 text-white border-none">Verified</Badge>}
+                <Badge className="bg-primary text-white">{t.browse.modes[p.mode as keyof typeof t.browse.modes] || p.mode}</Badge>
+                {isDemo && <Badge className="bg-foreground text-background border-none">{t.browse.demo}</Badge>}
+                {p.is_featured && <Badge className="bg-yellow-500 text-yellow-950 border-none">{t.browse.featured}</Badge>}
+                {p.is_verified && <Badge className="bg-emerald-500 text-white border-none">{t.browse.verified}</Badge>}
               </div>
             </div>
 
@@ -430,7 +437,7 @@ const PropertyDetail = () => {
                   className={`flex-shrink-0 w-20 h-14 rounded-lg overflow-hidden border-2 transition ${
                     i === imgIndex ? "border-primary" : "border-transparent opacity-70"
                   }`}
-                  aria-label={`Show image ${i + 1}`}
+                  aria-label={formatMessage(t.propertyDetail.showImage, { count: i + 1 })}
                 >
                   <img src={img} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                 </button>
@@ -443,7 +450,7 @@ const PropertyDetail = () => {
                   <div className="aspect-video">
                     <iframe
                       src={safeTourUrl}
-                      title="360° Virtual Tour"
+                      title={t.propertyDetail.tourTitle}
                       width="100%"
                       height="100%"
                       allowFullScreen
@@ -457,7 +464,7 @@ const PropertyDetail = () => {
                     <Rotate3d className="w-8 h-8 text-primary mb-3" strokeWidth={1.5} />
                     {isConstrainedConnection() && (
                       <span className="inline-block mb-2 px-2.5 py-0.5 rounded-md bg-primary/10 text-primary text-xs font-medium">
-                        3G / Data Saver
+                        {t.propertyDetail.dataSaver}
                       </span>
                     )}
                     <p className="font-display font-medium text-base text-foreground mb-1">
@@ -497,9 +504,10 @@ const PropertyDetail = () => {
               <p className="text-xs font-semibold text-muted-foreground uppercase">{t.propertyDetail.quickFacts}</p>
               <div className="mt-4 grid grid-cols-2 gap-3">
                 <QuickFact icon={<Home className="w-4 h-4" />} label={t.propertyDetail.type} value={t.browse.types[p.type as keyof typeof t.browse.types] || p.type} />
-                <QuickFact icon={<BedDouble className="w-4 h-4" />} label={t.propertyDetail.rooms} value={`${p.rooms}`} />
-                <QuickFact icon={<Bath className="w-4 h-4" />} label={t.propertyDetail.baths} value="1" />
-                <QuickFact icon={<Maximize2 className="w-4 h-4" />} label={t.propertyDetail.living} value={p.livingSpace} />
+                <QuickFact icon={<DoorOpen className="w-4 h-4" />} label={t.propertyDetail.rooms} value={`${p.rooms}`} />
+                {p.livingSpace && (
+                  <QuickFact icon={<Maximize2 className="w-4 h-4" />} label={t.propertyDetail.living} value={p.livingSpace} />
+                )}
               </div>
               <div className="mt-4 flex items-center justify-between rounded-xl bg-secondary px-4 py-3">
                 <span className="text-sm text-muted-foreground">{t.propertyDetail.price}</span>
@@ -507,42 +515,44 @@ const PropertyDetail = () => {
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl border border-border bg-card shadow-card">
-              <h3 className="font-display font-semibold text-foreground mb-3">{t.propertyDetail.nearbyAmenities}</h3>
-              <div className="space-y-3">
-                {amenities.map((item) => (
-                  <div key={item.label} className="flex items-center justify-between gap-3 text-sm">
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <span className="text-primary">{item.icon}</span>
-                      <span>{item.label}</span>
-                    </div>
-                    <span className="font-semibold text-foreground">{item.value}</span>
+            {(p.surroundings || p.transport) && (
+              <div className="p-5 rounded-2xl border border-border bg-card shadow-card space-y-3">
+                {p.surroundings && (
+                  <div>
+                    <h3 className="font-display font-semibold text-foreground mb-1">{t.propertyDetail.surroundings}</h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{p.surroundings}</p>
                   </div>
-                ))}
+                )}
+                {p.transport && (
+                  <div>
+                    <h3 className="font-display font-semibold text-foreground mb-1">{t.propertyDetail.transport}</h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{p.transport}</p>
+                  </div>
+                )}
               </div>
-            </div>
+            )}
 
             <div className="p-5 rounded-2xl border border-border bg-card shadow-card">
-              <h3 className="font-display font-semibold text-foreground mb-2">Price Summary</h3>
+              <h3 className="font-display font-semibold text-foreground mb-2">{t.propertyDetail.priceSummary}</h3>
               <p className="font-display text-3xl font-bold text-primary">{p.price}</p>
               <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
-                <PriceLine label="Price / m²" value={p.pricePerSqm || "N/A"} />
-                <PriceLine label="Base Rent" value={p.baseRent || "Included"} />
-                <PriceLine label="Property Size" value={p.propertySize || "N/A"} />
-                <PriceLine label="Availability" value={p.available || "Sofort"} />
+                {priceDetails.map((item) => (
+                  <PriceLine key={item.label} label={item.label} value={item.value} />
+                ))}
               </div>
             </div>
           </div>
         </section>
 
         <section className="lg:sticky lg:top-20 z-40 bg-background/90 backdrop-blur border border-border rounded-2xl shadow-card">
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4 px-5 py-4">
-            <QuickFact icon={<Home className="w-4 h-4" />} label="Type" value={p.type} />
-            <QuickFact icon={<BedDouble className="w-4 h-4" />} label="Rooms" value={`${p.rooms}`} />
-            <QuickFact icon={<Bath className="w-4 h-4" />} label="Baths" value="1" />
-            <QuickFact icon={<Maximize2 className="w-4 h-4" />} label="Living" value={p.livingSpace} />
-            <QuickFact icon={<CalendarCheck className="w-4 h-4" />} label="Available" value={p.available} />
-            <QuickFact icon={<Ruler className="w-4 h-4" />} label="Price" value={p.price} />
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 px-5 py-4">
+            <QuickFact icon={<Home className="w-4 h-4" />} label={t.propertyDetail.type} value={typeLabel} />
+            <QuickFact icon={<DoorOpen className="w-4 h-4" />} label={t.propertyDetail.rooms} value={`${p.rooms}`} />
+            {p.livingSpace && (
+              <QuickFact icon={<Maximize2 className="w-4 h-4" />} label={t.propertyDetail.living} value={p.livingSpace} />
+            )}
+            <QuickFact icon={<CalendarCheck className="w-4 h-4" />} label={t.propertyDetail.available} value={p.available} />
+            <QuickFact icon={<Ruler className="w-4 h-4" />} label={t.propertyDetail.price} value={p.price} />
           </div>
         </section>
 
@@ -566,8 +576,8 @@ const PropertyDetail = () => {
                 )}
               </div>
               <div className="flex-1 px-4 py-3">
-                <p className="text-xs uppercase tracking-wide text-muted-foreground">Provider</p>
-                <p className="font-display font-semibold text-foreground">{agency?.name || "Agency"}</p>
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">{t.propertyDetail.provider}</p>
+                <p className="font-display font-semibold text-foreground">{agency?.name || t.propertyDetail.agencyFallback}</p>
               </div>
             </div>
           </div>
@@ -577,20 +587,20 @@ const PropertyDetail = () => {
           <div className="lg:col-span-7 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="font-display font-bold text-lg text-foreground flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-primary" /> Location Map
+                <MapPin className="w-5 h-5 text-primary" /> {t.propertyDetail.locationMap}
               </h2>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setMapZoom((z) => Math.min(19, z + 1))}
                   className="px-3 py-1.5 rounded-lg border border-border text-sm font-semibold hover:bg-secondary"
-                  aria-label="Zoom in"
+                  aria-label={t.propertyDetail.zoomIn}
                 >
                   +
                 </button>
                 <button
                   onClick={() => setMapZoom((z) => Math.max(12, z - 1))}
                   className="px-3 py-1.5 rounded-lg border border-border text-sm font-semibold hover:bg-secondary"
-                  aria-label="Zoom out"
+                  aria-label={t.propertyDetail.zoomOut}
                 >
                   -
                 </button>
@@ -599,7 +609,7 @@ const PropertyDetail = () => {
 
             <div className="rounded-2xl overflow-hidden border border-border h-72">
               <iframe
-                title="Property Location"
+                title={t.propertyDetail.locationMap}
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}
@@ -611,7 +621,7 @@ const PropertyDetail = () => {
             <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-border bg-card">
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Ruler className="w-4 h-4" />
-                <span>Distance measurement</span>
+                <span>{t.propertyDetail.distanceMeasurement}</span>
               </div>
               <button
                 onClick={() => setMeasureMode((v) => !v)}
@@ -620,25 +630,24 @@ const PropertyDetail = () => {
                 }`}
                 aria-pressed={measureMode}
               >
-                {measureMode ? "On" : "Off"}
+                {measureMode ? t.propertyDetail.on : t.propertyDetail.off}
               </button>
             </div>
           </div>
 
           <div className="lg:col-span-5 space-y-4">
             <div className="p-5 rounded-2xl border border-border bg-card shadow-card">
-              <h3 className="font-display font-semibold text-foreground mb-2">Price</h3>
+              <h3 className="font-display font-semibold text-foreground mb-2">{t.propertyDetail.price}</h3>
               <p className="font-display text-3xl font-bold text-primary">{p.price}</p>
               <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
-                <PriceLine label="Price / m²" value={p.pricePerSqm || "N/A"} />
-                <PriceLine label="Base Rent" value={p.baseRent || "Included"} />
-                <PriceLine label="Property Size" value={p.propertySize || "N/A"} />
-                <PriceLine label="Availability" value={p.available || "Sofort"} />
+                {priceDetails.map((item) => (
+                  <PriceLine key={item.label} label={item.label} value={item.value} />
+                ))}
               </div>
             </div>
 
             <div className="p-5 rounded-2xl border border-border bg-card shadow-card">
-              <h3 className="font-display font-semibold text-foreground mb-2">Main Specifications</h3>
+              <h3 className="font-display font-semibold text-foreground mb-2">{t.propertyDetail.mainSpecs}</h3>
               <div className="grid grid-cols-1 gap-3">
                 {specs.map((item) => (
                   <div key={item.label} className="flex items-center justify-between gap-3 text-sm">
@@ -651,53 +660,40 @@ const PropertyDetail = () => {
           </div>
         </section>
 
-        <section className="p-6 rounded-2xl border border-border bg-card shadow-card space-y-4">
-          <h2 className="font-display font-bold text-lg text-foreground">Detailed Description</h2>
-          <p className="text-muted-foreground leading-relaxed">
-            {p.description ||
-              "Bright, newly built apartment with a calm balcony view, designed for modern living. The open-plan layout connects living and dining spaces, while large windows bring in abundant natural light throughout the day."}
-          </p>
-          <p className="text-muted-foreground leading-relaxed">
-            The kitchen features sleek cabinetry, premium appliances, and generous storage. The bathroom includes modern fixtures, a walk-in shower, and easy-clean surfaces.
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <HighlightChip text="Room-by-room breakdown" />
-            <HighlightChip text="Kitchen features" />
-            <HighlightChip text="Bathroom details" />
-            <HighlightChip text="Flooring information" />
-            <HighlightChip text="Natural lighting" />
-            <HighlightChip text="Storage & cellar" />
-            <HighlightChip text="Parking options" />
-          </div>
-        </section>
+        {p.description && (
+          <section className="p-6 rounded-2xl border border-border bg-card shadow-card space-y-4">
+            <h2 className="font-display font-bold text-lg text-foreground">{t.propertyDetail.description}</h2>
+            <p className="text-muted-foreground leading-relaxed whitespace-pre-line">{p.description}</p>
+          </section>
+        )}
 
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
 
           <div className="lg:col-span-7">
             <div id="property-visit-form" className="p-5 sm:p-6 rounded-2xl border border-border bg-card shadow-card space-y-4 lg:sticky lg:top-28">
-              <h2 className="font-display font-bold text-lg text-foreground">Contact Form</h2>
+              <h2 className="font-display font-bold text-lg text-foreground">{t.propertyDetail.contactForm}</h2>
               {!user ? (
                 <p className="text-muted-foreground text-sm">
-                  Please{" "}
+                  {t.propertyDetail.bookSignInBefore}{" "}
                   <Link to="/auth" state={{ from: `/property/${id}` }} className="text-primary font-medium hover:underline">
-                    sign in
-                  </Link>{" "}
-                  to book a visit.
+                    {t.propertyDetail.bookSignInLink}
+                  </Link>
+                  {t.propertyDetail.bookSignInAfter}
                 </p>
               ) : (
                 <form className="space-y-4" onSubmit={handleSubmit}>
                   <div className="space-y-2">
-                    <Label>Full Name *</Label>
+                    <Label>{t.modals.fullNameRequired}</Label>
                     <Input value={visitForm.name} onChange={(e) => setVisitField("name", e.target.value)} required />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-2">
-                      <Label>Phone *</Label>
+                      <Label>{t.modals.phoneRequired}</Label>
                       <Input value={visitForm.phone} onChange={(e) => setVisitField("phone", e.target.value)} required />
                     </div>
                     <div className="space-y-2">
-                      <Label>Email *</Label>
+                      <Label>{t.modals.emailRequired}</Label>
                       <Input
                         type="email"
                         value={visitForm.email}
@@ -708,7 +704,7 @@ const PropertyDetail = () => {
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-2">
-                      <Label>Preferred Date</Label>
+                      <Label>{t.modals.preferredDate}</Label>
                       <Input
                         type="date"
                         value={visitForm.preferredDate}
@@ -717,7 +713,7 @@ const PropertyDetail = () => {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label>Preferred Time</Label>
+                      <Label>{t.modals.preferredTime}</Label>
                       <Input
                         type="time"
                         value={visitForm.preferredTime}
@@ -726,12 +722,12 @@ const PropertyDetail = () => {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label>Notes / Message</Label>
+                    <Label>{t.modals.notesLabel}</Label>
                     <Textarea
                       value={visitForm.message}
                       onChange={(e) => setVisitField("message", e.target.value)}
                       rows={3}
-                      placeholder="Any specific questions or requirements?"
+                      placeholder={t.modals.notesPlaceholder}
                     />
                   </div>
                   <label className="flex items-start gap-2 cursor-pointer">
@@ -742,7 +738,7 @@ const PropertyDetail = () => {
                       className="mt-1"
                     />
                     <span className="text-sm text-muted-foreground">
-                      I consent to being contacted by the agency regarding this visit request. *
+                      {t.modals.consentText}
                     </span>
                   </label>
                   <button
@@ -750,7 +746,7 @@ const PropertyDetail = () => {
                     disabled={submittingVisit}
                     className="w-full py-3 rounded-xl gradient-blue text-primary-foreground font-semibold shadow-blue hover:opacity-90 transition-all disabled:opacity-50"
                   >
-                    {submittingVisit ? "Submitting…" : "Submit Visit Request"}
+                    {submittingVisit ? t.modals.submitting : t.modals.submitVisit}
                   </button>
                 </form>
               )}
@@ -759,19 +755,22 @@ const PropertyDetail = () => {
         </section>
 
         <section className="space-y-4">
-          <h2 className="font-display font-bold text-lg text-foreground">Similar Properties</h2>
+          <h2 className="font-display font-bold text-lg text-foreground">{t.propertyDetail.similarProperties}</h2>
           {similarProperties.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No similar properties available yet.</p>
+            <p className="text-sm text-muted-foreground">{t.propertyDetail.noSimilar}</p>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {similarProperties.map((item) => (
+              {similarProperties.map((listing) => localizeListing(listing, lang)).map((item) => (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => handleCardClick(item)}
                   className="group rounded-2xl overflow-hidden border border-border bg-card shadow-card hover:shadow-blue transition text-left"
                 >
-                  <div className="h-40 overflow-hidden">
+                  <div className="relative h-40 overflow-hidden">
+                    {isDemoListing(item.id) && (
+                      <Badge className="absolute top-3 left-3 z-10 bg-foreground text-background border-none">{t.browse.demo}</Badge>
+                    )}
                     <img
                       src={item.images[0]}
                       alt={item.title}
@@ -786,7 +785,7 @@ const PropertyDetail = () => {
                     <div className="mt-3 flex items-center justify-between text-sm text-muted-foreground">
                       <span className="font-semibold text-primary">{item.price}</span>
                       <span className="flex items-center gap-1">
-                        <BedDouble className="w-4 h-4" />
+                        <DoorOpen className="w-4 h-4" />
                         {item.rooms}
                       </span>
                     </div>
@@ -800,13 +799,13 @@ const PropertyDetail = () => {
         <section className="p-6 rounded-2xl border border-border bg-card shadow-card">
           <div className="flex items-center gap-2 text-foreground">
             <ShieldAlert className="w-5 h-5 text-destructive" />
-            <h2 className="font-display font-bold text-lg">Fraud Protection Alert</h2>
+            <h2 className="font-display font-bold text-lg">{t.propertyDetail.fraudTitle}</h2>
           </div>
           <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 text-sm text-muted-foreground">
-            <div className="flex items-start gap-2"><span className="mt-1 w-2 h-2 rounded-full bg-destructive" />Never wire money in advance.</div>
-            <div className="flex items-start gap-2"><span className="mt-1 w-2 h-2 rounded-full bg-destructive" />Be cautious of deals too good to be true.</div>
-            <div className="flex items-start gap-2"><span className="mt-1 w-2 h-2 rounded-full bg-destructive" />Never share personal data or bank details.</div>
-            <div className="flex items-start gap-2"><span className="mt-1 w-2 h-2 rounded-full bg-destructive" />Never sign without viewing the property.</div>
+            <div className="flex items-start gap-2"><span className="mt-1 w-2 h-2 rounded-full bg-destructive" />{t.propertyDetail.fraudWire}</div>
+            <div className="flex items-start gap-2"><span className="mt-1 w-2 h-2 rounded-full bg-destructive" />{t.propertyDetail.fraudDeals}</div>
+            <div className="flex items-start gap-2"><span className="mt-1 w-2 h-2 rounded-full bg-destructive" />{t.propertyDetail.fraudData}</div>
+            <div className="flex items-start gap-2"><span className="mt-1 w-2 h-2 rounded-full bg-destructive" />{t.propertyDetail.fraudView}</div>
           </div>
         </section>
       </div>
@@ -865,13 +864,6 @@ const PriceLine = ({ label, value }: { label: string; value: string }) => (
   <div>
     <p className="text-xs text-muted-foreground uppercase">{label}</p>
     <p className="font-semibold text-foreground">{value}</p>
-  </div>
-);
-
-const HighlightChip = ({ text }: { text: string }) => (
-  <div className="flex items-center gap-2 text-sm text-muted-foreground rounded-lg bg-secondary px-3 py-2">
-    <span className="w-2 h-2 rounded-full bg-primary" />
-    <span>{text}</span>
   </div>
 );
 

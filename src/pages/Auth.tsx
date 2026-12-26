@@ -13,11 +13,14 @@ import { Building2, User } from "lucide-react";
 type AccountType = "buyer" | "agency";
 
 const Auth = () => {
-  const [isLogin, setIsLogin] = useState(true);
+  const location = useLocation();
+  // The pricing page sends new agencies straight to the agency sign-up form
+  const signUpAsAgency = (location.state as { signUpAs?: string } | null)?.signUpAs === "agency";
+  const [isLogin, setIsLogin] = useState(!signUpAsAgency);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
-  const [accountType, setAccountType] = useState<AccountType>("buyer");
+  const [accountType, setAccountType] = useState<AccountType>(signUpAsAgency ? "agency" : "buyer");
   const [agencyName, setAgencyName] = useState("");
   const [agencyPhone, setAgencyPhone] = useState("");
   const [agencyLicense, setAgencyLicense] = useState("");
@@ -26,7 +29,6 @@ const Auth = () => {
   const { toast } = useToast();
   const { t } = useLanguage();
   const navigate = useNavigate();
-  const location = useLocation();
   const { user, isAdmin, isAgency, loading, refreshRoles } = useAuth();
 
   useEffect(() => {
@@ -239,6 +241,7 @@ const Auth = () => {
           {/* Agency-specific fields */}
           {!isLogin && accountType === "agency" && (
             <div className="space-y-3 p-4 rounded-lg bg-secondary/50 border border-border">
+              <p className="text-sm font-medium text-primary">{t.agencyPlan.signupNote}</p>
               <div className="space-y-2">
                 <Label htmlFor="agencyName">{t.auth.agencyName}</Label>
                 <Input

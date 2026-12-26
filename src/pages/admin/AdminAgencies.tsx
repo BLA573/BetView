@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { formatPlanDate, getPlanStatus } from "@/lib/agencyPlan";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Check, X, ShieldAlert } from "lucide-react";
 
@@ -15,6 +16,8 @@ interface Agency {
   phone: string;
   status: "pending" | "approved" | "suspended" | "rejected";
   plan_tier: string;
+  plan_ends_at: string | null;
+  plan_is_trial: boolean;
   created_at: string;
 }
 
@@ -23,6 +26,23 @@ const statusColors = {
   approved: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20",
   suspended: "bg-red-500/10 text-red-600 border-red-500/20",
   rejected: "bg-muted text-muted-foreground border-border",
+};
+
+const PlanEnd = ({ agency }: { agency: Agency }) => {
+  const { phase, endsAt, hiddenAt, daysLeft } = getPlanStatus(agency);
+  if (agency.status !== "approved") return <>—</>;
+  if (!endsAt || !hiddenAt) return <>No end date</>;
+  const kind = agency.plan_is_trial ? "Free" : "Paid";
+  const date = formatPlanDate(endsAt, "en");
+  if (phase === "expired") return <span className="font-medium text-destructive">Ended {date} · listings hidden</span>;
+  if (phase === "grace") {
+    return <span className="font-medium text-yellow-700 dark:text-yellow-400">Ended {date} · listings hide on {formatPlanDate(hiddenAt, "en")}</span>;
+  }
+  return (
+    <span className={phase === "ending" ? "font-medium text-yellow-700 dark:text-yellow-400" : undefined}>
+      {kind} until {date} ({daysLeft} {daysLeft === 1 ? "day" : "days"} left)
+    </span>
+  );
 };
 
 const AdminAgencies = () => {
@@ -36,7 +56,7 @@ const AdminAgencies = () => {
     setFetchError(null);
     const { data, error } = await supabase
       .from("agencies")
-      .select("id, name, email, phone, status, plan_tier, created_at")
+      .select("id, name, email, phone, status, plan_tier, plan_ends_at, plan_is_trial, created_at")
       .order("created_at", { ascending: false });
     if (error) {
       setFetchError(error.message || "Failed to load agencies.");
@@ -53,12 +73,17 @@ const AdminAgencies = () => {
   }, [fetchAgencies]);
 
   const handleUpdateStatus = async (id: string, status: Agency["status"]) => {
-    const { error } = await supabase.from("agencies").update({ status }).eq("id", id);
-    if (error) {
-      toast({ title: "Failed to update", description: error.message, variant: "destructive" });
+    // The first approval starts the 4 free months in the database, so read the dates back
+    const { data, error } = await supabase
+      .from("agencies")
+      .update({ status })
+      .eq("id", id)
+      .select("status, plan_tier, plan_ends_at, plan_is_trial");
+    if (error || !data?.length) {
+      toast({ title: "Failed to update", description: error?.message || "The agency was not changed.", variant: "destructive" });
     } else {
       toast({ title: "Agency status updated" });
-      setAgencies((prev) => prev.map((a) => (a.id === id ? { ...a, status } : a)));
+      setAgencies((prev) => prev.map((a) => (a.id === id ? { ...a, ...data[0], status } : a)));
     }
   };
 
@@ -96,6 +121,7 @@ const AdminAgencies = () => {
                         {agency.status}
                       </Badge>
                     </div>
+                    <p className="text-xs text-muted-foreground"><PlanEnd agency={agency} /></p>
                     <div className="flex items-center justify-between pt-2 border-t border-border gap-2">
                       <span className="text-xs text-muted-foreground capitalize">Plan: <strong className="text-foreground">{agency.plan_tier}</strong></span>
                       <div className="flex flex-wrap gap-1.5">
@@ -132,6 +158,7 @@ const AdminAgencies = () => {
                       <TableHead>Agency Name</TableHead>
                       <TableHead>Contact</TableHead>
                       <TableHead>Plan</TableHead>
+                      <TableHead>Ends</TableHead>
                       <TableHead>Status</TableHead>
                       <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
@@ -145,6 +172,7 @@ const AdminAgencies = () => {
                           <div className="text-xs text-muted-foreground">{agency.phone}</div>
                         </TableCell>
                         <TableCell className="capitalize">{agency.plan_tier}</TableCell>
+                        <TableCell className="text-sm"><PlanEnd agency={agency} /></TableCell>
                         <TableCell>
                           <Badge variant="outline" className={statusColors[agency.status]}>
                             {agency.status}

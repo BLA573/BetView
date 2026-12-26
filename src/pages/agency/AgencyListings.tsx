@@ -5,7 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, BedDouble, Maximize2, Eye, Loader2, CheckCircle2, Clock, XCircle } from "lucide-react";
+import { MapPin, DoorOpen, Maximize2, Eye, Loader2, CheckCircle2, Clock, XCircle } from "lucide-react";
 
 interface Property {
   id: string;
@@ -111,7 +111,7 @@ const AgencyListings = () => {
                       </div>
                       <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
                         <span className="font-display font-semibold text-foreground">{p.price}</span>
-                        <span className="flex items-center gap-1"><BedDouble className="w-3.5 h-3.5" />{p.rooms} rooms</span>
+                        <span className="flex items-center gap-1"><DoorOpen className="w-3.5 h-3.5" />{p.rooms} rooms</span>
                         {p.living_space && <span className="flex items-center gap-1"><Maximize2 className="w-3.5 h-3.5" />{p.living_space}</span>}
                         {p.tour_url && <span className="flex items-center gap-1 text-primary"><Eye className="w-3.5 h-3.5" />360° Tour</span>}
                       </div>

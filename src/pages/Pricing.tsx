@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Check, Building2, Rocket, Star, ArrowLeft, Smartphone, CreditCard } from "lucide-react";
+import { Check, Building2, Rocket, Star, ArrowLeft, Gift, Smartphone, CreditCard } from "lucide-react";
 import FooterSection from "@/components/landing/FooterSection";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -58,13 +58,11 @@ const Pricing = () => {
   const [isYearly, setIsYearly] = useState(false);
   const [signOutOpen, setSignOutOpen] = useState(false);
 
+  const startAgencySignUp = () => navigate("/auth", { state: { signUpAs: "agency" } });
+
   const handleSelectPlan = (tier: typeof agencyTiers[0]) => {
-    if (!user) {
-      navigate("/auth");
-      return;
-    }
-    if (!isAgency) {
-      navigate("/auth");
+    if (!user || !isAgency) {
+      startAgencySignUp();
       return;
     }
     navigate("/checkout", {
@@ -73,6 +71,7 @@ const Pricing = () => {
           name: tier.name,
           price: isYearly ? tier.yearly : tier.price,
           period: isYearly ? "per year" : "per month",
+          cycle: isYearly ? "yearly" : "monthly",
         },
       },
     });
@@ -132,6 +131,21 @@ const Pricing = () => {
           <h2 className="font-display font-medium text-2xl sm:text-3xl text-foreground text-center mb-3 tracking-[-0.02em]">{t.pricing.forAgencies}</h2>
           <p className="text-muted-foreground text-center mb-6 max-w-2xl mx-auto">{t.pricing.forAgenciesSub}</p>
 
+          {/* Free months offer */}
+          <div className="mb-10 rounded-xl border-2 border-primary/40 bg-primary/5 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+            <Gift className="w-7 h-7 text-primary flex-shrink-0" aria-hidden="true" />
+            <div className="flex-1">
+              <h3 className="font-display font-semibold text-xl text-foreground">{t.agencyPlan.bannerTitle}</h3>
+              <p className="text-sm text-muted-foreground mt-1 leading-relaxed">{t.agencyPlan.bannerText}</p>
+            </div>
+            <button
+              onClick={() => (isAgency ? navigate("/agency") : startAgencySignUp())}
+              className="min-h-[44px] px-6 rounded-lg bg-primary text-primary-foreground text-sm font-medium shadow-blue hover:opacity-95 transition-opacity whitespace-nowrap"
+            >
+              {isAgency ? t.agencyPlan.goToDashboard : t.agencyPlan.startFree}
+            </button>
+          </div>
+
           {/* Billing Toggle */}
           <div className="flex items-center justify-center gap-4 mb-10">
             <span className={`text-sm font-medium transition-colors ${!isYearly ? "text-foreground" : "text-muted-foreground"}`}>{t.pricing.monthly}</span>
@@ -164,6 +178,11 @@ const Pricing = () => {
                     : "border-border bg-card"
                   }`}
               >
+                {tier.name === "Basic" && (
+                  <span className="absolute -top-3 left-6 px-3 py-0.5 rounded-md bg-emerald-700 text-xs font-medium text-white">
+                    {t.agencyPlan.basicBadge}
+                  </span>
+                )}
                 {tier.popular && (
                   <span className="absolute -top-3 left-6 px-3 py-0.5 rounded-md bg-primary text-xs font-medium text-primary-foreground">
                     {t.pricing.popularBadge}
@@ -215,7 +234,7 @@ const Pricing = () => {
                       : "border border-border text-foreground hover:bg-secondary"
                     }`}
                 >
-                  {isAgency ? `${t.pricing.subscribePrefix} — ${tier.name}` : `${t.pricing.getPlanPrefix} (${tier.name})`}
+                  {isAgency ? `${t.pricing.subscribePrefix} — ${tier.name}` : tier.name === "Basic" ? t.agencyPlan.startFree : `${t.pricing.getPlanPrefix} (${tier.name})`}
                 </button>
               </div>
             ))}

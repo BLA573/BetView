@@ -2,7 +2,10 @@ import { useEffect, useRef } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { localizeListing } from "@/i18n/listings";
 import type { Property } from "./propertyData";
+import { isDemoListing } from "./demoListings";
 
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerIcon from "leaflet/dist/images/marker-icon.png";
@@ -49,6 +52,7 @@ function FlyTo({ lat, lng }: { lat: number; lng: number }) {
 }
 
 const PropertyMap = ({ properties, focusedId, onMarkerClick }: Props) => {
+  const { t, lang } = useLanguage();
   const center: [number, number] = [9.015, 38.775];
   const focused = properties.find((p) => p.id === focusedId);
 
@@ -69,8 +73,8 @@ const PropertyMap = ({ properties, focusedId, onMarkerClick }: Props) => {
           >
             <Popup>
               <div className="text-sm">
-                <p className="font-semibold">{p.title}</p>
-                <p className="text-muted-foreground">{p.price}</p>
+                <p className="font-semibold">{localizeListing(p, lang).title}{isDemoListing(p.id) && ` (${t.browse.demo})`}</p>
+                <p className="text-muted-foreground">{localizeListing(p, lang).price}</p>
               </div>
             </Popup>
           </Marker>

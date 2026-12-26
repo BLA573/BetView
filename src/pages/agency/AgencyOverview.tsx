@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
 import AgencyLayout from "@/components/agency/AgencyLayout";
+import PlanStatusCard from "@/components/agency/PlanStatusCard";
 import QueryErrorAlert from "@/components/shared/QueryErrorAlert";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
+import type { AgencyPlanFields } from "@/lib/agencyPlan";
 import { Building2, MessageSquare, Star, CreditCard, Loader2 } from "lucide-react";
 
 interface Stats {
   listings: number;
   inquiries: number;
   featured: number;
-  tier: string;
+  agency: AgencyPlanFields;
 }
 
 const AgencyOverview = () => {
@@ -35,7 +37,7 @@ const AgencyOverview = () => {
         .from("inquiries")
         .select("id, properties!inner(agency_id)", { count: "exact", head: true })
         .eq("properties.agency_id", agencyId),
-      supabase.from("agencies").select("plan_tier").eq("id", agencyId).single(),
+      supabase.from("agencies").select("status, plan_tier, plan_ends_at, plan_is_trial").eq("id", agencyId).single(),
     ]);
 
     if (listingsRes.error || inquiriesRes.error || agencyRes.error) {
@@ -50,7 +52,7 @@ const AgencyOverview = () => {
       listings: listingsRes.count || 0,
       inquiries: inquiriesRes.count || 0,
       featured: 0,
-      tier: agencyRes.data?.plan_tier || "basic",
+      agency: agencyRes.data,
     });
     setLoading(false);
   }, [agencyId]);
@@ -64,7 +66,7 @@ const AgencyOverview = () => {
       { label: t.agency.myListingsCount, value: String(stats.listings), icon: Building2, color: "text-primary" },
       { label: t.agency.activeInquiriesCount, value: String(stats.inquiries), icon: MessageSquare, color: "text-blue-500" },
       { label: t.agency.featuredActiveCount, value: String(stats.featured), icon: Star, color: "text-yellow-500" },
-      { label: t.agency.currentPlan, value: stats.tier.charAt(0).toUpperCase() + stats.tier.slice(1), icon: CreditCard, color: "text-emerald-500" },
+      { label: t.agency.currentPlan, value: stats.agency.plan_tier.charAt(0).toUpperCase() + stats.agency.plan_tier.slice(1), icon: CreditCard, color: "text-emerald-500" },
     ]
     : [];
 
@@ -75,6 +77,8 @@ const AgencyOverview = () => {
           <h1 className="font-display font-bold text-2xl text-foreground">{t.agency.overviewTitle}</h1>
           <p className="text-muted-foreground text-sm mt-1">{t.agency.overviewSubtitle}</p>
         </div>
+
+        {!loading && !error && stats && <PlanStatusCard agency={stats.agency} />}
 
         {loading ? (
           <div className="flex justify-center py-16">

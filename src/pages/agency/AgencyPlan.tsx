@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import AgencyLayout from "@/components/agency/AgencyLayout";
+import PlanStatusCard from "@/components/agency/PlanStatusCard";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
+import { fillText, PLAN_LIMITS, type AgencyPlanFields } from "@/lib/agencyPlan";
 import { Building2, Star, Rocket, Check, Mail } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "react-router-dom";
 
-interface AgencyData {
+interface AgencyData extends AgencyPlanFields {
   plan_tier: "basic" | "pro" | "enterprise";
   listings_count: number;
 }
@@ -15,41 +18,47 @@ const planDetails = {
   basic: {
     icon: Building2,
     name: "Basic",
-    limit: 5,
+    limit: PLAN_LIMITS.basic,
     features: ["Up to 5 active listings", "Lead notifications", "Request property scans"],
   },
   pro: {
     icon: Star,
     name: "Pro",
-    limit: 15,
+    limit: PLAN_LIMITS.pro,
     features: ["Up to 15 active listings", "Priority routing", "Agency profile badge"],
   },
   enterprise: {
     icon: Rocket,
     name: "Enterprise",
-    limit: 1000,
+    limit: PLAN_LIMITS.enterprise,
     features: ["Unlimited listings", "Dedicated account manager", "Custom analytics"],
   },
 };
 
 const AgencyPlan = () => {
   const { agencyId } = useAuth();
+  const { t } = useLanguage();
   const [data, setData] = useState<AgencyData | null>(null);
 
   useEffect(() => {
     if (!agencyId) return;
     const fetchData = async () => {
       const [agencyRes, listingsRes] = await Promise.all([
-        supabase.from("agencies").select("plan_tier").eq("id", agencyId).single(),
-        supabase.from("properties").select("id", { count: "exact", head: true }).eq("agency_id", agencyId),
+        supabase.from("agencies").select("status, plan_tier, plan_ends_at, plan_is_trial").eq("id", agencyId).single(),
+        supabase.from("properties").select("id", { count: "exact", head: true }).eq("agency_id", agencyId).eq("status", "approved"),
       ]);
       setData({
         plan_tier: (agencyRes.data?.plan_tier as "basic" | "pro" | "enterprise") || "basic",
+        status: agencyRes.data?.status ?? "",
+        plan_ends_at: agencyRes.data?.plan_ends_at ?? null,
+        plan_is_trial: agencyRes.data?.plan_is_trial ?? false,
         listings_count: listingsRes.count || 0,
       });
     };
     fetchData();
   }, [agencyId]);
+
+  const limit = data ? planDetails[data.plan_tier].limit : null;
 
   return (
     <AgencyLayout>
@@ -65,6 +74,8 @@ const AgencyPlan = () => {
           </div>
         ) : (
           <>
+            <PlanStatusCard agency={data} />
+
             {/* Current Plan Card */}
             <div className="p-8 rounded-xl border-2 border-primary bg-primary/5 relative overflow-hidden">
               <div className="absolute top-0 right-0 p-8 opacity-10">
@@ -75,8 +86,13 @@ const AgencyPlan = () => {
                   <h2 className="text-muted-foreground text-sm font-medium mb-1">Current Plan</h2>
                   <h3 className="font-display font-bold text-4xl text-foreground capitalize mb-2">{data.plan_tier}</h3>
                   <p className="text-sm text-muted-foreground">
-                    {data.listings_count} of {planDetails[data.plan_tier].limit} listings used
+                    {data.listings_count} of {limit ?? "unlimited"} active listings used
                   </p>
+                  {limit !== null && data.listings_count >= limit && (
+                    <p className="text-sm font-medium text-yellow-700 dark:text-yellow-400 mt-2">
+                      {fillText(t.agencyPlan.limitReached, { limit })}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <Link

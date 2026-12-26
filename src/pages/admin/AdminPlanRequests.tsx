@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { formatPlanDate } from "@/lib/agencyPlan";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Check, X, ExternalLink } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -14,6 +15,7 @@ interface PlanRequest {
   agency_id: string;
   user_id: string;
   plan_name: string;
+  billing_cycle: "monthly" | "yearly" | null;
   payment_method: string;
   proof_path: string;
   status: "pending_approval" | "approved" | "rejected";
@@ -21,6 +23,9 @@ interface PlanRequest {
   reject_reason?: string | null;
   agency_name?: string;
 }
+
+const cycleLabel = (cycle: PlanRequest["billing_cycle"]) =>
+  cycle === "yearly" ? "1 year" : cycle === "monthly" ? "1 month" : "1 month (not recorded)";
 
 const AdminPlanRequests = () => {
   const [requests, setRequests] = useState<PlanRequest[]>([]);
@@ -62,16 +67,21 @@ const AdminPlanRequests = () => {
   };
 
   const handleApprove = async (req: PlanRequest) => {
-    const { error } = await supabase
-      .from("plan_purchase_requests")
-      .update({ status: "approved" })
-      .eq("id", req.id);
-    if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+    // The database changes the plan, the end date and the request together, or nothing at all
+    const { data: endsAt, error } = await supabase.rpc("approve_plan_request", { _request_id: req.id });
+    if (error || !endsAt) {
+      toast({
+        title: "Plan not changed",
+        description: error?.message || "The agency's plan could not be updated. The request is still pending.",
+        variant: "destructive",
+      });
+      return;
+    }
 
-    // Update agency plan
-    await supabase.from("agencies").update({ plan_tier: req.plan_name }).eq("id", req.agency_id);
-
-    toast({ title: "Plan approved!", description: `${req.agency_name}'s ${req.plan_name} plan is now active.` });
+    toast({
+      title: "Plan approved!",
+      description: `${req.agency_name}'s ${req.plan_name} plan is active until ${formatPlanDate(new Date(endsAt), "en")}.`,
+    });
     fetchRequests();
   };
 
@@ -125,7 +135,7 @@ const AdminPlanRequests = () => {
                       <div className="min-w-0">
                         <p className="font-medium text-foreground truncate">{req.agency_name}</p>
                         <p className="text-xs text-muted-foreground capitalize mt-0.5">
-                          {req.plan_name} · {req.payment_method === "cbe" ? "CBE Transfer" : "Telebirr"} · {new Date(req.created_at).toLocaleDateString()}
+                          {req.plan_name} · {cycleLabel(req.billing_cycle)} · {req.payment_method === "cbe" ? "CBE Transfer" : "Telebirr"} · {new Date(req.created_at).toLocaleDateString()}
                         </p>
                       </div>
                       {statusBadge(req.status)}
@@ -158,6 +168,7 @@ const AdminPlanRequests = () => {
                 <TableRow>
                   <TableHead>Agency</TableHead>
                   <TableHead>Plan</TableHead>
+                  <TableHead>Pays for</TableHead>
                   <TableHead>Payment Method</TableHead>
                   <TableHead>Submitted</TableHead>
                   <TableHead>Status</TableHead>
@@ -170,6 +181,7 @@ const AdminPlanRequests = () => {
                   <TableRow key={req.id}>
                     <TableCell className="font-medium">{req.agency_name}</TableCell>
                     <TableCell className="capitalize font-semibold text-foreground">{req.plan_name}</TableCell>
+                    <TableCell className="text-sm">{cycleLabel(req.billing_cycle)}</TableCell>
                     <TableCell className="capitalize">{req.payment_method === "cbe" ? "CBE Transfer" : "Telebirr"}</TableCell>
                     <TableCell className="text-muted-foreground text-sm">{new Date(req.created_at).toLocaleDateString()}</TableCell>
                     <TableCell>{statusBadge(req.status)}</TableCell>

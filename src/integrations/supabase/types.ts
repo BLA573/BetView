@@ -82,6 +82,8 @@ export type Database = {
           logo_url: string | null
           name: string
           phone: string
+          plan_ends_at: string | null
+          plan_is_trial: boolean
           plan_tier: string
           status: string
           updated_at: string
@@ -99,6 +101,8 @@ export type Database = {
           logo_url?: string | null
           name: string
           phone?: string
+          plan_ends_at?: string | null
+          plan_is_trial?: boolean
           plan_tier?: string
           status?: string
           updated_at?: string
@@ -116,6 +120,8 @@ export type Database = {
           logo_url?: string | null
           name?: string
           phone?: string
+          plan_ends_at?: string | null
+          plan_is_trial?: boolean
           plan_tier?: string
           status?: string
           updated_at?: string
@@ -306,6 +312,7 @@ export type Database = {
       plan_purchase_requests: {
         Row: {
           agency_id: string | null
+          billing_cycle: string | null
           created_at: string
           id: string
           payment_method: string
@@ -318,6 +325,7 @@ export type Database = {
         }
         Insert: {
           agency_id?: string | null
+          billing_cycle?: string | null
           created_at?: string
           id?: string
           payment_method: string
@@ -330,6 +338,7 @@ export type Database = {
         }
         Update: {
           agency_id?: string | null
+          billing_cycle?: string | null
           created_at?: string
           id?: string
           payment_method?: string
@@ -832,6 +841,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      approve_plan_request: { Args: { _request_id: string }; Returns: string }
       get_user_agency_id: { Args: { _user_id: string }; Returns: string }
       has_role: {
         Args: {

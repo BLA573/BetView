@@ -51,7 +51,7 @@ const AgenciesSection = () => {
                   SaaS Agency Plans
                 </div>
                 <div className="text-sm text-white/65 mt-1">
-                  Manage verified property listings, buyer inquiries & scheduled visits in ETB
+                  Manage property listings, buyer inquiries & scheduled visits in ETB
                 </div>
               </div>
 

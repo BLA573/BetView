@@ -224,7 +224,7 @@ const HeroSection = () => {
           <div className="mt-10 sm:mt-14 pt-8 border-t border-white/10 grid grid-cols-3 gap-6 sm:gap-12 max-w-lg animate-fade-up animation-delay-800">
             {[
               { value: "360°", label: t.hero.statTours },
-              { value: "Verified", label: t.hero.statVerified },
+              { value: t.hero.statReviewedValue, label: t.hero.statReviewed },
               { value: "24/7", label: t.hero.statCities },
             ].map((stat) => (
               <div key={stat.label} className="flex flex-col">

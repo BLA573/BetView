@@ -1,7 +1,9 @@
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { fillText, formatPlanDate, getPlanStatus, type AgencyPlanFields } from "@/lib/agencyPlan";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, Upload, X, CheckCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -14,6 +16,7 @@ interface PlanInfo {
   name: string;
   price: string;
   period: string;
+  cycle: "monthly" | "yearly";
 }
 
 const ALLOWED_MIME = ["image/jpeg", "image/png", "application/pdf"];
@@ -24,6 +27,7 @@ const Checkout = () => {
   const navigate = useNavigate();
   const { user, agencyId } = useAuth();
   const { toast } = useToast();
+  const { t, lang: language } = useLanguage();
 
   const plan = (location.state as { plan?: PlanInfo })?.plan;
 
@@ -32,6 +36,17 @@ const Checkout = () => {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [agency, setAgency] = useState<AgencyPlanFields | null>(null);
+
+  useEffect(() => {
+    if (!agencyId) return;
+    supabase
+      .from("agencies")
+      .select("status, plan_tier, plan_ends_at, plan_is_trial")
+      .eq("id", agencyId)
+      .single()
+      .then(({ data }) => setAgency(data));
+  }, [agencyId]);
 
   if (!plan) {
     return (
@@ -43,6 +58,15 @@ const Checkout = () => {
       </div>
     );
   }
+
+  // Same rule as approve_plan_request() in the database
+  const current = agency && getPlanStatus(agency);
+  const hasTimeLeft = current?.phase === "active" || current?.phase === "ending";
+  const timeNote = !current?.endsAt || !hasTimeLeft
+    ? null
+    : current.isTrial && plan.name !== "Basic"
+      ? fillText(t.agencyPlan.replacesTrial, { plan: plan.name })
+      : fillText(t.agencyPlan.keepsTime, { date: formatPlanDate(current.endsAt, language) });
 
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
@@ -70,9 +94,9 @@ const Checkout = () => {
     }
     setSubmitting(true);
 
-    // Upload proof to Supabase Storage
+    // The storage policy only accepts files whose first folder is the uploader's user id
     const ext = file.name.split(".").pop();
-    const filePath = `payment-proofs/${agencyId}/${Date.now()}.${ext}`;
+    const filePath = `${user.id}/${agencyId}-${Date.now()}.${ext}`;
     const { error: uploadError } = await supabase.storage.from("payment-proofs").upload(filePath, file, { contentType: file.type });
     if (uploadError) {
       toast({ title: "Upload failed", description: uploadError.message, variant: "destructive" });
@@ -85,6 +109,7 @@ const Checkout = () => {
       agency_id: agencyId,
       user_id: user.id,
       plan_name: plan.name.toLowerCase(),
+      billing_cycle: plan.cycle,
       payment_method: paymentMethod,
       proof_path: filePath,
       status: "pending_approval",
@@ -149,13 +174,14 @@ const Checkout = () => {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="font-display font-bold text-xl text-foreground">{plan.name} Plan</h2>
-              <p className="text-muted-foreground text-sm">Monthly subscription</p>
+              <p className="text-muted-foreground text-sm">{plan.cycle === "yearly" ? "Yearly subscription" : "Monthly subscription"}</p>
             </div>
             <div className="text-right">
               <p className="font-display font-bold text-2xl text-foreground">{plan.price} ETB</p>
               <p className="text-xs text-muted-foreground">{plan.period}</p>
             </div>
           </div>
+          {timeNote && <p className="mt-4 pt-4 border-t border-primary/20 text-sm text-foreground">{timeNote}</p>}
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-8">

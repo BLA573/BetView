@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { cities, types, modes, sortOptions, mapDbProperty, sortProperties, type Property } from "@/components/browse/propertyData";
 import PropertyCard from "@/components/browse/PropertyCard";
+import { localizeListing } from "@/i18n/listings";
 import CompareDrawer from "@/components/browse/CompareDrawer";
 
 import { useAuth } from "@/contexts/AuthContext";
@@ -85,6 +86,8 @@ const BrowseSection = () => {
     retry: 1,
   });
 
+  // The filter would only ever return nothing until a listing has been verified.
+  const hasVerifiedListings = allProperties.some((p) => p.is_verified);
   const fetchError = queryError instanceof Error ? queryError.message : null;
 
   useEffect(() => {
@@ -139,12 +142,12 @@ const BrowseSection = () => {
       if (typeFilter !== "All" && p.type !== typeFilter) return false;
       if (modeFilter !== "All" && p.mode !== modeFilter) return false;
       if (verifiedFilter && !p.is_verified) return false;
-      if (q && !(
-        p.title.toLowerCase().includes(q) ||
-        p.location.toLowerCase().includes(q) ||
-        p.city.toLowerCase().includes(q) ||
-        p.description.toLowerCase().includes(q)
-      )) return false;
+      if (q) {
+        // Match English and Amharic text whichever language is selected.
+        const am = localizeListing(p, "am");
+        const searchable = [p.title, p.location, p.city, p.description, am.title, am.location, am.description];
+        if (!searchable.some((text) => text.toLowerCase().includes(q))) return false;
+      }
       return true;
     });
     return sortProperties(list, sortBy);
@@ -229,18 +232,20 @@ const BrowseSection = () => {
             getOptionLabel={(opt) => t.browse.modes[opt as keyof typeof t.browse.modes] || opt}
           />
           
-          <div className="flex items-center gap-2 ml-auto shrink-0 bg-primary/10 px-3 py-1.5 rounded-lg border border-primary/20">
-            <label htmlFor="verified-toggle" className="text-sm font-medium text-foreground cursor-pointer flex items-center gap-1.5">
-              {t.browse.verifiedOnly}
-            </label>
-            <input 
-              id="verified-toggle"
-              type="checkbox" 
-              checked={verifiedFilter} 
-              onChange={(e) => setVerifiedFilter(e.target.checked)} 
-              className="w-4 h-4 cursor-pointer accent-primary"
-            />
-          </div>
+          {hasVerifiedListings && (
+            <div className="flex items-center gap-2 ml-auto shrink-0 bg-primary/10 px-3 py-1.5 rounded-lg border border-primary/20">
+              <label htmlFor="verified-toggle" className="text-sm font-medium text-foreground cursor-pointer flex items-center gap-1.5">
+                {t.browse.verifiedOnly}
+              </label>
+              <input 
+                id="verified-toggle"
+                type="checkbox" 
+                checked={verifiedFilter} 
+                onChange={(e) => setVerifiedFilter(e.target.checked)} 
+                className="w-4 h-4 cursor-pointer accent-primary"
+              />
+            </div>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">

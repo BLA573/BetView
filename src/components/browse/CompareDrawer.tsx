@@ -1,6 +1,7 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { MapPin, BedDouble, Maximize2, DollarSign, Ruler, X } from "lucide-react";
+import { MapPin, DoorOpen, Maximize2, DollarSign, Ruler, X } from "lucide-react";
 import type { Property } from "./propertyData";
+import { isDemoListing } from "./demoListings";
 
 interface CompareDrawerProps {
   items: Property[];
@@ -10,10 +11,11 @@ interface CompareDrawerProps {
 }
 
 const rows: { label: string; icon: React.ReactNode; render: (p: Property) => string }[] = [
+  { label: "Listing", icon: null, render: (p) => (isDemoListing(p.id) ? "Demo (sample)" : "Real property") },
   { label: "Price", icon: <DollarSign className="w-4 h-4" />, render: (p) => p.price },
   { label: "Location", icon: <MapPin className="w-4 h-4" />, render: (p) => p.location },
   { label: "Type", icon: null, render: (p) => `${p.type} · ${p.mode}` },
-  { label: "Rooms", icon: <BedDouble className="w-4 h-4" />, render: (p) => `${p.rooms}` },
+  { label: "Rooms", icon: <DoorOpen className="w-4 h-4" />, render: (p) => `${p.rooms}` },
   { label: "Living Space", icon: <Maximize2 className="w-4 h-4" />, render: (p) => p.livingSpace },
   { label: "Property Size", icon: <Ruler className="w-4 h-4" />, render: (p) => p.propertySize },
   { label: "Price / m²", icon: null, render: (p) => p.pricePerSqm },
@@ -52,7 +54,7 @@ const CompareDrawer = ({ items, open, onClose, onRemove }: CompareDrawerProps) =
                         {row.icon}
                         {row.label}
                       </span>
-                      <span className="font-display font-semibold text-foreground text-right">{row.render(p)}</span>
+                      <span className="font-display font-semibold text-foreground text-right">{row.render(p) || "—"}</span>
                     </div>
                   ))}
                 </div>
@@ -90,7 +92,7 @@ const CompareDrawer = ({ items, open, onClose, onRemove }: CompareDrawerProps) =
                   <span>{row.label}</span>
                 </div>
                 {items.map((p) => (
-                  <p key={p.id} className="font-display font-semibold text-foreground text-sm">{row.render(p)}</p>
+                  <p key={p.id} className="font-display font-semibold text-foreground text-sm">{row.render(p) || "—"}</p>
                 ))}
               </div>
             ))}
