@@ -41,7 +41,7 @@ const FooterSection = () => {
               <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="Follow us on LinkedIn" className="p-2 text-white/55 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md min-h-[44px] min-w-[44px] flex items-center justify-center">
                 <Linkedin className="w-4 h-4" strokeWidth={1.5} />
               </a>
-              <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Follow us on Instagram" className="p-2 text-white/55 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md min-h-[44px] min-w-[44px] flex items-center justify-center">
+              <a href="https://www.instagram.com/betview.et" target="_blank" rel="noopener noreferrer" aria-label="Follow us on Instagram" className="p-2 text-white/55 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md min-h-[44px] min-w-[44px] flex items-center justify-center">
                 <Instagram className="w-4 h-4" strokeWidth={1.5} />
               </a>
             </div>
